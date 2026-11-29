@@ -1474,6 +1474,262 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 @container(max-width:360px){
  #papStrengthV19 #papRenfoSelectedPanel .pv-selected-view-actions{width:100%;margin-left:0}
 }
+/* 7.4b UX : uniquement les champs cliqués développent une cible. */
+#papStrengthV19 [data-pap-progression-preparation][hidden],#papStrengthV19 .pv-progression-masked,#papStrengthV19 .pv-progression-slot [hidden]{display:none!important}
+#papStrengthV19 #papRenfoProgressionToggle,#papStrengthV19 .pv-progression-modes button{min-height:30px;border:1px solid #b4cfe8;border-radius:7px;background:#f5f8fc;color:#245585;padding:5px 10px;font-size:12px;font-weight:650}
+#papStrengthV19 #papRenfoProgressionToggle[aria-pressed="true"]{border-color:#bb6a18;background:#fff4e7;color:#8b480b}
+#papStrengthV19 #papRenfoProgressionQuick,#papStrengthV19 .pv-progression-modes{margin:6px 0 9px;padding:7px 9px;border:1px solid #e7c29c;border-radius:7px;background:#fffaf3;font-size:12px}
+#papStrengthV19 .pv-progression-horizon,#papStrengthV19 .pv-progression-actions,#papStrengthV19 .pv-progression-modes{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#papStrengthV19 .pv-progression-horizon label{margin:0;align-self:center}
+#papStrengthV19 .pv-progression-horizon input{width:76px;min-width:0;margin:0!important;box-sizing:border-box;border:2px solid #c47724;border-radius:7px;background:#fff;color:#994208;font-weight:700;text-align:center;padding:3px 9px;min-height:34px}
+#papStrengthV19 .pv-progression-horizon select{width:auto;margin:0!important;box-sizing:border-box;min-height:34px;align-self:center}
+#papStrengthV19 .pv-progression-horizon .pv-progression-actions{flex:0 0 auto}
+#papStrengthV19 #papRenfoHorizonFeedback{font-size:11px;color:#245585;font-weight:600;overflow-wrap:anywhere}
+#papStrengthV19 #papRenfoHorizonFeedback:empty,#papStrengthV19 #papRenfoHorizonActions[hidden]{display:none!important}
+#papStrengthV19 #papRenfoProgressionHorizon[data-pending="true"]{border-style:dashed}
+
+#papStrengthV19 .pv-progression-trigger{display:flex;align-items:center;justify-content:space-between;gap:4px;box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:4px 6px;border:2px solid #c47724;border-radius:7px;background:white;color:#294f75;font-size:12px;cursor:pointer;overflow-wrap:anywhere}
+#papStrengthV19 .pv-dose-quick .pv-progression-trigger{width:auto;min-width:49px;min-height:28px}
+#papStrengthV19 .pv-progression-duplicate{opacity:.65;pointer-events:none}
+#papStrengthV19 .pv-progression-value{color:#994208;font-size:16px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+#papStrengthV19 .pv-progression-slot{display:grid;gap:4px;box-sizing:border-box;width:100%;min-width:0;padding:4px 5px;border:1px solid #c47724;border-radius:7px;background:#fff7ee;color:#994208}
+#papStrengthV19 .pv-dose-selected-top>.pv-progression-slot{flex:0 1 180px;width:auto;min-width:120px}
+#papStrengthV19 .pv-progression-target-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+#papStrengthV19 .pv-progression-target-row label{font-size:11px;font-weight:500;flex:0 0 auto;margin:0}
+#papStrengthV19 .pv-progression-target-row :is(input,select),#papStrengthV19 #papRenfoEssentialRow .pv-progression-target-row :is(input,select){flex:1 1 48px;width:0;min-width:0;max-width:100%;height:30px;min-height:30px;box-sizing:border-box;margin:0!important;padding:2px 3px;color:#994208;background:white;border:1px solid #e7c29c;border-radius:4px;font-size:16px;font-weight:700;text-align:right}
+#papStrengthV19.pv-progression-active :is(#papRenfoEssentialRow,.pv-dose-grid-common,.pv-dose-editor,.pv-dose-grid-organisation)>.pv-field{align-self:start}
+#papStrengthV19 .pv-variant-authorisation summary{cursor:pointer;font-weight:600;font-size:12px;color:#294d75}
+#papStrengthV19 .pv-variant-authorisation[open]{display:grid;gap:5px}
+#papStrengthV19 .pv-variant-authorisation small,#papStrengthV19 .pv-variant-authorisation [data-pap-variant-auth-status]{display:block;font-size:11px;color:#475569;overflow-wrap:anywhere}
+#papStrengthV19 .pv-variant-authorisation textarea{width:100%;box-sizing:border-box;min-width:0}
+#papStrengthV19 .pv-variant-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#papStrengthV19 .pv-variant-line select{flex:1 1 150px;min-width:0;width:auto}
+#papStrengthV19 .pv-variant-initial small,#papStrengthV19 .pv-variant-initial [data-pap-variant-status]{display:block;font-size:11px;color:#475569}
+#papStrengthV19.pv-progression-active :is(.pv-variant-initial,.pv-variant-authorisation),#papStrengthV19.pv-progression-detailed :is(.pv-variant-initial,.pv-variant-authorisation){display:none!important}
+#papStrengthV19 .pv-progression-edit-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+#papStrengthV19 .pv-progression-edit-line>.pv-progression-target-row{flex:0 1 auto;min-width:0;flex-wrap:nowrap}
+#papStrengthV19 .pv-progression-slot .pv-progression-edit-line .pv-progression-target-row input[type=number],#papStrengthV19 #papRenfoEssentialRow .pv-progression-slot .pv-progression-edit-line .pv-progression-target-row input[type=number]{width:64px;flex:0 1 64px;min-width:52px;padding:2px 8px;text-align:center}
+#papStrengthV19 .pv-progression-edit-line .pv-progression-target-row :is(input[type=text],select){width:110px;flex:0 1 110px;min-width:64px}
+#papStrengthV19.pv-progression-detailed .pv-table-input[type=number]{padding-inline:6px}
+#papStrengthV19 .pv-progression-actions button{white-space:nowrap}
+
+#papStrengthV19 .pv-progression-edit-line>.pv-progression-actions{flex:0 0 auto;max-width:100%}
+#papStrengthV19 .pv-progression-actions{gap:3px}
+#papStrengthV19 #papRenfoProgressionReview{border:1px solid #e7c29c;background:#fffaf3;border-radius:7px;padding:8px;margin:7px 0;font-size:12px;overflow-wrap:anywhere}
+#papStrengthV19 #papRenfoProgressionReviewBody{display:grid;gap:5px;margin:5px 0}
+#papStrengthV19 #papRenfoProgressionReviewBody p{margin:2px 0}
+#papStrengthV19 #papRenfoProgressionReviewBody ul{margin:3px 0;padding-left:20px}
+#papStrengthV19 .pv-objectifs-review-table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}
+#papStrengthV19 .pv-objectifs-review-table :is(th,td){padding:5px;border:1px solid #d5e1ee;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
+#papStrengthV19 .pv-objectifs-review-table thead th{background:#e9f1fa;color:#294f75;font-weight:600}
+#papStrengthV19 .pv-objectifs-review-table thead th:first-child{width:44%}
+#papStrengthV19 .pv-objectifs-review-table tbody th{font-weight:500}
+#papStrengthV19 .pv-objectifs-review-table .pv-objectifs-review-target{color:#994208;font-weight:700}
+#papStrengthV19 .pv-objectifs-review-table .pv-objectifs-review-warning{background:#fff5e6;color:#805122}
+#papStrengthV19 .pv-objectifs-review-warning button{margin:2px}
+#papStrengthV19 #papRenfoProgressionExamine{font-weight:600}
+#papStrengthV19 #papRenfoAdvancedCalendar>summary{border:1px solid #b5cde6;border-radius:5px;padding:6px;background:#f5f9fd;font-weight:600;overflow-wrap:anywhere}
+#papStrengthV19 #papRenfoCalendarGenerate{background:#245585;color:white;font-weight:600}
+
+#papStrengthV19 #papRenfoProgressionReviewStatus{color:#954609;font-size:12px}
+#papStrengthV19 #papRenfoProgressionReview .pv-primary{background:#2261ad;color:#fff;border-color:#2261ad}
+#papStrengthV19 #papRenfoProgressionReview .pv-primary:disabled{opacity:.55;cursor:default}
+#papStrengthV19 .pv-progression-actions button,#papStrengthV19 #papRenfoProgressionSetHorizon{border:1px solid #b5cde6;border-radius:5px;background:white;color:#245585;padding:3px 5px;min-height:26px;font-size:11px}
+#papStrengthV19 .pv-progression-actions button:disabled,#papStrengthV19 .pv-progression-modes button:disabled{opacity:.55;cursor:default}
+#papStrengthV19 .pv-progression-error:empty{display:none}
+#papStrengthV19 .pv-progression-error,#papStrengthV19 #papRenfoProgressionHorizonError{font-size:11px;color:#954609;overflow-wrap:anywhere}
+#papStrengthV19 .pv-progression-collectif{display:grid;gap:4px;max-height:160px;overflow:auto}
+#papStrengthV19 .pv-progression-collectif label{display:flex;align-items:flex-start;gap:5px;font-size:12px;color:#294f75;margin:0}
+#papStrengthV19 .pv-progression-collectif input[type=checkbox]{flex:none;width:16px;min-width:16px;height:16px;margin:0!important;accent-color:#994208}
+@media(pointer:coarse){#papStrengthV19 .pv-progression-actions button{min-height:36px;min-width:36px}}
+
+#papStrengthV19.pv-progression-detailed :is(#papRenfoSessionCard,#papRenfoDetailPanel,#papRenfoWeekly,#papRenfoSessionNotice){display:none!important}
+/* 7.7d-1b : vues de progression, sans commandes de construction du départ. */
+#papStrengthV19 .pv-progression-modes button[aria-pressed="true"]{border-color:#bb6a18;background:#fff4e7;color:#8b480b}
+#papStrengthV19 #papRenfoProgressionModes{padding:0;border:0;background:transparent}
+#papStrengthV19 #papRenfoProgressionInfo:empty{display:none}
+#papStrengthV19.pv-progression-active :is(#papRenfoGoalsRow,#papRenfoSessionNameWrap,#papRenfoDays,#papRenfoDaysWarning,.pv-zones-head,#papRenfoZones,.pv-session-dose-row,.pv-dose-model-help,.pv-dose-grid-rest,.pv-dose-grid-prep,#papRenfoDoseStatus,.pv-notes,#papRenfoExercisePanel,#papRenfoApplyCommonNear,#papRenfoSelectedTools,#papRenfoResetDose,#papRenfoRemoveSession,#papRenfoCollapseDetails,#papRenfoRetainSession,.pv-ex-id,[data-pap-exercise-action],.pv-progression-common-unavailable){display:none!important}
+#papStrengthV19.pv-progression-active #papRenfoEssentialRow{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:450px){#papStrengthV19.pv-progression-active #papRenfoEssentialRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#papStrengthV19.pv-progression-active #papRenfoSessionTitlebar{display:none!important}
+#papStrengthV19.pv-progression-active .pv-dose-grid-common{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+#papStrengthV19.pv-progression-active #papRenfoSelectedPanel .pv-selected-commandbar{display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between}
+#papStrengthV19.pv-progression-active #papRenfoSelectedPanel .pv-selected-commandbar h4{margin:0}
+#papStrengthV19.pv-progression-active #papRenfoDurationPanel{display:none!important}
+#papStrengthV19.pv-progression-single :is(#papRenfoSelectedPanel .pv-selected-commandbar,#papRenfoSelectedList .pv-ex-name,.pv-progression-covered){display:none!important}
+#papStrengthV19.pv-progression-single #papRenfoSelectedPanel{padding:0;border:0;background:transparent;margin:0}
+#papStrengthV19.pv-progression-single #papRenfoSelectedList{margin:0;padding:0}
+#papStrengthV19.pv-progression-single #papRenfoSelectedList .pv-dose-selected-card{padding:3px 0;border:0;background:transparent}
+#papStrengthV19.pv-progression-single #papRenfoSelectedList .pv-dose-selected-top{display:flex;justify-content:flex-start;gap:4px}
+
+/* Navigation permanente — même position et ordre dans les trois vues. */
+#papStrengthV19 .pv-head-actions{flex:1 1 100%;justify-content:space-between;gap:6px 12px}
+#papStrengthV19 :is(.pv-main-views,.pv-main-actions){display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+#papStrengthV19 .pv-main-actions{margin-left:auto;justify-content:flex-end}
+#papStrengthV19 .pv-main-views button{display:inline-flex!important;align-items:center;justify-content:center;min-height:34px;padding:6px 9px;margin:0;border:1px solid #b4cfe8;border-radius:7px;background:#fff;color:#245585;font-size:12px;font-weight:650;line-height:1.25;white-space:nowrap}
+#papStrengthV19 #papRenfoDetailToggle::before,#papStrengthV19 #papRenfoDetailToggle[aria-expanded="true"]::before{content:none}
+#papStrengthV19 .pv-main-views #papRenfoDetailToggle{background:#fff;border-color:#b4cfe8;color:#245585}
+#papStrengthV19 .pv-main-views button[aria-pressed="true"],#papStrengthV19 .pv-main-views #papRenfoDetailToggle[aria-pressed="true"],#papStrengthV19 .pv-main-views .pv-view-chevron[aria-expanded="true"]{background:#e3efff;border-color:#578fc7;color:#1d5794}
+#papStrengthV19 .pv-main-views .pv-view-progressif button[aria-pressed="true"],#papStrengthV19 .pv-main-views .pv-view-progressif .pv-view-chevron[aria-expanded="true"]{border-color:#bb6a18;background:#fff4e7;color:#8b480b}
+#papStrengthV19 .pv-view-pair{display:inline-flex;align-items:stretch;flex:none}
+/* P1a ter : contour partagé, deux commandes accessibles et indépendantes. */
+#papStrengthV19 .pv-main-views .pv-view-pair{border:1px solid #b4cfe8;border-radius:7px;background:#fff;color:#245585}
+#papStrengthV19 .pv-main-views .pv-view-pair:has(>button[aria-pressed="true"]){border-color:#578fc7;background:#e3efff;color:#1d5794}
+#papStrengthV19 .pv-main-views .pv-view-progressif:has(>button[aria-pressed="true"]){border-color:#bb6a18;background:#fff4e7;color:#8b480b}
+#papStrengthV19 .pv-main-views .pv-view-pair>:is(#papRenfoDetailToggle,#papRenfoProgressionToggle,button)[type="button"]{border:0;border-radius:6px;background:transparent;color:inherit;min-height:32px}
+#papStrengthV19 .pv-main-views .pv-view-pair>.pv-view-chevron{position:relative;min-width:30px;padding:5px 8px;font-size:0}
+#papStrengthV19 .pv-main-views .pv-view-pair>.pv-view-chevron::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:3px}
+#papStrengthV19 .pv-main-views .pv-view-pair>.pv-view-chevron[aria-expanded="true"]::before{transform:rotate(45deg);margin-right:0;margin-bottom:3px}
+#papStrengthV19 .pv-main-views .pv-view-pair>.pv-view-chevron::after{content:"";position:absolute;left:0;top:25%;bottom:25%;width:1px;background:currentColor;opacity:.25;pointer-events:none}
+#papStrengthV19 .pv-main-views button:focus-visible{outline:2px solid #92c1e8;outline-offset:2px;z-index:1}
+#papStrengthV19 .pv-bottom-views{margin-top:6px;justify-content:flex-start}
+#papStrengthV19 .pv-bottom-views[hidden]{display:none!important}
+#papStrengthV19 .pv-main-actions{gap:6px 13px}
+#papStrengthV19 .pv-main-actions .pv-deactivate-group{gap:3px;max-width:100%}
+#papStrengthV19 .pv-main-actions #papRenfoDeactivate,#papStrengthV19 .pv-main-actions #papRenfoResetTop{white-space:normal;max-width:100%}
+#papStrengthV19 :is(#papRenfoReset,#papRenfoCollapseDetails)[hidden]{display:none!important}
+#papStrengthV19 .pv-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container(max-width:500px){#papStrengthV19 .pv-head-actions{align-items:flex-start}#papStrengthV19 .pv-actions{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){#papStrengthV19 .pv-main-views button,#papStrengthV19 .pv-main-actions>button,#papStrengthV19 #papRenfoDeactivate{min-height:40px}#papStrengthV19 .pv-main-views .pv-view-pair>:is(#papRenfoDetailToggle,#papRenfoProgressionToggle,button)[type="button"]{min-height:40px}#papStrengthV19 .pv-main-views .pv-view-pair>.pv-view-chevron{min-width:40px}}
+/* Groupes temporels : largeur intrinsèque minimale puis répartition de la ligne. */
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin-top:8px;min-width:0}
+#papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) #papRenfoSessionCard .pv-dose-temporal>:is(.pv-dose-grid-rest,.pv-dose-grid-prep){display:contents}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-field{flex:1 1 auto;width:max-content;max-width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(18px,auto) 36px;gap:4px;align-items:end}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-field>label{width:100%;max-width:100%;min-width:0;white-space:normal}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-field>.pv-dose-time{width:100%;min-width:108px;max-width:100%}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-field>input{width:0;min-width:100%;max-width:100%;height:36px;min-height:36px;max-height:36px}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-dose-apply-cell{flex:1 1 100%;height:auto;justify-content:flex-end}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-dose-apply-cell>button{width:auto;max-width:100%}
+#papStrengthV19:is(.pv-progression-active,.pv-progression-detailed) #papRenfoSessionCard .pv-dose-temporal,#papStrengthV19:is(.pv-progression-active,.pv-progression-detailed) #papRenfoHelpRestSeries{display:none!important}
+#papStrengthV19.pv-progression-active #papRenfoReset,#papStrengthV19.pv-progression-detailed #papRenfoReset{display:none!important}
+#papStrengthV19.pv-progression-active #papRenfoRetain,#papStrengthV19.pv-progression-detailed #papRenfoRetain{display:none!important}
+#papStrengthV19.pv-progression-active #papRenfoShowSummary,#papStrengthV19.pv-progression-detailed #papRenfoShowSummary{grid-column:1/-1}
+#papStrengthV19 #papRenfoProgressionAdvanced [hidden]{display:none!important}
+#papStrengthV19 #papRenfoProgressionAdvanced{border:1px solid #e7c29c;border-radius:7px;padding:7px;margin:6px 0;font-size:12px;min-width:0;overflow-wrap:anywhere}
+#papStrengthV19 .pv-advanced-group{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+#papStrengthV19 .pv-advanced-group-name{font-size:12px;overflow-wrap:anywhere}
+#papStrengthV19 .pv-advanced-rows{display:flex;flex-wrap:wrap;align-items:start;gap:4px 9px;min-width:0}
+#papStrengthV19 .pv-advanced-row{display:flex;flex-direction:column;gap:2px;flex:0 1 auto;min-width:0;max-width:100%}
+#papStrengthV19 .pv-advanced-param{font-size:11px;color:#294f75;font-weight:600}
+#papStrengthV19 .pv-advanced-pair{display:flex;align-items:center;gap:4px;min-width:0}
+#papStrengthV19 .pv-advanced-arrow{font-size:11px;color:#8a6d50}
+#papStrengthV19 .pv-advanced-extra{min-width:0;align-self:center}
+#papStrengthV19 .pv-advanced-extra[open]{grid-column:1/-1}
+#papStrengthV19 .pv-advanced-extra[open]>.pv-advanced-rows{padding:3px 0 3px 8px}
+#papStrengthV19 .pv-advanced-edit-line{display:flex;align-items:end;flex-wrap:wrap;gap:5px}
+#papStrengthV19 .pv-advanced-edit-name{font-size:11px}
+#papStrengthV19 .pv-advanced-legend{color:#54708c;font-size:11px;margin:5px 0 2px}
+#papStrengthV19 .pv-advanced-group{margin:0;padding:5px 0;border-top:1px solid #d5e1ee}
+#papStrengthV19 .pv-advanced-source{font-size:11px;color:#566b81}
+#papStrengthV19 .pv-advanced-target{border:1px solid #d6ad83;color:#994208;background:#fffaf3;border-radius:5px;min-height:28px;min-width:42px;max-width:200px;font-size:12px;padding:3px 5px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#papStrengthV19 .pv-advanced-editor{margin:2px 0;flex:1 0 100%}
+#papStrengthV19 .pv-advanced-inputs{display:flex;align-items:end;flex-wrap:wrap;gap:5px}
+#papStrengthV19 .pv-advanced-field{display:flex;flex-direction:column;gap:2px;max-width:100%;font-size:11px;margin:0}
+#papStrengthV19 .pv-advanced-field :is(input,select){width:auto;max-width:100%;min-width:0;margin:0!important;font-size:16px;min-height:30px;padding:3px 5px;border:1px solid #d6ad83;border-radius:4px;background:white;color:#994208}
+#papStrengthV19 .pv-advanced-field input[type=number]{width:83px}
+#papStrengthV19 .pv-advanced-field input[type=checkbox]{width:16px;min-height:16px;align-self:center}
+#papStrengthV19 #papRenfoAdvancedNotes{width:100%;min-height:42px;font-size:16px;box-sizing:border-box;margin:4px 0}
+#papStrengthV19 .pv-advanced-pending,#papStrengthV19 #papRenfoAdvancedStatus{font-size:11px;color:#805122;margin:4px 0}
+#papStrengthV19 #papRenfoProgressionAdvanced summary{cursor:pointer;color:#245585;padding:3px 0}
+#papStrengthV19 #papRenfoProgressionAdvanced [hidden]{display:none!important}
+@media(pointer:coarse){#papStrengthV19 .pv-advanced-target{min-height:36px}}
+@media(min-width:900px){#papStrengthV19 .pv-advanced-row{flex-direction:row;align-items:center;gap:5px}#papStrengthV19 .pv-advanced-rows{gap:5px 14px}}
+@media(max-width:650px){#papStrengthV19 .pv-advanced-group{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}#papStrengthV19 .pv-advanced-group>.pv-advanced-rows{grid-column:1/-1;grid-row:2}#papStrengthV19 .pv-advanced-extra:not([open]){grid-column:2;grid-row:1}#papStrengthV19 .pv-advanced-extra[open]{grid-column:1/-1}#papStrengthV19 .pv-advanced-target{max-width:145px}}
+/* 7.5c-2b-1 : calendrier de travail, sélection volontaire, lecture par semaines. */
+#papStrengthV19 #papRenfoAdvancedCalendar{border-top:1px solid #d5e1ee;padding:4px 0;margin-top:4px;container-type:inline-size}
+#papStrengthV19 .pv-calendar-choices{display:flex;flex-wrap:wrap;gap:4px 12px;margin:5px 0}
+#papStrengthV19 .pv-calendar-choices label{display:flex;align-items:start;gap:5px;font-size:11px;margin:0;max-width:100%}
+#papStrengthV19 .pv-calendar-choices input{width:16px;min-width:16px;height:16px;margin:0!important;accent-color:#19548f}
+#papStrengthV19 #papRenfoCalendarBody p,#papStrengthV19 #papRenfoCalendarConfirm p{margin:4px 0;font-size:11px;flex-basis:100%}
+#papStrengthV19 #papRenfoCalendarConfirm{background:#fff8ee;border:1px solid #e7c29c;padding:6px;margin:4px 0;border-radius:5px}
+#papStrengthV19 #papRenfoCalendarStatus{font-size:11px;color:#805122;margin:4px 0}
+#papStrengthV19 .pv-calendar-review{background:#f7faff;border:1px solid #bdd0e5;border-radius:5px;padding:8px;margin:6px 0;font-size:11px;overflow-wrap:anywhere}
+#papStrengthV19 .pv-calendar-review[hidden]{display:none!important}
+#papStrengthV19 .pv-calendar-review p{margin:4px 0}
+#papStrengthV19 .pv-calendar-review label[hidden]{display:none!important}
+#papStrengthV19 .pv-progression-actions .pv-calendar-retain{background:#19548f;color:#fff;border-color:#19548f}
+#papStrengthV19 .pv-calendar-warning{color:#994208;font-weight:600}
+#papStrengthV19 .pv-calendar-scroll{overflow-x:auto;max-width:100%;margin:4px 0;border:1px solid #d5e1ee;border-radius:6px}
+#papStrengthV19 .pv-calendar-table{width:100%;border-collapse:collapse;font-size:11px}
+#papStrengthV19 .pv-calendar-table :is(th,td){padding:5px;border:1px solid #e1eaf4;text-align:center;min-width:38px;overflow-wrap:anywhere}
+#papStrengthV19 .pv-calendar-table thead th{background:#e9f1fa;color:#294f75;font-weight:600}
+#papStrengthV19 .pv-calendar-table .pv-calendar-exercise{text-align:left;font-weight:600}
+#papStrengthV19 .pv-calendar-table .pv-calendar-week{background:#f2f6fa;color:#245585}
+#papStrengthV19 .pv-calendar-table .pv-calendar-bilan td{text-align:left;background:#f7faff;color:#294f75;font-size:11px}
+#papStrengthV19 .pv-calendar-table .pv-calendar-retouched{color:#994208;font-weight:600}
+#papStrengthV19 .pv-calendar-table button.pv-calendar-cell-edit{min-width:0;width:100%;min-height:32px;padding:3px 5px;border:1px solid #bdd0e5;border-radius:4px;background:#fff;color:inherit;font:inherit;font-weight:inherit;overflow-wrap:anywhere}
+#papStrengthV19 .pv-calendar-editor{border:1px solid #d7ae77;border-radius:5px;padding:6px;margin:5px 0;background:#fffaf2;align-items:center;flex-wrap:wrap}
+#papStrengthV19 .pv-calendar-editor[hidden]{display:none!important}
+#papStrengthV19 .pv-calendar-editor :is(input,select){width:120px;max-width:100%;min-height:36px}
+#papStrengthV19 .pv-calendar-editor strong{font-size:11px}
+#papStrengthV19 .pv-calendar-table .pv-calendar-na{color:#8395a7}
+#papStrengthV19 .pv-calendar-page{justify-content:space-between;margin-top:5px}
+@container(max-width:849px){
+ #papStrengthV19 .pv-calendar-table,#papStrengthV19 .pv-calendar-table tbody{display:block}
+ #papStrengthV19 .pv-calendar-table thead{display:none}
+ #papStrengthV19 .pv-calendar-table .pv-calendar-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px 6px}
+ #papStrengthV19 .pv-calendar-table :is(.pv-calendar-week,.pv-calendar-exercise){grid-column:1/-1;text-align:left}
+ #papStrengthV19 .pv-calendar-table td[data-label]{display:flex;flex-direction:column;min-width:0;text-align:left;border:0;padding:2px 3px}
+ #papStrengthV19 .pv-calendar-table td[data-label]::before{content:attr(data-label);font-size:10px;color:#54708c}
+ #papStrengthV19 .pv-calendar-table td:is(.pv-calendar-repeat,.pv-calendar-na){display:none}
+ #papStrengthV19 .pv-calendar-table .pv-calendar-bilan,#papStrengthV19 .pv-calendar-table .pv-calendar-bilan td{display:block}
+}
+/* 7.5c-2a : colonnes alignees sur la largeur du panneau, sans modifier les sources. */
+#papStrengthV19 #papRenfoAdvancedTargets{container-type:inline-size}
+@container (min-width:850px){
+  #papStrengthV19 .pv-advanced-group>.pv-advanced-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:center}
+  #papStrengthV19 .pv-advanced-group>.pv-advanced-rows>.pv-advanced-row{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:4px}
+  #papStrengthV19 .pv-advanced-group>.pv-advanced-rows>.pv-advanced-row>.pv-advanced-pair{display:grid;grid-template-columns:30px 10px minmax(0,1fr);gap:3px;align-items:center}
+  #papStrengthV19 .pv-advanced-group>.pv-advanced-rows>.pv-advanced-row .pv-advanced-target{width:100%;min-width:0;max-width:132px;text-align:center}
+  #papStrengthV19 .pv-advanced-group>.pv-advanced-rows>.pv-advanced-editor{grid-column:1/-1}
+  #papStrengthV19 .pv-advanced-group>.pv-advanced-rows>.pv-advanced-row .pv-advanced-source{overflow-wrap:anywhere;text-align:right}
+  #papStrengthV19 .pv-advanced-group>.pv-advanced-rows>.pv-advanced-row .pv-advanced-arrow{text-align:center}
+  #papStrengthV19 .pv-advanced-group>.pv-advanced-rows>[data-advanced-ref="seance.intensite"]>.pv-advanced-pair{grid-template-columns:65px 10px minmax(0,1fr)}
+  #papStrengthV19 .pv-advanced-group{align-items:start}
+  #papStrengthV19 .pv-advanced-group-name{align-self:center}
+}
+/* 7.5c-2a UX tableau v6 : entêtes communs, édition directe et options par paramètre. */
+#papStrengthV19 .pv-table-controls{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:5px 0}
+#papStrengthV19 .pv-table-controls button,#papStrengthV19 .pv-table-options button{font-size:11px;padding:3px 6px;min-height:28px;border:1px solid #bdd0e6;border-radius:5px;background:#f5f9ff;color:#245585}
+#papStrengthV19 .pv-table-controls button:disabled{opacity:.55}
+#papStrengthV19 .pv-advanced-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px;border:1px solid #d5e1ee}
+#papStrengthV19 .pv-advanced-table th,#papStrengthV19 .pv-advanced-table td{padding:4px;vertical-align:top;text-align:center;border-bottom:1px solid #d5e1ee;overflow-wrap:anywhere}
+#papStrengthV19 .pv-advanced-table thead th{background:#eaf2fb;color:#294f75;font-size:11px;line-height:1.2}
+#papStrengthV19 .pv-advanced-table thead th:first-child{width:21%;text-align:left}
+#papStrengthV19 .pv-advanced-table thead th:last-child{width:11%}
+#papStrengthV19 .pv-advanced-table .pv-table-name{text-align:left;font-size:12px;font-weight:600;vertical-align:middle}
+#papStrengthV19 .pv-table-value{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0}
+#papStrengthV19 .pv-table-input{box-sizing:border-box;width:100%;min-width:0;max-width:76px;margin:0!important;border:1px solid #bdd0e6;border-radius:4px;padding:3px 2px;font-size:13px;min-height:28px;color:#294f75;text-align:center;background:#fff}
+#papStrengthV19 .pv-table-input.pv-table-changed{border-color:#d6ad83;color:#994208;background:#fffaf3;font-weight:600}
+#papStrengthV19 .pv-table-input.pv-table-draft{border-style:dashed}
+#papStrengthV19 .pv-table-value .pv-table-method{min-width:21px;width:21px;flex:none;padding:1px 2px;min-height:28px;text-align:center;background:#f7faff;color:#245585;border-color:#bdd0e6}
+#papStrengthV19 .pv-table-value .pv-advanced-target:not(.pv-table-method){font-size:11px;min-width:0;width:100%;max-width:none;text-align:center}
+#papStrengthV19 .pv-advanced-table-cell .pv-advanced-source{display:block;font-size:10px;margin-top:2px;line-height:1.1}
+#papStrengthV19 .pv-table-side{font-size:10px;color:#294f75;display:block;text-align:left}
+#papStrengthV19 .pv-table-na{color:#8b9aaa}
+#papStrengthV19 .pv-advanced-table .pv-table-expanded td{text-align:left;padding:4px 7px;background:#fbfdff}
+/* 7.7d-1c : dosage compact selon la largeur réelle et commandes individuelles. */
+@container(min-width:440px){#papStrengthV19:not(.pv-progression-active) .pv-dose-integrated .pv-dose-grid-common:not(:has(#papRenfoRoundsWrap:not([hidden]))){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(min-width:600px){#papStrengthV19:not(.pv-progression-active) .pv-dose-integrated .pv-dose-grid-common:has(#papRenfoRoundsWrap:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}}
+#papStrengthV19 .pv-direct-actions{justify-content:center;gap:2px;margin-top:3px;min-width:0}
+#papStrengthV19 .pv-direct-actions button{padding:2px 4px;white-space:nowrap}
+#papStrengthV19 .pv-advanced-table-cell:has(.pv-direct-actions:not([hidden])){background:#fffaf3;border-radius:4px}
+#papStrengthV19 .pv-advanced-table-cell>.pv-progression-error{font-size:10px}
+@container(min-width:540px) and (max-width:849px){#papStrengthV19 .pv-advanced-table-cell:has(.pv-direct-actions:not([hidden])){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px}#papStrengthV19 .pv-advanced-table-cell:has(.pv-direct-actions:not([hidden]))>.pv-table-value{flex:0 1 100px}#papStrengthV19 .pv-advanced-table-cell:has(.pv-direct-actions:not([hidden]))>.pv-advanced-source{order:2;flex-basis:100%}#papStrengthV19 .pv-advanced-table-cell:has(.pv-direct-actions:not([hidden]))>.pv-direct-actions{margin:0}}
+
+@container (max-width:849px){
+ #papStrengthV19 .pv-advanced-table,#papStrengthV19 .pv-advanced-table tbody{display:block;border:0}
+ #papStrengthV19 .pv-advanced-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #papStrengthV19 .pv-advanced-table .pv-table-exercise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border:1px solid #d5e1ee;border-radius:5px;margin:5px 0;padding:4px}
+ #papStrengthV19 .pv-advanced-table .pv-table-name{grid-column:1/3;grid-row:1;padding:2px 4px}
+ #papStrengthV19 .pv-advanced-table td{border:0;padding:2px}
+ #papStrengthV19 .pv-advanced-table .pv-table-exercise td:has(>.pv-table-na){display:none}
+ #papStrengthV19 .pv-advanced-table .pv-table-exercise td:before{content:attr(data-label);font-size:10px;font-weight:600;color:#294f75;display:block;margin-bottom:3px}
+ #papStrengthV19 .pv-advanced-table .pv-table-options{grid-column:3;grid-row:1;text-align:right;align-self:center}
+ #papStrengthV19 .pv-advanced-table .pv-table-options:before{display:none!important}
+ #papStrengthV19 .pv-advanced-table .pv-table-expanded,#papStrengthV19 .pv-advanced-table .pv-table-expanded td{display:block}
+}
+@media(pointer:coarse){#papStrengthV19 .pv-table-input{font-size:16px;min-height:36px}#papStrengthV19 .pv-table-value .pv-table-method,#papStrengthV19 .pv-table-controls button,#papStrengthV19 .pv-table-options button{min-width:36px;min-height:36px}}
 </style>
 </head>
 <body>
@@ -5777,13 +6033,36 @@ Aucune
 <!-- ================= RENFORCEMENT ================= -->
 <!-- PAP 4d : contrôles uniques de la séance active, détail enrichissable. -->
 <div class="sub-group" id="papStrengthV19">
-  <div class="pv-head"><strong>Renforcement musculaire</strong><div class="pv-head-actions"><button type="button" id="papRenfoDetailToggle" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-expanded="false">Détails des séances</button><span class="pv-deactivate-group"><button type="button" id="papRenfoDeactivate" aria-label="Exclure le renforcement de la prescription">Exclure de la prescription</button><button type="button" class="pv-assist" data-pv-help="papRenfoHelpDeactivate" aria-label="Aide sur l’exclusion de la prescription">i</button></span><button type="button" id="papRenfoResetTop">Réinitialiser le renforcement</button></div></div>
+  <div class="pv-head"><strong>Renforcement musculaire</strong><div class="pv-head-actions">
+    <div class="pv-main-views" role="group" aria-label="Vue du renforcement musculaire" data-pap-progression-preparation>
+      <button type="button" id="papRenfoProgressionModeNormal" aria-pressed="true" aria-controls="papRenfoSessionCard">Synthétique</button><span class="pv-view-pair pv-view-detail"><button type="button" id="papRenfoDetailToggle" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-expanded="false" aria-pressed="false">Détaillée</button><button type="button" id="papRenfoDetailChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-label="Déplier la vue détaillée">▸</button></span><span class="pv-view-pair pv-view-progressif"><button type="button" id="papRenfoProgressionToggle" aria-controls="papRenfoProgressionModes papRenfoProgressionQuick papRenfoProgressionAdvanced" aria-expanded="false" aria-pressed="false">Progressif</button><button type="button" id="papRenfoProgressionChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papRenfoProgressionModes papRenfoProgressionQuick papRenfoProgressionAdvanced" aria-label="Déplier la vue progressif">▸</button></span>
+    </div><div class="pv-main-actions" role="group" aria-label="Actions sur le renforcement"><span class="pv-deactivate-group"><button type="button" id="papRenfoDeactivate" aria-label="Exclure le renforcement de la prescription">Exclure de la prescription</button><button type="button" class="pv-assist" data-pv-help="papRenfoHelpDeactivate" aria-label="Aide sur l’exclusion de la prescription">i</button></span><button type="button" id="papRenfoResetTop" aria-label="Réinitialiser le renforcement">Réinitialiser le renforcement</button></div>
+  </div></div>
   <div class="pv-help" id="papRenfoHelpDeactivate">Exclut le renforcement des documents sans effacer les saisies de cette consultation. Réactivation possible. La réinitialisation, elle, efface les données du renforcement.</div>
   <div id="clinicalCognitiveStrengthV2" class="pap-cognitive-ux-host pap-cognitive-ux-local-host" style="display:none;"></div>
   <div class="pv-body" id="renforcement_musculaire_subgroup">
+    <div id="papRenfoProgressionModes" class="pv-progression-modes" data-pap-progression-preparation hidden><button type="button" id="papRenfoProgressionModeRapide">Rapide</button><button type="button" id="papRenfoProgressionModeDetaille">Détaillé</button></div>
+    <div id="papRenfoProgressionQuick" data-pap-progression-preparation hidden>
+      <div class="pv-progression-horizon"><label for="papRenfoProgressionHorizon">Durée du plan</label><input id="papRenfoProgressionHorizon" type="number" min="1" step="1" aria-label="Valeur de l’échéance"><select id="papRenfoProgressionUnit" aria-label="Unité de l’échéance"><option value="semaines">semaines</option><option value="mois">mois</option></select><div id="papRenfoHorizonActions" class="pv-progression-actions" hidden><button type="button" id="papRenfoProgressionSetHorizon">OK</button><button type="button" id="papRenfoHorizonClear">Effacer</button><button type="button" id="papRenfoHorizonCancel">Fermer</button></div><span id="papRenfoHorizonFeedback" role="status" tabindex="-1"></span></div>
+      <div id="papRenfoProgressionHorizonError" role="status"></div><div id="papRenfoProgressionInfo" role="status"></div>
+    </div>
     <!-- Les onglets restent visibles en multi-séances, même détail replié. -->
     <div aria-label="Types de séances de renforcement" class="pv-session-tabs" id="papRenfoSessionTabs" role="group" hidden></div>
     <div id="papRenfoWeekly" aria-label="Bilan hebdomadaire du renforcement" hidden><div class="pv-weekly-line"><span id="papRenfoWeeklyLabel">Bilan hebdomadaire de travail</span><strong id="papRenfoWeeklyWork"></strong></div><div class="pv-weekly-line" id="papRenfoWeeklyRetainedRow" hidden><span>Séances types retenues</span><strong id="papRenfoWeeklyRetained"></strong></div></div>
+<section id="papRenfoProgressionAdvanced" data-pap-progression-preparation hidden aria-label="Progressif détaillé">
+  <div class="pv-progression-actions"><strong>Objectifs de progression</strong><button type="button" id="papRenfoProgressionBackRapid" hidden>Rapide</button><button type="button" id="papRenfoProgressionBackSource" hidden>Revoir le départ</button></div>
+  <div class="pv-advanced-legend">Départ → cible</div>
+  <div id="papRenfoAdvancedTargets"></div>
+  <details id="papRenfoAdvancedNotesWrap"><summary>Consignes de progression</summary><textarea id="papRenfoAdvancedNotes" rows="2" aria-label="Consignes de progression"></textarea><div class="pv-progression-actions"><button type="button" id="papRenfoAdvancedSaveNotes">OK</button><button type="button" id="papRenfoAdvancedCancelNotes">Annuler la saisie</button></div><span id="papRenfoAdvancedNotesStatus" role="status"></span></details>
+  <div id="papRenfoAdvancedStatus" role="status"></div>
+  <details id="papRenfoAdvancedCalendar"><summary>Calendrier hebdomadaire — Calculer / consulter</summary>
+    <div id="papRenfoCalendarChoices"></div>
+    <div class="pv-progression-actions"><button type="button" id="papRenfoCalendarGenerate">Calculer le calendrier</button></div>
+    <div id="papRenfoCalendarConfirm" class="pv-progression-actions" hidden></div>
+    <div id="papRenfoCalendarStatus" role="status"></div>
+    <div id="papRenfoCalendarBody"></div>
+  </details>
+</section>
 <section aria-labelledby="papRenfoSessionTitle" class="pv-detail-card pv-session-integrated-card pv-compact-session" id="papRenfoSessionCard"><div class="pv-exercise-head pv-session-titlebar" id="papRenfoSessionTitlebar" hidden><h4 id="papRenfoSessionTitle">Séance type — organisation et dosage</h4><div class="pv-compact-actions"><button id="papRenfoResetDose" type="button">↻ Réinitialiser les dosages et l'organisation</button><button id="papRenfoRemoveSession" type="button" class="pv-remove-session">Retirer cette séance type</button></div></div>
 <div class="pv-session-fields" id="papRenfoSessionFields">
     <div class="pv-grid3" id="papRenfoGoalsRow" hidden>
@@ -5819,7 +6098,7 @@ Aucune
 <div class="pv-field"><label for="papRenfoCommonReps">Répétitions</label><input data-pap-common="reps" id="papRenfoCommonReps" min="0" placeholder="—" step="1" type="number"/></div>
 <div class="pv-field"><label for="papRenfoCommonHold">Tenue (s)</label><input data-pap-common="hold" id="papRenfoCommonHold" min="0" placeholder="—" step="1" type="number"/></div>
 
-</div><div class="pv-dose-grid pv-dose-grid-rest"><div class="pv-field" hidden="" id="papRenfoRestRoundsWrap"><label>Repos entre tours</label><div class="pv-dose-time" data-pap-time="restRounds" data-pap-time-kind="organisation"><label><input aria-label="Repos entre tours minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos entre tours secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field"><label>Repos entre séries (facultatif)</label><div class="pv-dose-time" data-pap-time="rest" data-pap-time-kind="common"><label><input aria-label="Repos commun entre séries minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos commun entre séries secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field"><label>Repos entre exercices <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRestEx" aria-controls="papRenfoHelpRestEx" aria-expanded="false" aria-label="Aide sur le repos entre exercices">i</button></label><div class="pv-dose-time" data-pap-time="restEx" data-pap-time-kind="organisation"><label><input aria-label="Repos entre exercices minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos entre exercices secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div></div><div class="pv-dose-grid pv-dose-grid-prep"><div class="pv-field"><label for="papRenfoDoseWarmup">Échauffement aérobie (min) <button type="button" class="pv-assist" data-pv-help="papRenfoHelpWarmup" aria-controls="papRenfoHelpWarmup" aria-expanded="false" aria-label="Repère sur l’échauffement">i</button></label><input data-pap-organisation="warmup" id="papRenfoDoseWarmup" min="0" placeholder="—" step="1" type="number"/></div><div class="pv-field"><label for="papRenfoDoseCooldown">Retour au calme (min)</label><input data-pap-organisation="cooldown" id="papRenfoDoseCooldown" min="0" placeholder="—" step="1" type="number"/></div><div class="pv-dose-apply-cell"><button class="pv-dose-action" id="papRenfoApplyCommon" type="button">Appliquer aux champs vides des exercices sélectionnés</button></div></div><div class="pv-help" id="papRenfoHelpRestEx">Repos commun facultatif entre deux exercices, distinct du repos entre séries et tours. Un repos spécifique après un exercice peut le remplacer. Pas de repos entre exercices après le dernier exercice d’un tour.</div><div class="pv-help" id="papRenfoHelpWarmup">Le manuel ACSM 2017 illustre 5–10 min d’activité aérobie légère à modérée avant une séance structurée ; adapter selon l’activité préalable et le contexte. Aucune durée imposée.</div><div aria-live="polite" class="pv-dose-inline-status" id="papRenfoDoseStatus" role="status"></div></section>
+</div><div class="pv-dose-temporal"><div class="pv-dose-grid pv-dose-grid-rest"><div class="pv-field" hidden="" id="papRenfoRestRoundsWrap"><label>Repos entre tours</label><div class="pv-dose-time" data-pap-time="restRounds" data-pap-time-kind="organisation"><label><input aria-label="Repos entre tours minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos entre tours secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field"><label>Repos entre séries <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRestSeries" aria-controls="papRenfoHelpRestSeries" aria-expanded="false" aria-label="Aide sur le repos entre séries">i</button></label><div class="pv-dose-time" data-pap-time="rest" data-pap-time-kind="common"><label><input aria-label="Repos commun entre séries minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos commun entre séries secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field"><label>Repos entre exercices <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRestEx" aria-controls="papRenfoHelpRestEx" aria-expanded="false" aria-label="Aide sur le repos entre exercices">i</button></label><div class="pv-dose-time" data-pap-time="restEx" data-pap-time-kind="organisation"><label><input aria-label="Repos entre exercices minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos entre exercices secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div></div><div class="pv-dose-grid pv-dose-grid-prep"><div class="pv-field"><label for="papRenfoDoseWarmup">Échauffement (min) <button type="button" class="pv-assist" data-pv-help="papRenfoHelpWarmup" aria-controls="papRenfoHelpWarmup" aria-expanded="false" aria-label="Repère sur l’échauffement">i</button></label><input data-pap-organisation="warmup" id="papRenfoDoseWarmup" min="0" placeholder="—" step="1" type="number"/></div><div class="pv-field"><label for="papRenfoDoseCooldown">Retour au calme (min)</label><input data-pap-organisation="cooldown" id="papRenfoDoseCooldown" min="0" placeholder="—" step="1" type="number"/></div><div class="pv-dose-apply-cell"><button class="pv-dose-action" id="papRenfoApplyCommon" type="button">Appliquer aux champs vides des exercices sélectionnés</button></div></div></div><div class="pv-help" id="papRenfoHelpRestSeries">Repos commun facultatif entre les séries.</div><div class="pv-help" id="papRenfoHelpRestEx">Repos commun facultatif entre deux exercices, distinct du repos entre séries et tours. Un repos spécifique après un exercice peut le remplacer. Pas de repos entre exercices après le dernier exercice d’un tour.</div><div class="pv-help" id="papRenfoHelpWarmup">Le manuel ACSM 2017 illustre 5–10 min d’activité aérobie légère à modérée avant une séance structurée ; adapter selon l’activité préalable et le contexte. Aucune durée imposée.</div><div aria-live="polite" class="pv-dose-inline-status" id="papRenfoDoseStatus" role="status"></div></section>
     <div class="pv-field pv-notes"><label for="papRenfoNotes">Adaptations complémentaires (champ libre)</label><textarea id="papRenfoNotes" placeholder="Précisions ou adaptations choisies par le médecin (facultatif)…"></textarea></div>
 </div>
 </section>
@@ -5859,10 +6138,15 @@ Aucune
           <ol id="papRenfoSelectedList" class="pv-exercise-selected" aria-label="Exercices choisis avec dosages et adaptations"></ol>
           <section id="papRenfoDurationPanel" class="pv-detail-card" hidden aria-label="Bilan temporel de la séance" style="margin:8px 0;padding:9px"><div class="pv-duration-values"><strong>Durée de la séance :</strong> <span id="papRenfoDurationValues" aria-live="polite"></span> <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDuration" aria-label="Aide sur le calcul de durée">i</button></div><div id="papRenfoHelpDuration" class="pv-help">Si la durée par répétition n’est pas précisée, le calcul utilise 3 s par répétition à titre d’estimation. Les deux côtés successifs sont comptés séparément si le dosage est par côté. En cas d’incertitude, la durée reste estimative. Les transitions non renseignées ne sont pas estimées.</div><div id="papRenfoDurationReport" aria-live="polite"></div></section>
           <div id="papRenfoDetailStatus" class="pv-session-remark" role="status" aria-live="polite"></div>
-          <div class="pv-session-retain"><button type="button" id="papRenfoCollapseDetails" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-expanded="true">▴ Replier les détails</button><button type="button" id="papRenfoRetainSession">Retenir cette séance type</button></div>
+          <div class="pv-session-retain"><button type="button" id="papRenfoCollapseDetails" hidden aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-expanded="true">▴ Replier les détails</button><button type="button" id="papRenfoRetainSession">Retenir cette séance type</button></div>
         </section>
       </div>
     </details>
+    <section id="papRenfoProgressionReview" data-pap-progression-preparation hidden aria-label="Examen du plan progressif">
+      <div class="pv-progression-actions"><button type="button" id="papRenfoProgressionExamine" aria-controls="papRenfoProgressionReviewBody" aria-expanded="false">Examiner le plan</button><span id="papRenfoProgressionReviewStatus" role="status"></span></div>
+      <div id="papRenfoProgressionReviewBody" hidden></div>
+      <div class="pv-progression-actions" id="papRenfoProgressionReviewActions" hidden><button type="button" id="papRenfoProgressionDiscardDrafts" hidden>Abandonner les saisies non enregistrées</button><button type="button" id="papRenfoProgressionValidate" class="pv-primary" disabled>Retenir les objectifs</button><button type="button" id="papRenfoProgressionCloseReview">Fermer l’aperçu</button></div>
+    </section>
     <div id="papRenfoSessionNotice" class="pv-session-remark pv-session-warning" role="status" hidden></div>
     <div id="papRenfoSummary" class="pv-message">
       <div id="papRenfoSummaryText" aria-live="polite"></div>
@@ -5876,8 +6160,9 @@ Aucune
     <div class="pv-actions">
       <button type="button" id="papRenfoRetain" class="pv-primary">✓ Retenir cette prescription</button>
       <button type="button" id="papRenfoShowSummary" aria-controls="papRenfoSummary" aria-expanded="false">Afficher la synthèse</button>
-      <button type="button" id="papRenfoReset">Réinitialiser le renforcement</button>
+      <button type="button" id="papRenfoReset" hidden>Réinitialiser le renforcement</button>
     </div>
+    <div class="pv-main-views pv-bottom-views" id="papRenfoBottomViews" role="group" aria-label="Vue du renforcement musculaire — accès bas" data-pap-progression-preparation hidden><button type="button" id="papRenfoBottomNormal" aria-pressed="false" aria-controls="papRenfoSessionCard">Synthétique</button><span class="pv-view-pair pv-view-detail"><button type="button" id="papRenfoBottomDetail" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-expanded="false" aria-pressed="false">Détaillée</button><button type="button" id="papRenfoBottomDetailChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-label="Déplier la vue détaillée">▸</button></span><span class="pv-view-pair pv-view-progressif"><button type="button" id="papRenfoBottomProgression" aria-controls="papRenfoProgressionModes papRenfoProgressionQuick papRenfoProgressionAdvanced" aria-expanded="false" aria-pressed="false">Progressif</button><button type="button" id="papRenfoBottomProgressionChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papRenfoProgressionModes papRenfoProgressionQuick papRenfoProgressionAdvanced" aria-label="Déplier la vue progressif">▸</button></span></div>
   </div>
   <div class="pv-off-view"><p>Renforcement désactivé : vos données restent conservées pendant cette consultation et ne figurent pas dans la prescription.</p><button type="button" class="pv-text-button" id="papRenfoReactivate">Réinclure le renforcement dans la prescription</button></div>
   <!-- Radios conservés comme projection historique pour les autres parcours PAP, non saisis deux fois. -->
@@ -6368,6 +6653,10 @@ Aucune
 <script src="../../assets/vendor/qrcode-generator/qrcode.js"></script>
 
 <script src="../../core/prescriptionModel.js"></script>
+<script src="../../core/prescriptionProgressionModel.js"></script>
+<script src="../../core/prescriptionProgressionEngine.js"></script>
+<script src="../../core/prescriptionProgressionProjection.js"></script>
+<script src="../../core/prescriptionProgressionRapideUI.js"></script>
 <script src="../../core/prescriptionUtils.js"></script>
 <script src="../../core/prescriptionSync.js"></script>
 <script src="../../core/prescriptionRenderer.js"></script>
@@ -11755,6 +12044,7 @@ const consultationForm =
 if (consultationForm) {
 
  consultationForm.addEventListener("input", function(e){
+  if (e.target.closest?.("[data-pap-progression-preparation]")) return;
 
 
   if (e.target.id === "finalTextOutput") {
@@ -11774,6 +12064,7 @@ if (consultationForm) {
 });
 
 consultationForm.addEventListener("change", function(e){
+    if (e.target.closest?.("[data-pap-progression-preparation]")) return;
 
     if (e.target.id === "finalTextOutput") {
       return;
@@ -18962,6 +19253,7 @@ function initPapRenfoSynthesis() {
   const host = document.getElementById('papStrengthV19');
   if(!host || host.dataset.pvInitialized==='1')return;
   host.dataset.pvInitialized='1';
+  let progressionRapide=null;
   const $ = id => document.getElementById(id);
   const yes=host.querySelector('input[name="renforcement_musculaire"][value="oui"]');
   const no=host.querySelector('input[name="renforcement_musculaire"][value="non"]');
@@ -18983,6 +19275,13 @@ function initPapRenfoSynthesis() {
   const validFreq=v=>String(v).trim()!==''&&Number.isInteger(Number(v))&&Number(v)>=1&&Number(v)<=10;
   const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function message(text){status.textContent=text||'';status.classList.toggle('pv-open',!!text);}
+  // Certaines mutations initiales passent par un bouton, sans événement de formulaire.
+  // Comparer la projection actuelle sans stocker un second état documentaire.
+  function papRenfoSignatureProjectionInitiale(){return JSON.stringify(papRenfoProjeterPrescription(papRenfoState()));}
+  function papRenfoSignalerMutationInitiale(avant){
+    if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
+    if(typeof handleFormModification==='function'&&(avant===undefined||avant!==papRenfoSignatureProjectionInitiale()))handleFormModification();
+  }
   const renfoDayButtons=[...$('papRenfoDays').querySelectorAll('[data-pap-renfo-day]')];
   const renfoDayNames={lun:'Lun',mar:'Mar',mer:'Mer',jeu:'Jeu',ven:'Ven',sam:'Sam',dim:'Dim'};
   function renfoDaysWarning(session){
@@ -19042,6 +19341,7 @@ function initPapRenfoSynthesis() {
     const all=[...boxes].every(i=>i.checked);
     $('papRenfoWhole').checked=all;
     $('papRenfoAllZones').textContent=all?'Tout désélectionner':'Tout sélectionner';
+    progressionRapide?.refresh();
   }
   // Aucune lecture du formulaire en dehors d'un événement de saisie.
   function changedGeneral(id,key){
@@ -19191,6 +19491,8 @@ function initPapRenfoSynthesis() {
         exercises.forEach(item=>{
           const ex=findExercise(item),li=document.createElement('li');
           li.textContent=(ex?.name||item.nom||item.id||'Exercice à préciser')+(ex?' — '+papRenfoExerciseMeta(item,ex):'');
+          const a=papRenfoAutorisationVariante(session,item);
+          if(a.etat==='renseignee'){const note=document.createElement('div');note.textContent='Variante alternative autorisée : '+(catalogById.get(a.autorisation.idCible)?.name||a.autorisation.idCible)+' — Conditions : '+a.autorisation.conditions+' — Dosage : '+a.autorisation.dosage;li.append(note);}
           list.append(li);
         });
         line.append(list);
@@ -19226,22 +19528,25 @@ function initPapRenfoSynthesis() {
     if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
   });
   function setOff(off){
+    const avant=papRenfoSignatureProjectionInitiale();
     const s=papRenfoState();s.etat=off?'desactive':papRenfoEtatRenseigne(s)?'actif':'non_renseigne';
+    if(s.progression!==undefined)papProgressionObserverSources(s);
     papRenfoClearPresetFeedback();papRenfoEndManual(true);closeSessionCreateChoices();closeSummary();footerMessage('');message('');render();
-    if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
+    papRenfoSignalerMutationInitiale(avant);
   }
   $('papRenfoDeactivate').addEventListener('click',()=>{
     const s=papRenfoState();
-    if(papRenfoEtatRenseigne(s)&&!window.confirm('Désactiver le renforcement ? Les saisies resteront en brouillon mais seront exclues des documents.'))return;
+    if((papRenfoEtatRenseigne(s)||papProgressionTravailPresent(s))&&!window.confirm('Désactiver le renforcement ? Les saisies et progressions resteront en brouillon mais seront exclues des documents.'))return;
     setOff(true);
   });
   $('papRenfoReactivate').addEventListener('click',()=>setOff(false));
   $('papRenfoResetTop').addEventListener('click',()=>{$('papRenfoReset').click();});
   $('papRenfoReset').addEventListener('click',()=>{
     const s=papRenfoState();
-    if(papRenfoEtatRenseigne(s)&&!window.confirm('Réinitialiser tout le renforcement musculaire ? Les saisies et candidats seront effacés.'))return;
+    if((papRenfoEtatRenseigne(s)||papProgressionTravailPresent(s))&&!window.confirm('Réinitialiser tout le renforcement musculaire ? Les saisies, candidats et progressions seront effacés.'))return;
+    const avant=papRenfoSignatureProjectionInitiale();
     window.papResetRenfoSynthesis();
-    if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
+    papRenfoSignalerMutationInitiale(avant);
   });
   // UX6 : un seul menu portail pour les champs fixes et les exercices reconstruits.
   const papRenfoCounts=Array.from({length:10},(_,i)=>String(i+1));
@@ -19259,6 +19564,7 @@ function initPapRenfoSynthesis() {
   let papRenfoManualInput=null;
   function papRenfoMenuValues(input){
     if(!(input instanceof HTMLInputElement)||!host.contains(input)||input.disabled||(input.readOnly&&!papRenfoMobileInputs.has(input)))return null;
+    if(input.dataset.papProgressionSuggestions){const v=JSON.parse(input.dataset.papProgressionSuggestions);return v?.length?v:null;}
     if(Object.hasOwn(papRenfoSuggestions,input.id))return papRenfoSuggestions[input.id];
     if(input.type!=='number')return null;
     if(input.dataset.papTimePart==='min')return papRenfoCounts;
@@ -19266,6 +19572,7 @@ function initPapRenfoSynthesis() {
     const key=input.dataset.papDoseField;
     if(['series','reps','rightReps','leftReps'].includes(key))return papRenfoCounts;
     if(key==='repDuration')return papRenfoCounts;
+    if(key==='restReps')return ['0',...papRenfoDurations.filter(v=>String(v)!=='0')];
     if(['hold','rightHold','leftHold','workDuration'].includes(key))return papRenfoDurations;
     return null;
   }
@@ -19317,11 +19624,16 @@ function initPapRenfoSynthesis() {
     const bottom=top+vh,right=left+vw;
     if(r.bottom<=top||r.top>=bottom||(touch&&(r.right<=left||r.left>=right))){papRenfoCloseMenu();return;}
     const desired=Math.min(310,papRenfoMenu.children.length*(touch?40:27)+8);
-    const below=bottom-r.bottom-9,above=r.top-top-9,up=below<desired&&above>below;
+    // Pour une cible éditée sur place, ne jamais recouvrir ses commandes.
+    // Le menu historique reste le seul gestionnaire de suggestions.
+    const actions=input.closest('.pv-progression-slot,.pv-advanced-table-cell')?.querySelector('.pv-progression-actions');
+    const ar=actions&&!actions.hidden?actions.getBoundingClientRect():null;
+    const anchorBottom=ar?Math.max(r.bottom,ar.bottom):r.bottom,anchorTop=ar?Math.min(r.top,ar.top):r.top;
+    const below=bottom-anchorBottom-9,above=anchorTop-top-9,up=below<desired&&above>below;
     const height=Math.max(0,Math.min(desired,up?above:below));
     if(height<(touch?82:24)||vw<24){papRenfoCloseMenu();return;}
     const width=Math.min(Math.max(r.width,153),245,vw-12);
-    Object.assign(papRenfoMenu.style,{left:Math.min(Math.max(left+6,r.left),right-width-6)+'px',width:width+'px',maxHeight:height+'px',top:(up?r.top-height-3:r.bottom+3)+'px'});
+    Object.assign(papRenfoMenu.style,{left:Math.min(Math.max(left+6,r.left),right-width-6)+'px',width:width+'px',maxHeight:height+'px',top:(up?anchorTop-height-3:anchorBottom+3)+'px'});
   }
   function papRenfoShowMenu(input){
     const values=papRenfoMenuValues(input);if(!values||input===papRenfoManualInput)return;
@@ -19419,14 +19731,13 @@ function initPapRenfoSynthesis() {
     host.querySelectorAll('#papRenfoZones input').forEach(i=>i.checked=false);
     closeSummary();footerMessage('');
     closeRenfoHelp();
-    message('');papRenfoCloseMenu();renderDetail();
+    message('');papRenfoCloseMenu();renderDetail();progressionRapide?.reset();
   };
   // L'ouverture/repli modifie uniquement la présentation.
   let activeSessionId=null;
   const detail=$('papRenfoDetailPanel');
   function renderSharedLayout(){
     const expanded=detail.open;
-    $('papRenfoDetailToggle').setAttribute('aria-expanded',String(expanded));
     $('papRenfoCollapseDetails').setAttribute('aria-expanded',String(expanded));
     const show=expanded||papRenfoState().seances.length>1;
     $('papRenfoSessionCard').classList.toggle('pv-compact-session',!expanded);
@@ -19436,11 +19747,12 @@ function initPapRenfoSynthesis() {
     if(!show)closeSessionCreateChoices();
     $('papRenfoSessionNameWrap').hidden=!show;
     $('papRenfoEssentialRow').classList.toggle('pv-with-name',show);
+    progressionRapide?.refresh();
   }
-  $('papRenfoDetailToggle').addEventListener('click',()=>{detail.open=!detail.open;renderSharedLayout();});
+  function definirDetail(open){if(detail.open!==open)detail.open=open;renderSharedLayout();}
   $('papRenfoCollapseDetails').addEventListener('click',()=>{
     if(!detail.open)return;
-    const topToggle=$('papRenfoDetailToggle');
+    const topToggle=$('papRenfoProgressionModeNormal');
     topToggle.click();
     topToggle.focus({preventScroll:true});
     host.querySelector('.pv-head').scrollIntoView({block:'start',behavior:'instant'});
@@ -19472,7 +19784,7 @@ function initPapRenfoSynthesis() {
   const papRenfoExpandedDoses=new Set();
   const papRenfoVisibleLists=new Set();
   const papRenfoPresetPreviewSessions=new Set();
-  const papRenfoDoseFields=['mode','series','reps','hold','workDuration','repDuration','rest','restAfter','load','loadDetail','effort','side','perSide','rightReps','leftReps','rightHold','leftHold','timeSides','note'];
+  const papRenfoDoseFields=['mode','series','reps','hold','workDuration','repDuration','restReps','rest','restAfter','load','loadDetail','effort','side','perSide','rightReps','leftReps','rightHold','leftHold','timeSides','note'];
   const papRenfoSideExercises=PAP_RENFO_SIDE_IDS;
   const papRenfoStaticExercises=PAP_RENFO_STATIC_IDS;
   function papRenfoDoseOf(item){return item?.dosage&&typeof item.dosage==='object'?item.dosage:{};}
@@ -19480,7 +19792,7 @@ function initPapRenfoSynthesis() {
   function papRenfoDoseMode(item){return papRenfoDoseValue(item,'mode')||(papRenfoStaticExercises.has(item.id)?'iso':'dyn');}
   function papRenfoDoseField(item,index,key,label,type='number'){
     const numeric=type==='number'?' min="0" step="1"':'';
-    return `<div class="pv-field"><label for="papRenfoDose-${index}-${key}">${escapeHTML(label)}</label><input id="papRenfoDose-${index}-${key}" type="${type}" data-pap-dose-index="${index}" data-pap-dose-field="${key}"${numeric} value="${escapeHTML(papRenfoDoseValue(item,key))}" placeholder="—"></div>`;
+    return `<div class="pv-field"><label for="papRenfoDose-${index}-${key}">${escapeHTML(label)}</label><input id="papRenfoDose-${index}-${key}" type="${type}" data-pap-dose-index="${index}" data-pap-dose-field="${key}"${numeric}${key==='restReps'?' title="Repos entre deux répétitions, hors dernière répétition et changement de côté. Vide : non renseigné ; 0 : aucun repos."':''} value="${escapeHTML(papRenfoDoseValue(item,key))}" placeholder="—"></div>`;
   }
   function renderPapRenfoUnitDuration(item,index,mode){
     const d=papRenfoDoseOf(item),key=mode==='iso'?'hold':'repDuration';
@@ -19500,6 +19812,7 @@ function initPapRenfoSynthesis() {
     else if(mode==='dyn'&&has('reps'))values.push(`${d.reps} rép.`);
     if(mode==='dyn'&&has('repDuration'))values.push(`${d.repDuration} s/rép.`);
     else if(mode==='dyn'&&!Object.hasOwn(d,'repDuration')&&has('workDuration'))values.push(`${d.workDuration} s/série (ancienne saisie)`);
+    if(mode==='dyn'&&has('restReps'))values.push(`repos/rép. ${d.restReps} s`);
     if(Number(d.series)>1&&has('rest'))values.push(`repos ${d.rest} s`);
     if(side)values.push(side==='Les deux'?'deux côtés':`côté : ${side}`);
     if(has('load'))values.push(`résistance : ${d.load}${has('loadDetail')?' ('+d.loadDetail+')':''}`);
@@ -19522,13 +19835,20 @@ function initPapRenfoSynthesis() {
     const sideEnabled=papRenfoSideEnabled(item);
     const side=papRenfoDoseValue(item,'side')||'Les deux';
     const perSide=dosage.perSide===true;
-    return `<div class="pv-field"><label for="papRenfoMode-${index}">Exécution</label><select id="papRenfoMode-${index}" data-pap-dose-index="${index}" data-pap-dose-field="mode"><option value="dyn"${mode==='dyn'?' selected':''}>Dynamique</option><option value="iso"${mode==='iso'?' selected':''}>Statique</option></select></div>
+    const variantes=papRenfoVariantesInitiales(item),session=currentSession();
+    const variante=variantes.length>1?`<div class="pv-field pv-dose-wide pv-variant-initial" data-pap-progression-preparation><label for="papRenfoVariant-${index}">Variante de l’exercice</label><div class="pv-variant-line"><select id="papRenfoVariant-${index}" data-pap-variant-choice>${variantes.map(id=>`<option value="${escapeHTML(id)}"${id===item.id?' selected':''}${id!==item.id&&exerciseSelected(session).some(e=>e.id===id)?' disabled':''}>${escapeHTML(catalogById.get(id)?.name||id)}</option>`).join('')}</select><button type="button" class="pv-dose-action" data-pap-variant-apply data-seance="${escapeHTML(session.id)}" data-occurrence="${escapeHTML(item.occurrenceId)}" data-source="${escapeHTML(item.id)}" disabled>Changer la variante</button></div><small>Dosages conservés, à réexaminer pour la variante choisie.</small><span role="status" data-pap-variant-status></span></div>`:'';
+    const autorisation=papRenfoAutorisationVariante(session,item),a=autorisation.autorisation;
+    const alternatives=variantes.filter(id=>id!==item.id&&!exerciseSelected(session).some(e=>e.id===id));
+    const choixAutorise=alternatives.includes(a?.idCible)?a.idCible:'';
+    const blocAutorisation=alternatives.length||autorisation.etat!=='absente'?`<details class="pv-field pv-dose-wide pv-variant-authorisation" data-pap-progression-preparation${autorisation.etat!=='absente'?' open':''}><summary>Évolution conditionnelle de la variante (facultatif)${autorisation.etat!=='absente'?' — '+(autorisation.etat==='a_reexaminer'?'À réexaminer':'Renseignée'):''}</summary>${autorisation.etat==='a_reexaminer'?`<small>Autorisation précédente : ${escapeHTML(catalogById.get(a?.idDepart)?.name||a?.idDepart||'—')} → ${escapeHTML(catalogById.get(a?.idCible)?.name||a?.idCible||'—')}. Réexaminer ou effacer explicitement.</small>`:''}<div class="pv-variant-line"><label for="papRenfoAlt-${index}">Variante alternative</label><select id="papRenfoAlt-${index}" data-pap-variant-alt><option value="">Choisir…</option>${alternatives.map(id=>option(id,catalogById.get(id)?.name||id,choixAutorise)).join('')}</select></div><label for="papRenfoAltCond-${index}">Conditions du changement</label><textarea id="papRenfoAltCond-${index}" rows="2" data-pap-variant-conditions>${escapeHTML(a?.conditions||'')}</textarea><label for="papRenfoAltDose-${index}">Consignes de dosage pour cette variante</label><textarea id="papRenfoAltDose-${index}" rows="2" data-pap-variant-dose>${escapeHTML(a?.dosage||'')}</textarea><div class="pv-variant-line"><button type="button" class="pv-dose-action" data-pap-variant-authorize="save" data-seance="${escapeHTML(session.id)}" data-occurrence="${escapeHTML(item.occurrenceId)}" data-source="${escapeHTML(item.id)}"${alternatives.length?'':' disabled'}>Enregistrer l’autorisation</button>${autorisation.etat!=='absente'?`<button type="button" class="pv-dose-action" data-pap-variant-authorize="delete" data-seance="${escapeHTML(session.id)}" data-occurrence="${escapeHTML(item.occurrenceId)}" data-source="${escapeHTML(item.id)}">Effacer</button>`:''}</div><small>Ne change pas l’exercice initial ni son dosage. Aucun déclenchement automatique.</small><span role="status" data-pap-variant-auth-status></span></details>`:'';
+    return `${variante}${blocAutorisation}<div class="pv-field"><label for="papRenfoMode-${index}">Exécution</label><select id="papRenfoMode-${index}" data-pap-dose-index="${index}" data-pap-dose-field="mode"><option value="dyn"${mode==='dyn'?' selected':''}>Dynamique</option><option value="iso"${mode==='iso'?' selected':''}>Statique</option></select></div>
       <div class="pv-field"><label>Résistance / assistance</label><select data-pap-dose-index="${index}" data-pap-dose-field="load">${option('','Non précisée',load)}${option('Poids du corps','Poids du corps',load)}${option('Élastique','Élastique',load)}${option('Charge / lest','Charge / lest',load)}${option('Machine','Machine',load)}${option('Assistance','Assistance',load)}${option('Autre','Autre',load)}</select></div>
       ${papRenfoDoseField(item,index,'loadDetail','Précision (charge, bande, appui…)','text')}
       ${papRenfoDoseField(item,index,'effort','Effort / tempo','text')}
       ${papRenfoDoseField(item,index,'series','Séries / exercice')}
       ${mode==='dyn'?papRenfoDoseField(item,index,'reps','Répétitions'):'<div class="pv-dose-spacer" aria-hidden="true"></div>'}
       ${renderPapRenfoUnitDuration(item,index,mode)}
+      ${mode==='dyn'&&(Object.hasOwn(dosage,'repDuration')||String(dosage.workDuration??'').trim()==='')?papRenfoDoseField(item,index,'restReps','Repos entre rép. (s)'):''}
       ${renderPapRenfoExerciseTime(item,index,'rest','Repos entre séries')}
       ${renderPapRenfoExerciseTime(item,index,'restAfter','Repos spécifique après cet exercice')}
       ${sideEnabled?`<div class="pv-field"><label>Côté(s)</label><select data-pap-dose-index="${index}" data-pap-dose-field="side">${['Les deux','Droit','Gauche','Alterné'].map(v=>option(v,v==='Alterné'?(mode==='dyn'?'Alterné (répétitions au total)':'Alterné (tenue totale)'):v,side)).join('')}</select></div>`:''}
@@ -19578,12 +19898,14 @@ function initPapRenfoSynthesis() {
     $('papRenfoRoundsWrap').hidden=!circuit;$('papRenfoRestRoundsWrap').hidden=!circuit;
     papRenfoUpdateTimeGroups(session);
     $('papRenfoDoseStatus').textContent='';
+    progressionRapide?.refresh();
   }
   function papRenfoChangeDose(changes){
     const session=currentSession();if(!session)return;
+    const avant=papRenfoSignatureProjectionInitiale();
     papRenfoModifierSeance(papRenfoState(),session.id,changes);
     refreshSessionRetainState(session);
-    if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
+    papRenfoSignalerMutationInitiale(avant);
     if(summary.classList.contains('pv-open'))renderSummary();
   }
   function papRenfoWriteDose(index,field,value){
@@ -19687,8 +20009,9 @@ function initPapRenfoSynthesis() {
       empty.textContent='Aucun exercice correspondant aux zones, au matériel ou à la recherche.';
       library.append(empty);
     }
+    progressionRapide?.avantRenduExercices();
     const list=$('papRenfoSelectedList');list.replaceChildren();
-    const hidden=!papRenfoVisibleLists.has(session.id);list.hidden=hidden;
+    const hidden=!papRenfoVisibleLists.has(session.id)&&!(host.classList.contains("pv-progression-active")&&selected.length===1);list.hidden=hidden;
     $('papRenfoSelectedTools').hidden=hidden;
     $('papRenfoClearExerciseDoses').hidden=hidden;
     $('papRenfoToggleSelected').textContent=`${hidden?'Afficher':'Masquer'} les exercices${selected.length?' ('+selected.length+')':''}`;
@@ -19696,7 +20019,7 @@ function initPapRenfoSynthesis() {
     $('papRenfoSelectedEmpty').hidden=selected.length>0||hidden;
     selected.forEach((item,index)=>{
       const ex=findExercise(item);if(!ex)return;
-      const li=document.createElement('li');li.className='pv-dose-selected-card';li.dataset.papExerciseRow=String(index);
+      const li=document.createElement('li');li.className='pv-dose-selected-card';li.dataset.papExerciseRow=String(index);li.dataset.papOccurrenceId=item.occurrenceId;li.dataset.papSeanceId=session.id;
       const top=document.createElement('div');top.className='pv-dose-selected-top';
       const label=document.createElement('div');label.className='pv-ex-name';
       const name=document.createElement('strong');name.textContent=`${index+1}. ${ex.name}${ex.libre?' (libre)':''}`;const ident=document.createElement('span');ident.className='pv-ex-id';ident.textContent=item.id;name.append(ident);
@@ -19745,10 +20068,11 @@ function initPapRenfoSynthesis() {
     const programmeType=papRenfoSelectionProvenance(session,next,mode);
     const retainedIds=new Set(next.map(item=>item.id));
     for(const item of exerciseSelected(session))if(!retainedIds.has(item.id))papRenfoExpandedDoses.delete(`${session.id}:${item.id}`);
+    const avant=papRenfoSignatureProjectionInitiale();
     papRenfoModifierSeance(papRenfoState(),session.id,{exercices:next,programmeType});
     refreshSessionRetainState(session);renderExerciseLibrary();
     if(summary.classList.contains('pv-open'))renderSummary();
-    if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
+    papRenfoSignalerMutationInitiale(avant);
     $('papRenfoExerciseStatus').textContent='';
   }
 
@@ -19922,6 +20246,45 @@ function initPapRenfoSynthesis() {
     else papRenfoExpandedDoses.add(key);
     renderExerciseLibrary();
   });
+  // V2a : sélection préparatoire sans effet, puis action explicite sur la prescription initiale.
+  $('papRenfoSelectedList').addEventListener('change',event=>{
+    const el=event.target;if(!el.matches('[data-pap-variant-choice]'))return;
+    const row=el.closest('.pv-variant-initial'),button=row.querySelector('[data-pap-variant-apply]');
+    button.disabled=el.value===button.dataset.source;
+    row.querySelector('[data-pap-variant-status]').textContent='';
+  });
+  $('papRenfoSelectedList').addEventListener('click',event=>{
+    const btn=event.target.closest('[data-pap-variant-apply]');if(!btn||host.matches('.pv-progression-active,.pv-progression-detailed'))return;
+    const session=currentSession(),row=btn.closest('.pv-variant-initial'),id=row.querySelector('[data-pap-variant-choice]').value;
+    const msg=row.querySelector('[data-pap-variant-status]');
+    if(!session||session.id!==btn.dataset.seance){msg.textContent='Séance modifiée : rouvrir Adapter.';return;}
+    try{
+      if(!papRenfoChangerVarianteInitiale(papRenfoState(),session.id,btn.dataset.occurrence,btn.dataset.source,id))return;
+    }catch(e){msg.textContent=e.message;return;}
+    papRenfoClearPresetFeedback();
+    papRenfoExpandedDoses.delete(`${session.id}:${btn.dataset.source}`);papRenfoExpandedDoses.add(`${session.id}:${id}`);
+    refreshSessionRetainState(session);renderExerciseLibrary();
+    if(summary.classList.contains('pv-open'))renderSummary();
+    papRenfoSignalerMutationInitiale();
+    if(typeof updateOrientationHelp==='function')updateOrientationHelp();
+    const status=$('papRenfoSelectedList').querySelector(`[data-pap-variant-apply][data-source="${id}"]`)?.closest('.pv-variant-initial')?.querySelector('[data-pap-variant-status]');
+    if(status)status.textContent='Variante modifiée. Réexaminer les dosages et le plan éventuel.';
+  });
+  // V2b : données de préparation locales, mutation uniquement sur commande explicite.
+  $('papRenfoSelectedList').addEventListener('click',event=>{
+    const btn=event.target.closest('[data-pap-variant-authorize]');if(!btn||host.matches('.pv-progression-active,.pv-progression-detailed'))return;
+    const session=currentSession(),bloc=btn.closest('.pv-variant-authorisation'),msg=bloc.querySelector('[data-pap-variant-auth-status]');
+    if(!session||session.id!==btn.dataset.seance){msg.textContent='Séance modifiée : rouvrir Adapter.';return;}
+    const choix=btn.dataset.papVariantAuthorize==='delete'?null:{idCible:bloc.querySelector('[data-pap-variant-alt]').value,conditions:bloc.querySelector('[data-pap-variant-conditions]').value,dosage:bloc.querySelector('[data-pap-variant-dose]').value};
+    try{if(!papRenfoModifierAutorisationVariante(papRenfoState(),session.id,btn.dataset.occurrence,btn.dataset.source,choix)){msg.textContent='Autorisation inchangée.';return;}}
+    catch(e){msg.textContent=e.message;return;}
+    refreshSessionRetainState(session);renderExerciseLibrary();
+    if(summary.classList.contains('pv-open'))renderSummary();
+    papRenfoSignalerMutationInitiale();
+    if(typeof updateOrientationHelp==='function')updateOrientationHelp();
+    const nouveau=$('papRenfoSelectedList').querySelector(`[data-pap-variant-authorize][data-occurrence="${btn.dataset.occurrence}"]`)?.closest('.pv-variant-authorisation');
+    if(nouveau){nouveau.open=true;nouveau.querySelector('[data-pap-variant-auth-status]').textContent=choix?'Autorisation enregistrée. Retenir à nouveau la séance si souhaité.':'Autorisation effacée.';}
+  });
   $('papRenfoSelectedList').addEventListener('input',event=>{
     const el=event.target;
     const group=el.closest('[data-pap-exercise-time]');
@@ -19969,7 +20332,7 @@ function initPapRenfoSynthesis() {
   $('papRenfoClearExerciseDoses').addEventListener('click',()=>{
     const session=currentSession();if(!session)return;
     const selected=exerciseSelected(session);
-    const keys=['series','reps','hold','workDuration','repDuration','rest','restAfter','rightReps','leftReps','rightHold','leftHold'];
+    const keys=['series','reps','hold','workDuration','repDuration','restReps','rest','restAfter','rightReps','leftReps','rightHold','leftHold'];
     if(!selected.some(item=>keys.some(key=>String(item.dosage?.[key]??'')!=='')))return;
     if(!window.confirm('Effacer les valeurs numériques individuelles de cette séance ? Les exercices, variantes et consignes restent conservés.'))return;
     papRenfoChangeDose({exercices:selected.map(item=>{const dosage={...(item.dosage||{})};for(const key of keys)delete dosage[key];return {...item,dosage};})});
@@ -20008,7 +20371,7 @@ function initPapRenfoSynthesis() {
     panel.hidden=!session||!exerciseSelected(session).length;if(panel.hidden)return;
     const r=papRenfoState(),c=papRenfoCalculDuree(r,session.id),chosen=papRenfoDureeRetenue(r,session.id);
     const desired=positive(c.desired)?Math.round(Number(c.desired)*60):null;
-    const labels={warmup:'Échauffement',work:'Exécution',series:'Repos entre séries',exercises:'Repos entre exercices',rounds:'Repos entre tours',cooldown:'Retour au calme'};
+    const labels={warmup:'Échauffement',work:'Exécution',repetitions:'Repos entre répétitions',series:'Repos entre séries',exercises:'Repos entre exercices',rounds:'Repos entre tours',cooldown:'Retour au calme'};
 
     const detailOpen=report.querySelector('details')?.open===true;
     const names=messages=>messages.map(msg=>escapeHTML(msg.replace(/^Exercice (\d+)/,(_,i)=>{const e=exerciseSelected(session)[Number(i)-1];return e?(findExercise(e)?.name||e.nom||e.id):'Exercice '+i;})));
@@ -20027,6 +20390,7 @@ function initPapRenfoSynthesis() {
       alert=!c.estimated&&desired!==null&&c.total>desired;
       notice=(alert?'Écart au minimum : +'+papRenfoFormatDuration(c.total-desired)+'. ':'')+'Calcul incomplet.';
     }
+    if(c.nonInclus.length)notice+=(notice?' ':'')+'Repos entre répétitions non renseignés : non inclus dans le calcul.';
     html+='<div class="pv-duration-bottom"><span class="pv-duration-notice'+(alert?' pv-duration-alert':'')+'">'+escapeHTML(notice)+'</span>';
     html+='<details'+(detailOpen?' open':'')+'><summary>Détail du calcul</summary>';
     html+='<div class="pv-exercise-note">'+Object.entries(c.parts).filter(([,v])=>v>0).map(([k,v])=>labels[k]+' : '+papRenfoFormatDuration(v)).join(' · ')+'</div>';
@@ -20084,9 +20448,10 @@ function initPapRenfoSynthesis() {
   function detailChanged(changes){
     const session=currentSession();if(!session)return;
     if(Object.entries(changes).every(([k,v])=>JSON.stringify(session[k])===JSON.stringify(v)))return;
+    const avant=papRenfoSignatureProjectionInitiale();
     papRenfoModifierSeance(papRenfoState(),session.id,changes);
     footerMessage('');message('');
-    if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
+    papRenfoSignalerMutationInitiale(avant);
     // Ne pas reconstruire le champ pendant sa saisie ; actualiser seulement l'onglet et l'aide.
     const selected=detailNodes.tabs.querySelector('.pv-current');
     if(selected)selected.textContent=session.nom||`Séance ${papRenfoState().seances.indexOf(session)+1}`;
@@ -20121,13 +20486,14 @@ function initPapRenfoSynthesis() {
     }
     const source=event.target.closest('[data-pap-prefill-from]');
     if(source||event.target.closest('#papRenfoCreateBlank')){
+      const avant=papRenfoSignatureProjectionInitiale();
       const r=papRenfoState();let session;
       try{session=source?papRenfoCreerSeancePreremplie(r,source.dataset.papPrefillFrom):papRenfoCreerSeance(r);}
       catch(error){closeSessionCreateChoices(true);detailNodes.status.textContent='Impossible de préremplir : vérifier les paramètres de la séance source.';return;}
       closeSessionCreateChoices();closeRenfoHelp();papRenfoCloseMenu();activeSessionId=session.id;renderDetail();
       detailNodes.tabs.querySelector('.pv-current')?.focus({preventScroll:true});
       if(summary.classList.contains('pv-open'))renderSummary();
-      if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();return;
+      papRenfoSignalerMutationInitiale(avant);return;
     }
     const tab=event.target.closest('[data-pap-session-id]');
     if(tab){closeRenfoHelp();papRenfoCloseMenu();activeSessionId=tab.dataset.papSessionId;renderDetail();detailNodes.tabs.querySelector('.pv-current')?.focus({preventScroll:true});}
@@ -20137,8 +20503,10 @@ function initPapRenfoSynthesis() {
   $('papRenfoRetainSession').addEventListener('click',()=>{
     const session=currentSession();if(!session)return;
     const r=papRenfoState();
+    const avant=papRenfoSignatureProjectionInitiale();
     const result=papRenfoRetenirSeance(r,session.id);
     if(!result.retenue){
+      if(result.manquants.includes('variante_autorisee')){detailNodes.status.textContent='Autorisation de variante à réexaminer ou effacer dans Adapter avant de retenir la séance.';refreshSessionRetainState(session);return;}
       detailNodes.status.textContent='Pour retenir l’organisation de cette séance, préciser une fréquence positive (1 à 10) et, si le calcul est incomplet ou estimé, une durée souhaitée positive.';
       ($(result.manquants.includes('frequence')?'papRenfoFrequency':'papRenfoDuration')).focus();
       refreshSessionRetainState(session);
@@ -20147,11 +20515,12 @@ function initPapRenfoSynthesis() {
     refreshSessionRetainState(session);
     if(summary.classList.contains('pv-open'))renderSummary();
     detailNodes.status.textContent='';
-    if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
+    papRenfoSignalerMutationInitiale(avant);
   });
   $('papRenfoRemoveSession').addEventListener('click',()=>{
     const session=currentSession();if(!session)return;
     if(!window.confirm(`Retirer « ${session.nom||'cette séance type'} » et toutes ses données ? Les autres séances restent conservées.`))return;
+    const avant=papRenfoSignatureProjectionInitiale();
     const r=papRenfoState();papRenfoRetirerSeance(r,session.id);
     for(const key of [...papRenfoExpandedDoses])if(key.startsWith(session.id+':'))papRenfoExpandedDoses.delete(key);
     papRenfoVisibleLists.delete(session.id);papRenfoPresetPreviewSessions.delete(session.id);
@@ -20159,8 +20528,9 @@ function initPapRenfoSynthesis() {
     renderDetail();
     if(summary.classList.contains('pv-open'))renderSummary();
     detailNodes.status.textContent='Séance retirée ; autres données conservées.';
-    if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
+    papRenfoSignalerMutationInitiale(avant);
   });
+  progressionRapide=papRenfoInstallerProgressifRapide(host,{lireEtat:papRenfoState,lireSeance:currentSession,definirDetail,fermerMenus:()=>{closeRenfoHelp();papRenfoCloseMenu();papRenfoEndManual(true);},menuSuggestions:input=>papRenfoMenuValues(input)||[],ouvrirMenu:input=>{papRenfoSyncMobileInputs();if(!papRenfoTouchMenu.matches)input.focus({preventScroll:true});papRenfoShowMenu(input);},repositionnerMenu:papRenfoPositionMenu,suggestionsParametre:id=>{const key=PAP_RENFO_PROGRESSION_REGISTRE[id]?.champ;if(id==='seance.duree'||['warmup','cooldown','hold','rightHold','leftHold'].includes(key))return papRenfoDurations;if(['restReps','rest','restRounds','restEx','restAfter'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.frequence'||['rounds','series','reps','rightReps','leftReps','repDuration'].includes(key))return papRenfoCounts;return [];},lireNomExercice:item=>findExercise(item)?.name||item.nom||item.id});
   renderDetail();
 }
 

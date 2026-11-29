@@ -1,0 +1,222 @@
+// 7.3b-1 : aperçus descriptifs, sans décision clinique, sans mutation du canonique.
+// Ce module réutilise les calculs existants. Les retenues sont explicites ;
+// aucun producteur documentaire n’est raccordé ici.
+function papRenfoProgressionGenererCalendrier(r,id,references=null,mode) {
+  if(mode==='annuler')return {ok:false,annule:true};
+  const g=papRenfoProgressionCalculerCalendrier(r,id,references);
+  if(!g.ok)return g;
+  // L'appelant ne fournit pas de valeurs arbitraires au stockage de référence.
+  papProgressionPublierCalendrier(r,id,g.contexte,g.semaines,g.lignes,mode);
+  return g;
+}
+function papRenfoProgressionAppliquerValeur(s,ref,valeur,r) {
+  const p=PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre];
+  papProgressionValeurCible(ref.parametre,valeur,r,ref);
+  if(p.portee==='seance') {
+    if(p.champ==='intensite')s.intensite=valeur;
+    else s[p.champ].valeur=String(valeur);
+  } else if(p.portee==='organisation') s.organisation[p.champ]=String(valeur);
+  else if(p.portee==='exercice') {
+    const e=s.exercices.find(e=>e.occurrenceId===ref.occurrenceId);
+    if(!e)throw new Error('Occurrence indisponible');
+    if(p.id==='exercice.variante'){
+      if(e.id!==valeur){e.id=valeur;delete e.varianteAutorisee;}
+    }else e.dosage[p.champ]=String(valeur);
+  } else throw new Error('Portée non projetable');
+}
+function papRenfoProgressionProjeterSemaine(r,id,semaine,options={}) {
+  const non=(code)=>({ok:false,code,seanceId:id,semaine});
+  if(!papRenfoEstCanonique(r)||r.etat==='desactive')return non('composante_indisponible');
+  const p=papProgressionPlan(r), initiale=r.seances.find(s=>s.id===id);
+  if(!initiale)return non('seance_absente');
+  if(!Number.isSafeInteger(semaine)||semaine<1)return non('semaine_invalide');
+  if(semaine>1){const h=papProgressionSemaines(p?.horizon);if(!h.ok||semaine>h.semaines)return non('semaine_hors_horizon');}
+  const plan=p&&papProgressionSeance(p,id);
+  const cal=plan?.calendrier;
+  const stable=semaine===1||options.initialeSeule===true||(!plan?.cibles.length&&!cal);
+  const s=structuredClone(initiale);
+  // Vue isolée : jamais de fausse signature de durée retenue ni de mutation.
+  const vue={...r,seances:[s]};delete vue.progression;
+  let bilanAReexaminer=false,retouchesHorsCalendrier=[],valeursProjetees=[];
+  if(!stable){
+    if(!cal)return non('calendrier_absent');
+    if(cal.aReexaminer||papRenfoProgressionComparerSources(r,cal.sources).aReexaminer)return non('calendrier_a_reexaminer');
+    // Une modification de la durée retenue initiale n'impose pas un nouveau
+    // calcul des paliers : l'aperçu temporel est dérivé à nouveau et signalé.
+    bilanAReexaminer=cal.bilanAReexaminer||cal.dureeInitiale!==papProgressionSignatureDuree(r,id);
+    if(semaine>cal.semaines)return non('semaine_hors_calendrier');
+    // Une sélection partielle ne vaut pas projection de toutes les cibles.
+    const selection=options.references==null?plan.cibles:papProgressionSelection(plan,options.references);
+    const actives=selection.filter(c=>['renseigne','non_renseigne'].includes(papRenfoProgressionLireSource(r,c.reference).etat));
+    if(!selection.length||actives.length!==selection.length||(!options.references&&actives.length!==cal.base.length)||actives.some(c=>!cal.base.some(l=>papProgressionCle(l.reference)===papProgressionCle(c.reference))))return non('calendrier_partiel');
+    if(JSON.stringify(p.horizon)!==JSON.stringify(cal.contexte.horizon))return non('calendrier_a_reexaminer');
+    // Ne pas reconstruire toutes les semaines pour lire une seule cellule.
+    const retouches=new Map(cal.retouches.filter(t=>t.semaine===semaine).map(t=>[papProgressionCle(t.reference),t.valeur]));
+    const cles=new Set(actives.map(c=>papProgressionCle(c.reference)));
+    for(const l of cal.base.filter(l=>cles.has(papProgressionCle(l.reference)))){
+      if(papRenfoProgressionLireSource(r,l.reference).etat!=='renseigne')return non('depart_indisponible');
+      const cle=papProgressionCle(l.reference);
+      const valeur=retouches.has(cle)?retouches.get(cle):l.valeurs[semaine-2];
+      if(l.reference.parametre==='exercice.variante'&&!papRenfoProgressionChoix(l.reference.parametre,r,l.reference).includes(valeur))return non('variante_indisponible');
+      papRenfoProgressionAppliquerValeur(s,l.reference,valeur,r);
+      valeursProjetees.push({reference:structuredClone(l.reference),valeur,personnalisee:retouches.has(cle)});
+    }
+    if(!papRenfoProgressionVariantesCompatibles(r,id,valeursProjetees))return non('collision_variantes');
+    retouchesHorsCalendrier=structuredClone(cal.retouches.filter(t=>!papProgressionRetoucheCompatible(cal,t)));
+    s.dureeCalculeeRetenue=null;s.statut='brouillon';
+  }
+  return papRenfoProgressionBilanProjection(r,initiale,vue,s,semaine,{stable,bilanAReexaminer,retouchesHorsCalendrier,valeursProjetees,dureeCalculee:options.dureeCalculee===true});
+}
+// Calcul partagé de l'aperçu hebdomadaire et de l'objectif final.
+function papRenfoProgressionBilanProjection(r,initiale,vue,s,semaine,{stable,bilanAReexaminer=false,retouchesHorsCalendrier=[],valeursProjetees=[],dureeCalculee=false}){
+  const id=s.id;
+  // Vue dérivée uniquement : une autorisation devenue incompatible ne doit
+  // jamais être restituée comme applicable à la semaine projetée.
+  const variantes=valeursProjetees.filter(v=>v.reference.parametre==='exercice.variante');
+  if(variantes.length)for(const e of s.exercices)if(e.varianteAutorisee!==undefined&&papRenfoAutorisationVariante(s,e).etat!=='renseignee')delete e.varianteAutorisee;
+  const calcul=papRenfoCalculDuree(vue,id);
+  const dureeSouhaitee=papRenfoValeurSeance(vue,id,'duree').valeur;
+  if(!stable&&dureeCalculee&&(!calcul.complete||calcul.estimated||!papRenfoTempsValide(calcul.total)))return {ok:false,code:'duree_exacte_indisponible',seanceId:id,semaine};
+  const ligne=papRenfoBilanLigne(vue,s,stable?papRenfoDureePourProjection(r,id):dureeCalculee?{valeur:String(calcul.total/60),secondes:calcul.total}:{valeur:dureeSouhaitee});
+  if(!stable&&dureeCalculee)ligne.sourceDuree='calculee_projetee';
+  const {retenue,...bilan}=ligne;
+  const ecart=calcul.complete&&papRenfoTempsValide(Number(dureeSouhaitee)*60)?calcul.total-Number(dureeSouhaitee)*60:null;
+  return {ok:true,seanceId:id,semaine,stable,bilan,dureeSouhaitee,calcul,ecartSecondes:ecart,
+    jours:[...s.jours],coherenceJours:papRenfoCoherenceJours(papRenfoValeurSeance(vue,id,'frequence').valeur,s.jours),
+    initialePrescriptible:papRenfoSeancePrescriptible(r,initiale),
+    bilanAReexaminer,retouchesHorsCalendrier,valeursProjetees,...(variantes.length?{variantesProjetees:variantes.map(v=>{const e=s.exercices.find(e=>e.occurrenceId===v.reference.occurrenceId);return {occurrenceId:e.occurrenceId,id:e.id,dosage:structuredClone(e.dosage),...(e.varianteAutorisee!==undefined?{varianteAutorisee:structuredClone(e.varianteAutorisee)}:{})};})}: {})};
+}
+
+function papRenfoProgressionBilanSemaine(r,semaine) {
+  if(!papRenfoEstCanonique(r))throw new Error('État canonique requis');
+  if(r.etat==='desactive')return {ok:false,exclu:true,semaine,seances:[],travail:papRenfoBilanTotal([]),retenues:papRenfoBilanTotal([]),seancesRetenues:[]};
+  const seances=r.seances.map(s=>papRenfoProgressionProjeterSemaine(r,s.id,semaine));
+  // Une ligne indisponible interdit un faux total ; les autres restent lisibles.
+  const lignes=seances.map(s=>s.ok?s.bilan:{frequence:null,volumeSecondes:null});
+  const retenues=r.seances.filter(s=>papRenfoSeancePrescriptible(r,s)).map(s=>{
+    const ret=papRenfoProgressionLireRetenue(r,s.id);
+    if(semaine===1||!ret.objectifsValides)return papRenfoProgressionProjeterSemaine(r,s.id,semaine,{initialeSeule:true});
+    if(!ret.calendrierValide)return {ok:false,code:'objectifs_sans_calendrier_retenu',seanceId:s.id};
+    return papRenfoProgressionProjeterSemaine(r,s.id,semaine,{references:ret.calendrier.references,dureeCalculee:ret.calendrier.dureeCalculee});
+  });
+  return {ok:seances.every(s=>s.ok),exclu:false,semaine,seances,travail:papRenfoBilanTotal(lignes),
+    retenues:papRenfoBilanTotal(retenues.map(s=>s.ok?s.bilan:{frequence:null,volumeSecondes:null})),seancesRetenues:retenues};
+}
+
+// Jeton technique de retenue : aucune copie éditable de la prescription.
+function papProgressionSignatureCalendrier(cal){
+  return JSON.stringify([cal.semaines,cal.base,cal.retouches,cal.contexte,cal.dureeInitiale,cal.origine??'calcule']);
+}
+// Retenir le calendrier existant, éventuellement réexaminé manuellement.
+// Transaction : un échec ne publie ni retenue ni calendrier modifié.
+function papRenfoProgressionRetenirCalendrier(r,id,{reexaminer=false,dureeCalculee=false}={}){
+  const p=papProgressionCopie(r),s=papProgressionSeance(p,id),cal=s?.calendrier;
+  if(!cal||r.etat==='desactive'||typeof reexaminer!=='boolean'||typeof dureeCalculee!=='boolean')throw new Error('Calendrier indisponible');
+  const h=papProgressionSemaines(p.horizon);
+  if(!h.ok||h.semaines!==cal.semaines)throw new Error('Horizon incompatible avec les cellules du calendrier');
+  const refs=cal.base.map(l=>l.reference),selection=papProgressionSelection(s,refs);
+  const courant=papProgressionContexteCalcul(r,id,refs);
+  for(const c of selection){const v=papProgressionVerifierObjectif(r,p.horizon,c);if(!v.ok)throw new Error(v.code);if((c.fenetre&&c.fenetre.fin>h.semaines)||(c.semaineChangement&&c.semaineChangement>h.semaines))throw new Error('fenetre_incompatible');}
+  const caduc=cal.aReexaminer||cal.bilanAReexaminer||cal.dureeInitiale!==papProgressionSignatureDuree(r,id)||JSON.stringify(courant)!==JSON.stringify(cal.contexte);
+  if(caduc&&!reexaminer)throw new Error('Réexamen explicite requis');
+  // Une base issue du stockage brut n'est pas une preuve de calcul.
+  // Un calendrier réexaminé est une personnalisation volontaire, pas un calcul certifié.
+  if(!reexaminer&&cal.origine!=='reexamine'){
+    const g=papRenfoProgressionCalculerCalendrier(r,id,refs);
+    if(!g.ok||JSON.stringify(g.lignes)!==JSON.stringify(cal.base))throw new Error('Base de calcul non confirmée : réexamen explicite requis');
+  }
+  for(const l of cal.base){
+    if(l.valeurs.length!==h.semaines-1)throw new Error('Calendrier incomplet');
+    for(const v of l.valeurs)papProgressionValeurCible(l.reference.parametre,v,r,l.reference);
+  }
+  for(const t of cal.retouches.filter(t=>papProgressionRetoucheCompatible(cal,t)))papProgressionValeurCible(t.reference.parametre,t.valeur,r,t.reference);
+  if(reexaminer){cal.origine='reexamine';cal.contexte=courant;cal.sources=courant.sources;}
+  cal.aReexaminer=false;cal.bilanAReexaminer=false;cal.dureeInitiale=papProgressionSignatureDuree(r,id);
+  const vue={...r,progression:p};
+  const problemes=cal.retouches.filter(t=>!papProgressionRetoucheCompatible(cal,t)).map(t=>({code:'retouche_hors_calendrier_conservee',reference:structuredClone(t.reference),semaine:t.semaine}));
+  for(const t of cal.retouches.filter(t=>papProgressionRetoucheCompatible(cal,t))){
+    const c=selection.find(c=>papProgressionCle(c.reference)===papProgressionCle(t.reference));
+    if(c?.fenetre&&(t.semaine<c.fenetre.debut||t.semaine>c.fenetre.fin))problemes.push({code:'retouche_hors_fenetre',reference:structuredClone(t.reference),semaine:t.semaine});
+  }
+  const variantesPrecedentes=new Map(r.seances.find(s=>s.id===id).exercices.map(e=>[e.occurrenceId,e.id]));
+  for(let w=2;w<=cal.semaines;w++){
+    const projection=papRenfoProgressionProjeterSemaine(vue,id,w,{references:refs,dureeCalculee});
+    if(!projection.ok)throw new Error(projection.code);
+    for(const v of projection.variantesProjetees??[]){
+      const depart=variantesPrecedentes.get(v.occurrenceId);
+      if(depart!==v.id)problemes.push({code:'changement_variante_a_examiner',reference:{seanceId:id,parametre:'exercice.variante',occurrenceId:v.occurrenceId},semaine:w,depart,valeur:v.id});
+      variantesPrecedentes.set(v.occurrenceId,v.id);
+    }
+    if(projection.coherenceJours.depassement)problemes.push({code:'jours_indicatifs_incoherents',semaine:w});
+    if(w===cal.semaines)for(const v of projection.valeursProjetees){
+      const c=selection.find(c=>papProgressionCle(c.reference)===papProgressionCle(v.reference));
+      if(Object.hasOwn(c,'cible')&&v.valeur!==c.cible)problemes.push({code:'cible_finale_differente',reference:v.reference,valeur:v.valeur,cible:c.cible});
+    }
+  }
+  // Conservation de toutes les cibles, seules les lignes explicitement choisies
+  // pour le calendrier entrent dans sa retenue. Les orphelins restent du travail.
+  s.sources=papProgressionCapture(r,s);s.aReexaminer=false;
+  s.retenueObjectifs={references:structuredClone(refs),sources:courant.sources};
+  s.retenueCalendrier={references:structuredClone(refs),signature:papProgressionSignatureCalendrier(cal),dureeCalculee};
+  r.progression=p;return {ok:true,problemes,partiel:refs.length!==s.cibles.length};
+}
+// Examen avant clic de retenue : mêmes gardes et avertissements, sans
+// publication. Ne jamais appeler la mutation de retenue depuis le rendu.
+function papRenfoProgressionExaminerCalendrier(r,id,options={}){
+  return papRenfoProgressionRetenirCalendrier(structuredClone(r),id,options);
+}
+// Lecture de retenue sans mutation. Les gardes de la séance initiale restent
+// distinctes de la retenue du plan et ne déclenchent aucun recalcul.
+function papRenfoProgressionLireRetenue(r,id){
+  const p=papProgressionPlan(r),s=p&&papProgressionSeance(p,id),initiale=r.seances.find(x=>x.id===id);
+  const disponible=!!initiale&&papRenfoSeancePrescriptible(r,initiale);
+  const obj=s?.retenueObjectifs,cal=s?.calendrier,ret=s?.retenueCalendrier;
+  const objectifsValides=!!obj&&r.etat!=='desactive'&&!papRenfoProgressionComparerSources(r,obj.sources).aReexaminer;
+  const calendrierValide=objectifsValides&&!s.aReexaminer&&!!ret&&!!cal&&!cal.aReexaminer&&!cal.bilanAReexaminer&&cal.dureeInitiale===papProgressionSignatureDuree(r,id)&&ret.signature===papProgressionSignatureCalendrier(cal)&&JSON.stringify(p.horizon)===JSON.stringify(cal.contexte.horizon)&&!papRenfoProgressionComparerSources(r,cal.sources).aReexaminer;
+  return {initialePrescriptible:disponible,objectifsValides,calendrierValide:!!calendrierValide,
+    objectifs:objectifsValides?structuredClone(obj.references):[],calendrier:calendrierValide?structuredClone(ret):null};
+}
+// Aperçu sur demande : calcul transitoire dans une copie, aucun calendrier
+// publié, aucune retouche existante écrasée. Sans source fiable, pas de faux total.
+function papRenfoProgressionApercuFinal(r,{convertirMois=false}={}){
+  const p=papProgressionPlan(r);
+  if(!p?.horizon||r.etat==='desactive')return {ok:false,code:'plan_indisponible'};
+  // Les cibles simples décrivent un état final, sans semaine de changement
+  // inventée et sans conversion mois/semaines. Pas de calendrier, même caché.
+  const actifs=p.seances.filter(s=>r.seances.some(x=>x.id===s.seanceId));
+  const direct=actifs.every(s=>!s.calendrier&&s.cibles.every(c=>c.methode==='cible'&&!c.fenetre&&!c.semaineChangement));
+  if(direct){
+    const seances=r.seances.map(initiale=>{
+      const id=initiale.id,plan=papProgressionSeance(p,id),s=structuredClone(initiale),vue={...r,seances:[s]};delete vue.progression;
+      const valeursProjetees=[];
+      for(const c of plan?.cibles??[]){
+        const src=papRenfoProgressionLireSource(r,c.reference),controle=papProgressionVerifierObjectif(r,p.horizon,c);
+        if(!controle.ok||src.etat!=='renseigne')return {ok:false,code:controle.ok?'depart_indisponible':controle.code,seanceId:id,semaine:null};
+        papRenfoProgressionAppliquerValeur(s,c.reference,c.cible,r);
+        valeursProjetees.push({reference:structuredClone(c.reference),valeur:c.cible,personnalisee:false});
+      }
+      if(!papRenfoProgressionVariantesCompatibles(r,id,valeursProjetees))return {ok:false,code:'collision_variantes',seanceId:id,semaine:null};
+      const stable=!valeursProjetees.length;
+      if(!stable){s.dureeCalculeeRetenue=null;s.statut='brouillon';}
+      return papRenfoProgressionBilanProjection(r,initiale,vue,s,null,{stable,valeursProjetees});
+    });
+    const final={ok:seances.every(s=>s.ok),seances,travail:papRenfoBilanTotal(seances.map(s=>s.ok?s.bilan:{frequence:null,volumeSecondes:null}))};
+    return {ok:final.ok,nature:'objectifs',horizon:structuredClone(p.horizon),semaines:p.horizon.unite==='semaines'?p.horizon.valeur:null,approximatif:false,problemes:[],initial:papRenfoProgressionBilanSemaine(r,1),final};
+  }
+  // Si le calcul a besoin de semaines et l'horizon est en mois, la conversion
+  // doit être explicitement demandée (ou déjà matérialisée par un calendrier).
+  if(p.horizon.unite==='mois'&&!convertirMois&&actifs.some(s=>s.cibles.length&&!s.calendrier))return {ok:false,code:'conversion_semaines_a_confirmer'};
+  const h=papProgressionSemaines(p.horizon);
+  if(!h.ok)return {ok:false,code:h.code};
+  const vue=structuredClone(r),problemes=[];let echecCalcul=false;
+  for(const s of vue.seances){
+    const plan=papProgressionSeance(vue.progression,s.id);
+    if(!plan?.cibles.length||plan.calendrier)continue;
+    const g=papRenfoProgressionGenererCalendrier(vue,s.id);
+    if(!g.ok)echecCalcul=true;
+    for(const d of g.problemes??[])problemes.push({...d,seanceId:s.id});
+  }
+  const final=papRenfoProgressionBilanSemaine(vue,h.semaines);
+  // S1 peut être calculable même si l'objectif à une semaine est incompatible.
+  return {ok:final.ok&&!echecCalcul,nature:'calendrier',horizon:structuredClone(p.horizon),semaines:h.semaines,approximatif:h.approximatif,problemes,initial:papRenfoProgressionBilanSemaine(r,1),final};
+}

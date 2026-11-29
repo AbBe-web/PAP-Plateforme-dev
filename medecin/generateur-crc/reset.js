@@ -396,6 +396,12 @@ if (fullModeBtn) {
     fullModeBtn.click();
 }
 
+// Réinitialiser aussi l’état documentaire Prescription, après les actions de reset.
+if (typeof prescriptionState !== "undefined") {
+    prescriptionState.dirty = false;
+    prescriptionState.generated = false;
+}
+
 }
 
 });
