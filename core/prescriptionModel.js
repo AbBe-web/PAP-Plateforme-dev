@@ -224,8 +224,8 @@ function papRenfoPreparerParametresSeance(r, id) {
   return {
     type:texte(source.type),duree:{source:"seance",valeur:texte(source.duree.valeur)},
     intensite:texte(source.intensite),zones:[...source.zones],materiel:texte(source.materiel),
-    organisation:champs(source.organisation,["format","rounds","niveau","restRounds","restEx","warmup","cooldown"]),
-    dosageCommun:champs(source.dosageCommun,["series","reps","hold","rest"]),notes:texte(source.notes)
+    organisation:champs(source.organisation,["format","rounds","niveau","restRounds","restEx","warmup","cooldown","series","restSeries"]),
+    dosageCommun:champs(source.dosageCommun,["series","reps","hold","rest","restReps","timedDuration"]),notes:texte(source.notes)
   };
 }
 function papRenfoCreerSeancePreremplie(r,idSource) {
@@ -364,7 +364,7 @@ function papRenfoFinaliserModificationSeance(renforcement,seance,change) {
 // V2a : relations de famille, pas de classement de difficulté ni d'équivalence de dose.
 const PAP_RENFO_FAMILLES_VARIANTES = Object.freeze({pompes:Object.freeze(['RM-17','RM-18','RM-19'])});
 function papRenfoVariantesInitiales(e) {
-  if (!e || e.libre || (e.dosage?.mode||'dyn')!=='dyn' || papRenfoSideEnabled(e)) return [];
+  if (!e || e.libre || !['dyn','dyn_duree'].includes(e.dosage?.mode||'dyn') || papRenfoSideEnabled(e)) return [];
   return [...(Object.values(PAP_RENFO_FAMILLES_VARIANTES).find(ids=>ids.includes(e.id))||[])];
 }
 // La garde de la mutation générique reste intacte. Seule cette action explicite
@@ -484,6 +484,14 @@ function papRenfoPreparerOccurrences(seance, liste) {
     if (Object.hasOwn(e,"occurrenceId") && (!ancienne || e.occurrenceId !== ancienne)) throw new Error("Identité d'occurrence non modifiable");
     const occurrenceId = ancienne || `${seance.id}:ex-${prochainIdExercice++}`;
     const resultat={...structuredClone(e),occurrenceId};
+    // Ne jamais déduire un rattachement d'une simple égalité. Une provenance
+    // devenue discordante est retirée, y compris pour une mutation par API.
+    if(resultat.dosageCommunApplique!==undefined){
+      const provenance=resultat.dosageCommunApplique;
+      const champs=['series','rest','reps','hold','rightReps','leftReps','rightHold','leftHold','restReps','timedDuration'];
+      const propre=Object.fromEntries(champs.filter(k=>provenance&&typeof provenance==='object'&&Object.hasOwn(provenance,k)&&typeof provenance[k]==='string'&&provenance[k].trim()!==''&&String(resultat.dosage?.[k]??'')===provenance[k]).map(k=>[k,provenance[k]]));
+      if(Object.keys(propre).length)resultat.dosageCommunApplique=propre;else delete resultat.dosageCommunApplique;
+    }
     const autorisation=anciens.get(e.id)?.varianteAutorisee;
     // Seule la commande dédiée peut écrire ou effacer cette donnée prescriptible.
     if(Object.hasOwn(e,'varianteAutorisee')&&JSON.stringify(e.varianteAutorisee)!==JSON.stringify(autorisation))throw new Error('Autorisation de variante : commande dédiée requise');
@@ -613,15 +621,96 @@ function papRenfoTimeSides(e) {
 const PAP_RENFO_STATIC_IDS = new Set(['RM-32','RM-35','CAND-02']);
 // Hypothèse de calcul uniquement ; aucune consigne de tempo ni dose enregistrée.
 const PAP_RENFO_ESTIMATED_REP_SECONDS = 3;
+// R2 : deux organisations distinctes, deux modes de maintien répété explicites.
+// L'absence de nouveau format/mode ne modifie jamais le sens des anciennes données.
+const PAP_RENFO_CIRCUIT_ENCHAINE = 'circuit_enchaine';
+function papRenfoEstCircuit(format){return format==='circuit'||format===PAP_RENFO_CIRCUIT_ENCHAINE;}
+function papRenfoMaintienRepete(mode){return mode==='iso_repete'||mode==='dyn_maintien';}
+function papRenfoModeDose(e){return e.dosage?.mode||(PAP_RENFO_STATIC_IDS.has(e.id)?'iso':'dyn');}
+// Valeurs inactives historiques archivées uniquement lors d'une activation explicite.
+function papRenfoActiverStatiqueRepete(item,repDefaut='1'){
+  if(papRenfoModeDose(item)!=='iso')return structuredClone(item);
+  const e=structuredClone(item),d={...(e.dosage||{})},archive={...(e.dosageIsoInactif||{})},p={...(e.dosageCommunApplique||{})};
+  for(const k of ['reps','rightReps','leftReps','restReps']){if(Object.hasOwn(d,k))archive[k]=d[k];delete d[k];delete p[k];}
+  d.mode='iso_repete';
+  const split=papRenfoSideEnabled(e)&&d.perSide===true&&(d.side||'Les deux')==='Les deux';
+  if(split){d.rightReps=repDefaut;d.leftReps=repDefaut;}else d.reps=repDefaut;
+  e.dosage=d;if(Object.keys(archive).length)e.dosageIsoInactif=archive;
+  if(Object.keys(p).length)e.dosageCommunApplique=p;else delete e.dosageCommunApplique;
+  return e;
+}
+// Commande pure de reprise : la valeur effective reste dans dosage. Le marqueur
+// mémorise uniquement la dernière valeur explicitement appliquée, par paramètre.
+// Une donnée ancienne de provenance inconnue, même égale au gabarit, est protégée.
+function papRenfoValeursDosageCommun(session,item){
+  const c=session.dosageCommun||{},d=item.dosage||{},mode=papRenfoModeDose(item);
+  const v=session.organisation?.format===PAP_RENFO_CIRCUIT_ENCHAINE?{}:{series:c.series,rest:c.rest};
+  const split=papRenfoSideEnabled(item)&&d.perSide===true&&(d.side||'Les deux')==='Les deux';
+  const legacy=mode==='dyn'&&!Object.hasOwn(d,'repDuration')&&String(d.workDuration??'').trim()!=='';
+  if(mode==='dyn_duree'){v.timedDuration=c.timedDuration;v.restReps=c.restReps;return v;}
+  const keys=[...((mode==='dyn'&&!legacy||papRenfoMaintienRepete(mode))?['reps']:[]),...((mode==='iso'||papRenfoMaintienRepete(mode))?['hold']:[])];
+  for(const key of keys){if(split){const suffix=key==='reps'?'Reps':'Hold';v['right'+suffix]=c[key];v['left'+suffix]=c[key];}else v[key]=c[key];}
+  if(mode==='dyn'&&!legacy||papRenfoMaintienRepete(mode))v.restReps=c.restReps;
+  return v;
+}
+function papRenfoPreparerApplicationDosageCommun(session,{occurrenceId=null,remplacer=false}={}){
+  let filled=0,updated=0,protectedCount=0,attached=0;
+  const valid=(key,value)=>['string','number'].includes(typeof value)&&String(value).trim()!==''&&Number.isSafeInteger(Number(value))&&Number(value)>= (['rest','restReps'].includes(key)?0:1);
+  const exercices=(session.exercices||[]).map(original=>{
+    if(occurrenceId!==null&&original.occurrenceId!==occurrenceId)return original;
+    const c=session.dosageCommun||{};let item=original;
+    // Le clic collectif est une demande explicite de répétitions pour les statiques.
+    // Aucun ancien nombre de répétitions jusque-là inactif ne devient prescrit.
+    if(papRenfoModeDose(item)==='iso'&&(valid('reps',c.reps)||valid('restReps',c.restReps)))item=papRenfoActiverStatiqueRepete(item,valid('reps',c.reps)?'':'1');
+    const dosage={...(item.dosage||{})},provenance={...(item.dosageCommunApplique||{})};
+    for(const [key,value] of Object.entries(papRenfoValeursDosageCommun(session,item))){
+      if(!valid(key,value))continue;
+      const cible=String(value),current=String(dosage[key]??'');
+      const vide=current.trim()==='',herite=Object.hasOwn(provenance,key)&&String(provenance[key])===current;
+      if(!vide&&!herite&&!remplacer){protectedCount++;continue;}
+      if(current!==cible){dosage[key]=cible;if(vide)filled++;else updated++;}
+      if(!herite){provenance[key]=cible;attached++;}else provenance[key]=cible;
+    }
+    if(item===original&&JSON.stringify(dosage)===JSON.stringify(item.dosage||{})&&JSON.stringify(provenance)===JSON.stringify(item.dosageCommunApplique||{}))return original;
+    return {...item,dosage,...(Object.keys(provenance).length?{dosageCommunApplique:provenance}:{})};
+  });
+  return {exercices,filled,updated,protectedCount,attached,change:exercices.some((e,i)=>e!==session.exercices[i])};
+}
+// Travail et intervalles d'une seule série, pour un exercice avec maintien répété.
+// D/G successif : deux séquences sans pause supplémentaire de changement de côté.
+// D/G simultané : cycles synchronisés ; si dosages asymétriques, cette hypothèse
+// doit rester visible comme estimation (la chronologie exacte n'est pas prescrite).
+function papRenfoCalculMaintiensRepetees(d,mode,{both,split,timeSides,label,requireValue,assumptions}){
+  let mouvement=0;
+  if(mode==='dyn_maintien'){
+    const specifie=String(d.repDuration??'').trim()!=='';
+    mouvement=specifie?requireValue(d.repDuration,`${label} : durée d’exécution hors maintien`,1):PAP_RENFO_ESTIMATED_REP_SECONDS;
+    if(!specifie)assumptions.push(`${label} : ${PAP_RENFO_ESTIMATED_REP_SECONDS} s d’exécution hors maintien par répétition estimées`);
+  }
+  const lire=(rep,hold,suffixe='')=>({n:requireValue(rep,`${label} : répétitions${suffixe}`,1),h:requireValue(hold,`${label} : tenue${suffixe}`,1)});
+  const a=split?lire(d.rightReps,d.rightHold,' droite'):lire(d.reps,d.hold),b=split?lire(d.leftReps,d.leftHold,' gauche'):a;
+  if(mouvement===null||a.n===null||a.h===null||b.n===null||b.h===null)return {work:null,intervalles:null};
+  const pa=mouvement+a.h,pb=mouvement+b.h;
+  if(!both)return {work:a.n*pa,intervalles:a.n-1};
+  if(timeSides==='each')return {work:a.n*pa+b.n*pb,intervalles:a.n-1+b.n-1};
+  if(timeSides!=='total')assumptions.push(`${label} : maintiens simultanés ou successifs à préciser, cycles simultanés supposés`);
+  if(a.n!==b.n||a.h!==b.h)assumptions.push(`${label} : maintiens simultanés asymétriques, cycles synchronisés supposés`);
+  const commun=Math.min(a.n,b.n);
+  return {work:commun*Math.max(pa,pb)+(a.n-commun)*pa+(b.n-commun)*pb,intervalles:Math.max(a.n,b.n)-1};
+}
 function papRenfoCalculDuree(r,id) {
   const s=papRenfoTrouverSeance(r,id), o=s.organisation||{}, ex=s.exercices||[];
   const parts={warmup:0,work:0,repetitions:0,series:0,exercises:0,rounds:0,cooldown:0}, missing=[], assumptions=[], nonInclus=[];
   const read=(v,min=0,integer=true)=>{
-    if(v===null||v===undefined||String(v).trim()===''||typeof v==='boolean')return null;
+    if(!['number','string'].includes(typeof v)||String(v).trim()==='')return null;
     const n=Number(v);return Number.isFinite(n)&&n>=min&&(!integer||Number.isSafeInteger(n))?n:null;
   };
   const desired=papRenfoValeurSeance(r,id,'duree').valeur;
-  const sig=[desired,o.format,o.rounds,o.restRounds,o.restEx,o.warmup,o.cooldown,ex.map(e=>[e.id,!!e.libre,...['mode','series','reps','hold','workDuration','repDuration','rest','restAfter','side','perSide','rightReps','leftReps','rightHold','leftHold','timeSides'].map(k=>e.dosage?.[k]),...(String(e.dosage?.restReps??'').trim()!==''?[['restReps',e.dosage.restReps]]:[])])];
+  const sig=[desired,o.format,o.rounds,o.restRounds,o.restEx,o.warmup,o.cooldown,ex.map(e=>[e.id,!!e.libre,...['mode','series','reps','hold','workDuration','repDuration','rest','restAfter','side','perSide','rightReps','leftReps','rightHold','leftHold','timeSides'].map(k=>e.dosage?.[k]),...(String(e.dosage?.restReps??'').trim()!==''?[['restReps',e.dosage.restReps]]:[]),...(e.dosage?.mode==='dyn_duree'?[['timedDuration',e.dosage.timedDuration]]:[])])];
+  // Conserver exactement les signatures historiques tant que le nouveau circuit
+  // n'est pas actif ; les modes d'exercice figurent déjà dans la signature.
+  const enchaine=o.format===PAP_RENFO_CIRCUIT_ENCHAINE;
+  if(enchaine)sig.push(['circuit_enchaine',o.series,o.restSeries]);
   const signature=JSON.stringify(sig);
   const requireValue=(v,label,min=0,integer=true)=>{const n=read(v,min,integer);if(n===null)missing.push(label);return n;};
   const add=(key,value)=>{if(Number.isFinite(value)&&value>=0&&Number.isSafeInteger(parts[key]+value))parts[key]+=value;else missing.push('Durée hors limites calculables');};
@@ -630,17 +719,25 @@ function papRenfoCalculDuree(r,id) {
   }
   let tours=null;
   if(o.format==='classique')tours=1;
-  else if(o.format==='circuit')tours=requireValue(o.rounds,'Nombre de tours',1);
+  else if(papRenfoEstCircuit(o.format))tours=requireValue(o.rounds,'Nombre de tours',1);
   else if(ex.length)missing.push('Organisation de la séance');
   if(!ex.length)missing.push('Exercices sélectionnés');
+  const seriesTour=enchaine?requireValue(o.series,'Nombre de séries par tour',1):null;
   ex.forEach((e,i)=>{
     const d=e.dosage||{}, label=`Exercice ${i+1}`, mode=d.mode||(PAP_RENFO_STATIC_IDS.has(e.id)?'iso':'dyn');
-    const series=requireValue(d.series,`${label} : nombre de séries`,1);
+    const series=enchaine?seriesTour:requireValue(d.series,`${label} : nombre de séries`,1);
     const both=papRenfoSideEnabled(e)&&(d.side||'Les deux')==='Les deux';
     const timeSides=papRenfoTimeSides(e);
     const split=both&&d.perSide===true;
-    let work=null, repetitions=null;
-    if(mode==='dyn'){
+    let work=null, repetitions=null, intervallesMaintien=null;
+    if(papRenfoMaintienRepete(mode)){
+      const c=papRenfoCalculMaintiensRepetees(d,mode,{both,split,timeSides,label,requireValue,assumptions});
+      work=c.work;intervallesMaintien=c.intervalles;
+    }else if(mode==='dyn_duree'){
+      // Durée chronométrée totale par série, tous côtés et pauses internes compris.
+      work=requireValue(d.timedDuration,`${label} : durée chronométrée par série`,1);
+      if(String(d.restReps??'').trim()!=='')requireValue(d.restReps,`${label} : repos entre répétitions (compris dans la durée)`);
+    }else if(mode==='dyn'){
       // Ancienne donnée par série : ne jamais l'interpréter comme une durée unitaire.
       const legacy=!Object.hasOwn(d,'repDuration')&&String(d.workDuration??'').trim()!=='';
       if(legacy){
@@ -681,17 +778,17 @@ function papRenfoCalculDuree(r,id) {
         if(n!==null){if(!both||timeSides==='total')work=n;else if(timeSides==='each')work=2*n;else {work=n;assumptions.push(`${label} : tenue comptée une fois, latéralité à préciser`);}}
       }
     }else missing.push(`${label} : mode d’exécution`);
-    if(both&&timeSides==='each'&&!['each','total'].includes(d.timeSides)&&work!==null)assumptions.push(`${label} : réalisation successive, dosage par côté supposés pour l’estimation`);
+    if(mode!=='dyn_duree'&&both&&timeSides==='each'&&!['each','total'].includes(d.timeSides)&&work!==null)assumptions.push(`${label} : réalisation successive, dosage par côté supposés pour l’estimation`);
     if(tours!==null&&series!==null&&work!==null)add('work',tours*series*work);
     // Repos facultatif : jamais une dose 0 inventée. Sans valeur, le calcul
     // historique porte sur les seuls éléments renseignés ; la portée est signalée.
     // Un intervalle sépare deux répétitions successives dans une série. En D/G
     // successif, la convention est une séquence de chaque côté : pas de repos
     // inter-répétition ajouté au changement de côté (transition non modélisée).
-    if(mode==='dyn'){
+    if(mode==='dyn'||papRenfoMaintienRepete(mode)){
       const renseigne=d.restReps!==null&&d.restReps!==undefined&&String(d.restReps).trim()!=='';
-      const legacy=!Object.hasOwn(d,'repDuration')&&String(d.workDuration??'').trim()!=='';
-      const intervalles=repetitions===null?null:Math.max(0,repetitions-(both&&timeSides==='each'?2:1));
+      const legacy=mode==='dyn'&&!Object.hasOwn(d,'repDuration')&&String(d.workDuration??'').trim()!=='';
+      const intervalles=papRenfoMaintienRepete(mode)?intervallesMaintien:repetitions===null?null:Math.max(0,repetitions-(both&&timeSides==='each'?2:1));
       if(!renseigne){if(!legacy&&(intervalles===null||intervalles>0))nonInclus.push(`${label} : repos entre répétitions non renseigné, non inclus`);}
       else if(legacy){missing.push(`${label} : préciser la durée par répétition avant de comptabiliser le repos entre répétitions (ancienne durée par série)`);}
       else {
@@ -701,9 +798,18 @@ function papRenfoCalculDuree(r,id) {
         }
       }
     }
-    if(series!==null&&series>1){const rest=requireValue(d.rest,`${label} : repos entre séries`);if(rest!==null&&tours!==null)add('series',tours*(series-1)*rest);}
-    if(i<ex.length-1){const rest=requireValue(String(d.restAfter??'').trim()!==''?d.restAfter:o.restEx,`${label} : repos avant l’exercice suivant`);if(rest!==null&&tours!==null)add('exercises',tours*rest);}
+    if(!enchaine&&series!==null&&series>1){const rest=requireValue(d.rest,`${label} : repos entre séries`);if(rest!==null&&tours!==null)add('series',tours*(series-1)*rest);}
+    if(i<ex.length-1){
+      const rest=requireValue(String(d.restAfter??'').trim()!==''?d.restAfter:o.restEx,`${label} : ${enchaine?'transition vers l’exercice suivant':'repos avant l’exercice suivant'}`);
+      if(rest!==null&&tours!==null&&(!enchaine||series!==null))add('exercises',tours*(enchaine?series:1)*rest);
+    }
   });
+  // R3 au niveau de l'enchaînement, R4 au niveau du tour ; aucune transition
+  // additionnelle aux frontières (ni repos après la dernière série/le dernier tour).
+  if(enchaine&&seriesTour!==null&&seriesTour>1){
+    const rest=requireValue(o.restSeries,'Repos entre séries du circuit');
+    if(rest!==null&&tours!==null)add('series',tours*(seriesTour-1)*rest);
+  }
   if(tours!==null&&tours>1){const n=requireValue(o.restRounds,'Repos entre tours');if(n!==null)add('rounds',(tours-1)*n);}
   const total=Object.values(parts).reduce((a,b)=>a+b,0);
   if(!Number.isSafeInteger(total))missing.push('Durée hors limites calculables');
@@ -729,15 +835,17 @@ const PAP_RENFO_PROGRESSION_REGISTRE = (() => {
   add('seance.intensite','seance','intensite','Intensité (effort perçu)',null,'choix',null);
   add('organisation.rounds','organisation','rounds','Tours de circuit','tour','entier',1,null,'circuit');
   add('organisation.restRounds','organisation','restRounds','Repos entre tours','s','entier',0,null,'circuit');
-  add('organisation.restEx','organisation','restEx','Repos entre exercices','s','entier',0);
+  add('organisation.restEx','organisation','restEx','Transition entre exercices','s','entier',0);
+  add('organisation.series','organisation','series','Séries / tour','serie','entier',1,null,'circuit_enchaine');
+  add('organisation.restSeries','organisation','restSeries','Repos entre séries du circuit','s','entier',0,null,'circuit_enchaine');
   add('organisation.warmup','organisation','warmup','Échauffement','min','decimal',0);
   add('organisation.cooldown','organisation','cooldown','Retour au calme','min','decimal',0);
-  for(const [champ,libelle,unite,min] of [['series','Séries','serie',1],['reps','Répétitions','rep',1],['hold','Tenue','s',1],['rest','Repos entre séries','s',0]])
+  for(const [champ,libelle,unite,min] of [['series','Séries','serie',1],['reps','Répétitions','rep',1],['hold','Tenue','s',1],['rest','Repos entre séries','s',0],['restReps','Repos entre répétitions','s',0],['timedDuration','Durée chronométrée / série','s',1]])
     add('commun.'+champ,'commun',champ,libelle+' (dosage commun)',unite,'entier',min);
   for(const [champ,libelle,unite,min,condition] of [
-    ['series','Séries','serie',1,null],['reps','Répétitions','rep',1,'dyn_simple'],['hold','Tenue','s',1,'iso_simple'],
-    ['repDuration','Durée par répétition','s',1,'dyn'],['restReps','Repos entre répétitions','s',0,'dyn'],['rest','Repos entre séries','s',0,null],
-    ['restAfter','Repos spécifique après cet exercice','s',0,'transition'],
+    ['series','Séries','serie',1,'series_exercice'],['reps','Répétitions','rep',1,'dyn_simple'],['hold','Tenue','s',1,'iso_simple'],
+    ['timedDuration','Durée chronométrée / série','s',1,'dyn_duree'],['repDuration','Durée par répétition (hors maintien si associé)','s',1,'dyn'],['restReps','Repos entre répétitions','s',0,'pause_repetitions'],['rest','Repos entre séries','s',0,'series_exercice'],
+    ['restAfter','Transition spécifique après cet exercice','s',0,'transition'],
     ['rightReps','Répétitions droite','rep',1,'dyn_split'],['leftReps','Répétitions gauche','rep',1,'dyn_split'],
     ['rightHold','Tenue droite','s',1,'iso_split'],['leftHold','Tenue gauche','s',1,'iso_split']])
     add('exercice.'+champ,'exercice',champ,libelle,unite,'entier',min,null,condition);
@@ -780,14 +888,18 @@ function papRenfoProgressionLireSource(r,reference){
   const side=e&&papRenfoSideEnabled(e)?(d.side||'Les deux'):null;
   const split=side==='Les deux'&&d.perSide===true;
   const legacy=mode==='dyn'&&!Object.hasOwn(d,'repDuration')&&String(d.workDuration??'').trim()!=='';
-  const conditions={circuit:o.format==='circuit',dyn:mode==='dyn'&&!legacy,dyn_simple:mode==='dyn'&&!split,
-    iso_simple:mode==='iso'&&!split,dyn_split:mode==='dyn'&&split,iso_split:mode==='iso'&&split,
+  const maintien=papRenfoMaintienRepete(mode),dyn=mode==='dyn',iso=mode==='iso';
+  const conditions={circuit:papRenfoEstCircuit(o.format),circuit_enchaine:o.format===PAP_RENFO_CIRCUIT_ENCHAINE,
+    series_exercice:o.format!==PAP_RENFO_CIRCUIT_ENCHAINE,
+    dyn:(dyn&&!legacy)||mode==='dyn_maintien',dyn_duree:mode==='dyn_duree',pause_repetitions:(dyn&&!legacy)||maintien||mode==='dyn_duree',
+    dyn_simple:(dyn||maintien)&&!split,iso_simple:(iso||maintien)&&!split,
+    dyn_split:(dyn||maintien)&&split,iso_split:(iso||maintien)&&split,
     transition:!!e&&s.exercices.indexOf(e)<s.exercices.length-1,variante:papRenfoProgressionChoix(p.id,r,ref).length>0};
   if(p.condition&&!conditions[p.condition])return result('non_eligible');
   const brut=p.id==='exercice.variante'?e.id:p.portee==='exercice'?d[p.champ]:p.portee==='commun'?s.dosageCommun?.[p.champ]:p.portee==='organisation'?o[p.champ]:p.champ==='intensite'?s.intensite:s[p.champ]?.valeur;
   if(p.portee==='seance'&&p.champ!=='intensite'&&s[p.champ]?.source!=='seance')return result('source_invalide');
   if(p.champ==='intensite'&&s.intensiteSource!=='seance')return result('source_invalide');
-  const contexte=e?[e.id,!!e.libre,mode,side,split,d.timeSides??'',d.load??'',d.loadDetail??'',d.effort??'']:p.condition==='circuit'?[o.format]:[];
+  const contexte=e?[e.id,!!e.libre,mode,side,split,d.timeSides??'',d.load??'',d.loadDetail??'',d.effort??'']:['circuit','circuit_enchaine'].includes(p.condition)?[o.format]:[];
   if(brut===undefined||brut===null||(typeof brut==='string'&&!brut.trim()))return result('non_renseigne',null,JSON.stringify([ref,contexte,null]));
   let valeur;
   if(p.type==='choix'){
@@ -814,8 +926,10 @@ function papRenfoProgressionSignatureSeance(s){
     [...s.zones].sort(),[...s.jours].sort(),s.notes,
     values(s.organisation,['format','rounds','restRounds','restEx','warmup','cooldown']),
     values(s.dosageCommun,['series','reps','hold','rest']),
+    ...(String(s.dosageCommun?.restReps??'').trim()!==''||String(s.dosageCommun?.timedDuration??'').trim()!==''?[['nouveau_gabarit',s.dosageCommun?.restReps??'',s.dosageCommun?.timedDuration??'']]:[]),
     s.exercices.map(e=>[e.occurrenceId,e.id,!!e.libre,e.nom??e.name??'',e.region??'',Object.hasOwn(e.dosage||{},'repDuration'),values(e.dosage,
-      ['mode','series','reps','hold','workDuration','repDuration','rest','restAfter','load','loadDetail','effort','side','perSide','rightReps','leftReps','rightHold','leftHold','timeSides','note']),...(String(e.dosage?.restReps??'').trim()!==''?[['restReps',e.dosage.restReps]]:[]),...(e.varianteAutorisee!==undefined?[['varianteAutorisee',e.varianteAutorisee?.idDepart,e.varianteAutorisee?.idCible,e.varianteAutorisee?.conditions,e.varianteAutorisee?.dosage,!!e.varianteAutorisee?.aReexaminer]]:[])])]);
+      ['mode','series','reps','hold','workDuration','repDuration','rest','restAfter','load','loadDetail','effort','side','perSide','rightReps','leftReps','rightHold','leftHold','timeSides','note']),...(String(e.dosage?.restReps??'').trim()!==''?[['restReps',e.dosage.restReps]]:[]),...(e.dosage?.mode==='dyn_duree'?[['timedDuration',e.dosage.timedDuration??'']]:[]),...(e.varianteAutorisee!==undefined?[['varianteAutorisee',e.varianteAutorisee?.idDepart,e.varianteAutorisee?.idCible,e.varianteAutorisee?.conditions,e.varianteAutorisee?.dosage,!!e.varianteAutorisee?.aReexaminer]]:[])]),
+    ...(s.organisation?.format===PAP_RENFO_CIRCUIT_ENCHAINE?[['circuit_enchaine',s.organisation.series??'',s.organisation.restSeries??'']]:[])]);
 }
 // Capture technique à la demande, non médicale : pas de valeur de départ éditable.
 // Une cible avec départ non renseigné est possible, mais non calculable.

@@ -118,7 +118,7 @@ with sync_playwright() as pw:
         b('Annuler');check(val('JSON.stringify(papRenfoState())')==before,'conversion annulée sans effet')
         b('Calculer le calendrier');val("(()=>{const r=papRenfoState(),s=r.seances[0];papProgressionModifierConsignes(r,s.id,'Réexaminer si besoin.');})()");before=val('JSON.stringify(papRenfoState())');b('Confirmer la conversion et calculer');check(val('JSON.stringify(papRenfoState())')==before and 'Contexte modifié' in status.inner_text(),'confirmation caduque refuse la publication')
         b('Calculer le calendrier');b('Confirmer la conversion et calculer');check(cal()['semaines']==9 and plan()['horizon']=={'valeur':2,'unite':'mois'},'conversion volontaire conserve horizon original')
-        click('#papRenfoAddSession');click('#papRenfoCreateBlank');check('Aucun calendrier' in body.inner_text(),'nouvelle séance indépendante')
+        click('#papRenfoAddSession');check(page.locator('#papRenfoDetailToggle').get_attribute('aria-pressed')=='true','ajout ouvre explicitement Détaillée');click('#papRenfoCreateBlank');mode('Detaille');check('Aucun calendrier' in body.inner_text(),'nouvelle séance indépendante')
         click('#papRenfoDetailToggle');fill('#papRenfoFrequency','1');page.locator('#papRenfoFrequency').blur();fill('#papRenfoDuration','15');page.locator('#papRenfoDuration').blur();mode('Detaille')
         page.locator('[data-pap-session-id]').first.click();check('Toutes séances — travail' in body.inner_text() and '59 min/sem.' in body.inner_text(),'bilan global initial multi-séances')
         check('volume non déterminé (projection partielle ou indisponible)' in body.inner_text(),'total global partiel expliqué')
