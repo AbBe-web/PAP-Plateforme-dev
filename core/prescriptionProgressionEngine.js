@@ -94,6 +94,7 @@ function papRenfoProgressionCalculerCalendrier(r,id,references=null){
   if(!selection.length)return {ok:false,problemes:[{code:'aucune_cible'}]};
   const problemes=[],lignes=[];let ok=true;
   for(const c of selection){
+    if(!papProgressionParametreAutorise(r,c.reference)){ok=false;problemes.push({code:'source_duree_incompatible',reference:structuredClone(c.reference)});continue;}
     const src=papRenfoProgressionLireSource(r,c.reference),reg=PAP_RENFO_PROGRESSION_REGISTRE[c.reference.parametre];
     if(!['renseigne','non_renseigne'].includes(src.etat)){ok=false;problemes.push({code:src.etat,reference:structuredClone(c.reference)});continue;}
     const result=papProgressionCalculLigne({semaines:h.semaines,depart:src.valeur,choix:c,spec:{...reg,choix:papRenfoProgressionChoix(reg.id,r,c.reference)}});
@@ -112,6 +113,7 @@ function papRenfoProgressionCalculerCalendrier(r,id,references=null){
 // Une cible sans départ est admissible. Une méthode incrémentale sans départ
 // reste un objectif formulé en relatif ; sa trajectoire est indéterminée.
 function papProgressionVerifierObjectif(r,horizon,c){
+  if(!papProgressionParametreAutorise(r,c.reference))return {ok:false,code:'source_duree_incompatible'};
   const source=papRenfoProgressionLireSource(r,c.reference);
   if(!['renseigne','non_renseigne'].includes(source.etat))return {ok:false,code:'source_indisponible'};
   if(c.reference.parametre==='exercice.variante'&&!papRenfoProgressionChoix(c.reference.parametre,r,c.reference).includes(c.cible))return {ok:false,code:'variante_indisponible'};

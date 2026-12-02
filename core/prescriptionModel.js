@@ -684,10 +684,10 @@ function papRenfoCalculMaintiensRepetees(d,mode,{both,split,timeSides,label,requ
   let mouvement=0;
   if(mode==='dyn_maintien'){
     const specifie=String(d.repDuration??'').trim()!=='';
-    mouvement=specifie?requireValue(d.repDuration,`${label} : durée d’exécution hors maintien`,1):PAP_RENFO_ESTIMATED_REP_SECONDS;
+    mouvement=specifie?requireValue(d.repDuration,`${label} : durée d’exécution hors maintien`,1,true,'repDuration'):PAP_RENFO_ESTIMATED_REP_SECONDS;
     if(!specifie)assumptions.push(`${label} : ${PAP_RENFO_ESTIMATED_REP_SECONDS} s d’exécution hors maintien par répétition estimées`);
   }
-  const lire=(rep,hold,suffixe='')=>({n:requireValue(rep,`${label} : répétitions${suffixe}`,1),h:requireValue(hold,`${label} : tenue${suffixe}`,1)});
+  const lire=(rep,hold,suffixe='')=>({n:requireValue(rep,`${label} : répétitions${suffixe}`,1,true,suffixe===' droite'?'rightReps':suffixe===' gauche'?'leftReps':'reps'),h:requireValue(hold,`${label} : tenue${suffixe}`,1,true,suffixe===' droite'?'rightHold':suffixe===' gauche'?'leftHold':'hold')});
   const a=split?lire(d.rightReps,d.rightHold,' droite'):lire(d.reps,d.hold),b=split?lire(d.leftReps,d.leftHold,' gauche'):a;
   if(mouvement===null||a.n===null||a.h===null||b.n===null||b.h===null)return {work:null,intervalles:null};
   const pa=mouvement+a.h,pb=mouvement+b.h;
@@ -698,7 +698,7 @@ function papRenfoCalculMaintiensRepetees(d,mode,{both,split,timeSides,label,requ
   const commun=Math.min(a.n,b.n);
   return {work:commun*Math.max(pa,pb)+(a.n-commun)*pa+(b.n-commun)*pb,intervalles:Math.max(a.n,b.n)-1};
 }
-function papRenfoCalculDuree(r,id) {
+function papRenfoCalculDuree(r,id,detailsManquants=null) {
   const s=papRenfoTrouverSeance(r,id), o=s.organisation||{}, ex=s.exercices||[];
   const parts={warmup:0,work:0,repetitions:0,series:0,exercises:0,rounds:0,cooldown:0}, missing=[], assumptions=[], nonInclus=[];
   const read=(v,min=0,integer=true)=>{
@@ -712,31 +712,33 @@ function papRenfoCalculDuree(r,id) {
   const enchaine=o.format===PAP_RENFO_CIRCUIT_ENCHAINE;
   if(enchaine)sig.push(['circuit_enchaine',o.series,o.restSeries]);
   const signature=JSON.stringify(sig);
-  const requireValue=(v,label,min=0,integer=true)=>{const n=read(v,min,integer);if(n===null)missing.push(label);return n;};
-  const add=(key,value)=>{if(Number.isFinite(value)&&value>=0&&Number.isSafeInteger(parts[key]+value))parts[key]+=value;else missing.push('Durée hors limites calculables');};
+  const manque=(label,parametre=null,occurrenceId=null,champ=null)=>{missing.push(label);detailsManquants?.push({label,reference:parametre?{seanceId:id,parametre,...(occurrenceId?{occurrenceId}:{})}:null,champ});};
+  const requireValue=(v,label,min=0,integer=true,parametre=null,occurrenceId=null)=>{const n=read(v,min,integer);if(n===null)manque(label,parametre,occurrenceId);return n;};
+  const add=(key,value)=>{if(Number.isFinite(value)&&value>=0&&Number.isSafeInteger(parts[key]+value))parts[key]+=value;else manque('Durée hors limites calculables');};
   for(const k of ['warmup','cooldown'])if(String(o[k]??'').trim()!==''){
-    const n=requireValue(o[k],k==='warmup'?'Échauffement':'Retour au calme',0,false);if(n!==null)add(k,Math.round(n*60));
+    const n=requireValue(o[k],k==='warmup'?'Échauffement':'Retour au calme',0,false,'organisation.'+k);if(n!==null)add(k,Math.round(n*60));
   }
   let tours=null;
   if(o.format==='classique')tours=1;
-  else if(papRenfoEstCircuit(o.format))tours=requireValue(o.rounds,'Nombre de tours',1);
-  else if(ex.length)missing.push('Organisation de la séance');
-  if(!ex.length)missing.push('Exercices sélectionnés');
-  const seriesTour=enchaine?requireValue(o.series,'Nombre de séries par tour',1):null;
+  else if(papRenfoEstCircuit(o.format))tours=requireValue(o.rounds,'Nombre de tours',1,true,'organisation.rounds');
+  else if(ex.length)manque('Organisation de la séance',null,null,'papRenfoDoseFormat');
+  if(!ex.length)manque('Exercices sélectionnés',null,null,'papRenfoExerciseSearch');
+  const seriesTour=enchaine?requireValue(o.series,'Nombre de séries par tour',1,true,'organisation.series'):null;
   ex.forEach((e,i)=>{
     const d=e.dosage||{}, label=`Exercice ${i+1}`, mode=d.mode||(PAP_RENFO_STATIC_IDS.has(e.id)?'iso':'dyn');
-    const series=enchaine?seriesTour:requireValue(d.series,`${label} : nombre de séries`,1);
+    const req=(v,libelle,min=0,integer=true,champ=null)=>requireValue(v,libelle,min,integer,champ?'exercice.'+champ:null,e.occurrenceId);
+    const series=enchaine?seriesTour:req(d.series,`${label} : nombre de séries`,1,true,'series');
     const both=papRenfoSideEnabled(e)&&(d.side||'Les deux')==='Les deux';
     const timeSides=papRenfoTimeSides(e);
     const split=both&&d.perSide===true;
     let work=null, repetitions=null, intervallesMaintien=null;
     if(papRenfoMaintienRepete(mode)){
-      const c=papRenfoCalculMaintiensRepetees(d,mode,{both,split,timeSides,label,requireValue,assumptions});
+      const c=papRenfoCalculMaintiensRepetees(d,mode,{both,split,timeSides,label,requireValue:req,assumptions});
       work=c.work;intervallesMaintien=c.intervalles;
     }else if(mode==='dyn_duree'){
       // Durée chronométrée totale par série, tous côtés et pauses internes compris.
-      work=requireValue(d.timedDuration,`${label} : durée chronométrée par série`,1);
-      if(String(d.restReps??'').trim()!=='')requireValue(d.restReps,`${label} : repos entre répétitions (compris dans la durée)`);
+      work=req(d.timedDuration,`${label} : durée chronométrée par série`,1,true,'timedDuration');
+      if(String(d.restReps??'').trim()!=='')req(d.restReps,`${label} : repos entre répétitions (compris dans la durée)`,0,true,'restReps');
     }else if(mode==='dyn'){
       // Ancienne donnée par série : ne jamais l'interpréter comme une durée unitaire.
       const legacy=!Object.hasOwn(d,'repDuration')&&String(d.workDuration??'').trim()!=='';
@@ -749,16 +751,16 @@ function papRenfoCalculDuree(r,id) {
         }
       }else{
         const specified=String(d.repDuration??'').trim()!=='';
-        const seconds=specified?requireValue(d.repDuration,`${label} : durée par répétition`,1):PAP_RENFO_ESTIMATED_REP_SECONDS;
+        const seconds=specified?req(d.repDuration,`${label} : durée par répétition`,1,true,'repDuration'):PAP_RENFO_ESTIMATED_REP_SECONDS;
         if(split){
-          const a=requireValue(d.rightReps,`${label} : répétitions droite`,1),b=requireValue(d.leftReps,`${label} : répétitions gauche`,1);
+          const a=req(d.rightReps,`${label} : répétitions droite`,1,true,'rightReps'),b=req(d.leftReps,`${label} : répétitions gauche`,1,true,'leftReps');
           if(a!==null&&b!==null){
             if(timeSides==='each')repetitions=a+b;
             else if(timeSides==='total')repetitions=Math.max(a,b);
             else {repetitions=Math.max(a,b);assumptions.push(`${label} : côtés différenciés, simultanéité ou succession non précisée`);}
           }
         }else{
-          repetitions=requireValue(d.reps,`${label} : répétitions`,1);
+          repetitions=req(d.reps,`${label} : répétitions`,1,true,'reps');
           if(repetitions!==null&&both){
             if(timeSides==='each')repetitions*=2;
             else if(timeSides!=='total')assumptions.push(`${label} : répétitions comptées une fois, latéralité à préciser`);
@@ -771,13 +773,13 @@ function papRenfoCalculDuree(r,id) {
       }
     }else if(mode==='iso'){
       if(split){
-        const a=requireValue(d.rightHold,`${label} : tenue droite`,1),b=requireValue(d.leftHold,`${label} : tenue gauche`,1);
+        const a=req(d.rightHold,`${label} : tenue droite`,1,true,'rightHold'),b=req(d.leftHold,`${label} : tenue gauche`,1,true,'leftHold');
         if(a!==null&&b!==null){if(timeSides==='each')work=a+b;else if(timeSides==='total')work=Math.max(a,b);else {work=Math.max(a,b);assumptions.push(`${label} : tenues simultanées ou successives à préciser`);}}
       }else{
-        const n=requireValue(d.hold,`${label} : tenue`,1);
+        const n=req(d.hold,`${label} : tenue`,1,true,'hold');
         if(n!==null){if(!both||timeSides==='total')work=n;else if(timeSides==='each')work=2*n;else {work=n;assumptions.push(`${label} : tenue comptée une fois, latéralité à préciser`);}}
       }
-    }else missing.push(`${label} : mode d’exécution`);
+    }else manque(`${label} : mode d’exécution`);
     if(mode!=='dyn_duree'&&both&&timeSides==='each'&&!['each','total'].includes(d.timeSides)&&work!==null)assumptions.push(`${label} : réalisation successive, dosage par côté supposés pour l’estimation`);
     if(tours!==null&&series!==null&&work!==null)add('work',tours*series*work);
     // Repos facultatif : jamais une dose 0 inventée. Sans valeur, le calcul
@@ -790,29 +792,29 @@ function papRenfoCalculDuree(r,id) {
       const legacy=mode==='dyn'&&!Object.hasOwn(d,'repDuration')&&String(d.workDuration??'').trim()!=='';
       const intervalles=papRenfoMaintienRepete(mode)?intervallesMaintien:repetitions===null?null:Math.max(0,repetitions-(both&&timeSides==='each'?2:1));
       if(!renseigne){if(!legacy&&(intervalles===null||intervalles>0))nonInclus.push(`${label} : repos entre répétitions non renseigné, non inclus`);}
-      else if(legacy){missing.push(`${label} : préciser la durée par répétition avant de comptabiliser le repos entre répétitions (ancienne durée par série)`);}
+      else if(legacy){manque(`${label} : préciser la durée par répétition avant de comptabiliser le repos entre répétitions (ancienne durée par série)`);}
       else {
-        const pause=requireValue(['number','string'].includes(typeof d.restReps)?d.restReps:null,`${label} : repos entre répétitions`);
+        const pause=req(['number','string'].includes(typeof d.restReps)?d.restReps:null,`${label} : repos entre répétitions`,0,true,'restReps');
         if(pause!==null&&intervalles!==null&&series!==null&&tours!==null){
           add('repetitions',tours*series*intervalles*pause);
         }
       }
     }
-    if(!enchaine&&series!==null&&series>1){const rest=requireValue(d.rest,`${label} : repos entre séries`);if(rest!==null&&tours!==null)add('series',tours*(series-1)*rest);}
+    if(!enchaine&&series!==null&&series>1){const rest=req(d.rest,`${label} : repos entre séries`,0,true,'rest');if(rest!==null&&tours!==null)add('series',tours*(series-1)*rest);}
     if(i<ex.length-1){
-      const rest=requireValue(String(d.restAfter??'').trim()!==''?d.restAfter:o.restEx,`${label} : ${enchaine?'transition vers l’exercice suivant':'repos avant l’exercice suivant'}`);
+      const rest=requireValue(String(d.restAfter??'').trim()!==''?d.restAfter:o.restEx,`${label} : ${enchaine?'transition vers l’exercice suivant':'repos avant l’exercice suivant'}`,0,true,String(d.restAfter??'').trim()!==''?'exercice.restAfter':'organisation.restEx',String(d.restAfter??'').trim()!==''?e.occurrenceId:null);
       if(rest!==null&&tours!==null&&(!enchaine||series!==null))add('exercises',tours*(enchaine?series:1)*rest);
     }
   });
   // R3 au niveau de l'enchaînement, R4 au niveau du tour ; aucune transition
   // additionnelle aux frontières (ni repos après la dernière série/le dernier tour).
   if(enchaine&&seriesTour!==null&&seriesTour>1){
-    const rest=requireValue(o.restSeries,'Repos entre séries du circuit');
+    const rest=requireValue(o.restSeries,'Repos entre séries du circuit',0,true,'organisation.restSeries');
     if(rest!==null&&tours!==null)add('series',tours*(seriesTour-1)*rest);
   }
-  if(tours!==null&&tours>1){const n=requireValue(o.restRounds,'Repos entre tours');if(n!==null)add('rounds',(tours-1)*n);}
+  if(tours!==null&&tours>1){const n=requireValue(o.restRounds,'Repos entre tours',0,true,'organisation.restRounds');if(n!==null)add('rounds',(tours-1)*n);}
   const total=Object.values(parts).reduce((a,b)=>a+b,0);
-  if(!Number.isSafeInteger(total))missing.push('Durée hors limites calculables');
+  if(!Number.isSafeInteger(total))manque('Durée hors limites calculables');
   return {parts,missing:[...new Set(missing)],assumptions:[...new Set(assumptions)],estimated:assumptions.length>0,nonInclus,total,complete:missing.length===0&&total>0,signature,desired};
 }
 function papRenfoDureeRetenue(r,id){
