@@ -27,6 +27,12 @@ function escapePrescriptionHtmlText(value) {
     .replace(/'/g, "&#39;");
 }
 
+// Compatibilité historique des intensités ; les nouveaux choix sont restitués tels quels.
+function papEnduranceLibelleIntensite(activite) {
+  if(activite.categorie!=="endurance"||activite.mode==="pas")return "";
+  return Object.prototype.hasOwnProperty.call(PAP_ENDURANCE_INTENSITES,activite.intensite)?PAP_ENDURANCE_INTENSITES[activite.intensite]:"";
+}
+
 function generatePrescriptionCRC(model) {
 
   if (!validatePrescriptionModel(model)) {
@@ -75,13 +81,8 @@ function generatePrescriptionCRC(model) {
 
   const params = [];
 
-  if (activite.intensite === "moderee") {
-    params.push("d'intensité modérée");
-  }
-
-  if (activite.intensite === "elevee") {
-    params.push("d'intensité élevée");
-  }
+  const intensite = papEnduranceLibelleIntensite(activite);
+  if (intensite) params.push("d'intensité " + intensite);
 
   if (activite.duree?.valeur) {
     params.push(formatDuree(activite.duree.valeur, activite.duree.secondes));
@@ -94,6 +95,7 @@ function generatePrescriptionCRC(model) {
   if (params.length > 0) {
     texte += `, ${params.join(", ")}`;
   }
+  if(activite.adaptations) texte += ` (${activite.adaptations})`;
 
   break;
 }
@@ -353,7 +355,8 @@ function generatePrescriptionPatient(model) {
     }
 
     if (activite.type) {
-   html += ` (${activite.type.charAt(0).toLowerCase() + activite.type.slice(1)})`;
+   const type = activite.type.charAt(0).toLowerCase() + activite.type.slice(1);
+   html += ` (${activite.categorie === "endurance" ? escapePrescriptionHtmlText(type) : type})`;
     }
 
     html += `<div style="
@@ -370,7 +373,7 @@ if (
   html += `<div>Objectif : ${activite.objectif_pas} pas/jour</div>`;
 
   if (activite.consignes_pas) {
-    html += `<div>${activite.consignes_pas}</div>`;
+    html += `<div>${escapePrescriptionHtmlText(activite.consignes_pas)}</div>`;
   }
 
   html += `</div>`;
@@ -379,12 +382,13 @@ if (
   return;
 }
 
-    if (activite.intensite === "moderee") {
-      html += `<div>Intensité modérée</div>`;
-    }
-
-    if (activite.intensite === "elevee") {
-      html += `<div>Intensité élevée</div>`;
+    if (activite.categorie === "endurance") {
+      const intensite = papEnduranceLibelleIntensite(activite);
+      if(intensite) html += `<div>Intensité ${intensite}</div>`;
+      if(activite.adaptations) html += `<div>${escapePrescriptionHtmlText(activite.adaptations)}</div>`;
+    } else {
+      if (activite.intensite === "moderee") html += `<div>Intensité modérée</div>`;
+      if (activite.intensite === "elevee") html += `<div>Intensité élevée</div>`;
     }
 
     if (activite.duree?.valeur) {
@@ -636,12 +640,13 @@ function generatePrescriptionPlainText(model) {
 
     if (!isPasEndurance) {
 
-      if (activite.intensite === "moderee") {
-        lines.push("  Intensité modérée");
-      }
-
-      if (activite.intensite === "elevee") {
-        lines.push("  Intensité élevée");
+      if (activite.categorie === "endurance") {
+        const intensite = papEnduranceLibelleIntensite(activite);
+        if(intensite) lines.push("  Intensité " + intensite);
+        if(activite.adaptations) lines.push("  " + activite.adaptations);
+      } else {
+        if (activite.intensite === "moderee") lines.push("  Intensité modérée");
+        if (activite.intensite === "elevee") lines.push("  Intensité élevée");
       }
 
       if (activite.duree?.valeur) {
@@ -716,13 +721,12 @@ case "endurance":
 
     lines.push(
 `ACTIVITÉ D’ENDURANCE${
-  activite.intensite === "moderee"
-    ? " (intensité modérée)"
-    : activite.intensite === "elevee"
-      ? " (intensité élevée)"
-      : ""
+  papEnduranceLibelleIntensite(activite)
+    ? " (intensité " + papEnduranceLibelleIntensite(activite) + ")"
+    : ""
 }${activite.type ? ` : ${activite.type}` : ""}`
     );
+    if(activite.adaptations) lines.push(activite.adaptations);
 
   }
 

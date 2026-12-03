@@ -66,6 +66,10 @@ document.addEventListener("DOMContentLoaded", function () {
             window.papResetRenfoSynthesis();
         }
 
+        if (typeof window.papResetEnduranceSynthese === "function") {
+            window.papResetEnduranceSynthese();
+        }
+
         // Après form.reset(), restaurer l'affichage initial de la rubrique facultative.
         if (typeof window.papResetSedentariteUi === "function") {
             window.papResetSedentariteUi();
@@ -293,28 +297,6 @@ const crcWarning =
 
 if (crcWarning) {
   crcWarning.classList.add("hidden");
-}
-
-// Reset complet du mode aérobie : FITT et Pas/jour
-const aerobieFittBlock =
-    document.getElementById("ordonnance_aerobie_subgroup");
-
-const aerobieIntensityBlock =
-    document.getElementById("intensite_aerobie_block");
-
-const aerobieStepsBlock =
-    document.getElementById("aerobie_pas_subgroup");
-
-if (aerobieFittBlock) {
-    aerobieFittBlock.style.display = "none";
-}
-
-if (aerobieIntensityBlock) {
-    aerobieIntensityBlock.style.display = "none";
-}
-
-if (aerobieStepsBlock) {
-    aerobieStepsBlock.style.display = "none";
 }
 
 toggleSubgroup(

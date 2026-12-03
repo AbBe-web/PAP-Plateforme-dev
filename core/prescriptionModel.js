@@ -19,6 +19,8 @@ const DEFAULT_PRESCRIPTION_MODEL = {
   // Une séance vierge canonique, clonée à chaque consultation.
   renforcement: papRenfoCreerEtatCanonique(),
 
+  endurance: papEnduranceCreerEtatCanonique(),
+
   sedentarite: {
     actions: [],
     texteLibre: ""
@@ -54,6 +56,86 @@ orientationAPA: {
 
 function createPrescriptionModel() {
   return structuredClone(DEFAULT_PRESCRIPTION_MODEL);
+}
+
+// 7.10b-1 — Synthétique Endurance. Une séance physique, un bloc de modalités,
+// un objectif de pas indépendant. Ni progression ni groupes créés à ce stade.
+const PAP_ENDURANCE_INTENSITES = Object.freeze({
+  faible: "faible", moderee: "modérée", elevee: "élevée", tres_elevee: "très élevée",
+  echelle_2_4: "2–4/10 (légère)", echelle_5_6: "5–6/10 (modérée)",
+  echelle_7_8: "7–8/10 (élevée)", echelle_9_10: "9–10/10 (très élevée)"
+});
+// Déclaration de fonction : utilisable lors de la construction du modèle par défaut.
+function papEnduranceCreerEtatCanonique() {
+  return {versionSchema:1, exclu:false, prochainIdActivite:2, objectifPas:"", adaptations:"",
+    seances:[{id:"endurance-seance-1", suspendue:false, frequence:"", duree:"", intensite:"",
+      blocs:[{id:"endurance-bloc-1", composante:"endurance", relation:"", activites:[{id:"endurance-activite-1", nom:""}]}]}]};
+}
+function papEnduranceActivites(e) {
+  return e.seances[0].blocs[0].activites.filter(a=>a.nom.trim()).map(a=>a.nom.trim());
+}
+// Mutation unique de la tranche synthétique ; pas de reconstruction depuis le DOM.
+function papEnduranceModifierSynthese(e, action, valeur) {
+  const s=e.seances[0], b=s.blocs[0];
+  let cible, cle;
+  if(action==="exclu" || action==="suspendue") {
+    if(typeof valeur!=="boolean" || (action==="suspendue"&&e.exclu)) return false;
+    cible=action==="exclu"?e:s; cle=action;
+  } else {
+    if(e.exclu) return false;
+    if(action==="objectifPas" || action==="adaptations") {cible=e;cle=action;}
+    else {
+      if(s.suspendue) return false;
+      if(action==="ajouter") {
+        b.activites.push({id:`endurance-activite-${e.prochainIdActivite++}`,nom:""});return true;
+      }
+      if(action==="retirer") {
+        if(b.activites.length<=1 || !b.activites.some(a=>a.id===valeur)) return false;
+        b.activites=b.activites.filter(a=>a.id!==valeur);return true;
+      }
+      if(action==="activite") {
+        cible=b.activites.find(a=>a.id===valeur?.id);cle="nom";valeur=valeur?.nom;
+      } else if(action==="relation") {cible=b;cle=action;if(!["","et","ou","interchangeables"].includes(valeur))return false;}
+      else if(["frequence","duree","intensite"].includes(action)) {
+        cible=s;cle=action;
+        if(action==="intensite" && valeur!=="" && !Object.prototype.hasOwnProperty.call(PAP_ENDURANCE_INTENSITES,valeur))return false;
+      } else return false;
+    }
+    if(typeof valeur!=="string") return false;
+  }
+  if(!cible || cible[cle]===valeur) return false;
+  cible[cle]=valeur;return true;
+}
+function papEnduranceNombre(valeur, max, entier=false) {
+  if(typeof valeur!=="string" || !valeur.trim())return null;
+  const n=Number(valeur);
+  return Number.isFinite(n)&&n>0&&n<=max&&(!entier||Number.isInteger(n))?n:null;
+}
+function papEnduranceTempsHebdo(e) {
+  const s=e.seances[0], b=s.blocs[0];
+  if(e.exclu||s.suspendue||(papEnduranceActivites(e).length>1&&!b.relation))return null;
+  const f=papEnduranceNombre(s.frequence,9,true), d=papEnduranceNombre(s.duree,300);
+  return f===null||d===null?null:f*d;
+}
+// Frontière commune des sorties historiques et du modèle clinique. Le nombre de
+// séances/durée est global, jamais multiplié par le nombre de modalités.
+function papEnduranceProjeterPrescription(e) {
+  const result={activites:[],frequenceClinique:null,intensiteClinique:null};
+  if(!e||e.exclu)return result;
+  const s=e.seances[0], b=s.blocs[0], f=papEnduranceNombre(s.frequence,9,true);
+  const pas=papEnduranceNombre(e.objectifPas,50000,true), notes=e.adaptations.trim();
+  if(!s.suspendue&&f!==null) {
+    const noms=papEnduranceActivites(e);
+    const type=noms.length<2?noms.join(""):b.relation==="et"?noms.join(" et "):b.relation==="ou"?noms.join(" ou "):b.relation==="interchangeables"?noms.join(" ou ")+" (interchangeables)":noms.join(" ; ")+" (relation non précisée)";
+    const intensite=Object.prototype.hasOwnProperty.call(PAP_ENDURANCE_INTENSITES,s.intensite)?s.intensite:"";
+    result.activites.push({categorie:"endurance",mode:"fitt",type,intensite,
+      frequence:{valeur:String(f)},duree:{valeur:papEnduranceNombre(s.duree,300)===null?"":s.duree},
+      ...(notes?{adaptations:notes}:{})});
+    result.frequenceClinique=String(f);result.intensiteClinique=intensite||null;
+  }
+  if(pas!==null)result.activites.push({categorie:"endurance",mode:"pas",objectif_pas:String(pas),
+    consignes_pas:result.activites.length?"":notes});
+  return result;
 }
 
 // 4b — Frontière documentaire du Renforcement, indépendante du DOM.
