@@ -229,3 +229,217 @@ function papRenfoProgressionApercuFinal(r,{convertirMois=false}={}){
   // S1 peut être calculable même si l'objectif à une semaine est incompatible.
   return {ok:final.ok&&!echecCalcul,nature:'calendrier',horizon:structuredClone(p.horizon),semaines:h.semaines,approximatif:h.approximatif,problemes,initial:papRenfoProgressionBilanSemaine(r,1),final};
 }
+
+// 7.10b-3c — calendrier Endurance unique. Lignes calculées par le moteur commun,
+// dosage hebdomadaire dérivé sur une copie de S1 par le calculateur Endurance.
+// Aucune projection documentaire ou modification de S1 par ce module.
+function papEnduranceCalendrierIds(e){return [...(e.exclu||e.seances[0].suspendue?[]:e.seances.filter(s=>s.frequence||s.duree||s.intensite||s.nom||s.notes||s.echauffement||s.rac||papEnduranceDetailPresent(s)||papEnduranceTypeBloc(s.blocs[0])||papEnduranceProgressionObjectifs(e,s.id).cibles.length).map(s=>s.id)),...(!e.exclu&&(papEnduranceNombre(e.objectifPas,50000,true)!==null||papEnduranceProgressionObjectifs(e,PAP_ENDURANCE_PROGRESSION_PAS).cibles.length)?[PAP_ENDURANCE_PROGRESSION_PAS]:[])];}
+function papEnduranceCalendrierExclusions(e){return [...new Set([...(papEnduranceProgressionPlan(e)?.exclusionsEndurance||[]),...e.seances.filter(s=>papEnduranceProgressionMaintien(e,s.id)).map(s=>s.id)])];}
+function papEnduranceCalendrierInclus(e,ref){const x=papEnduranceCalendrierExclusions(e);return !x.includes(ref.seanceId)&&!x.includes(ref.blocId);}
+function papEnduranceCalendrierInclusion(e,id,inclus){
+  if(e.exclu||typeof inclus!=='boolean'||!papEnduranceCalendrierIds(e).includes(id)&&!e.seances.some(s=>papEnduranceBlocsActifs(s).some(b=>b.id===id)))throw Error('Élément indisponible');
+  const p=papProgressionCopie(e,papEnduranceEstCanonique),x=new Set(p.exclusionsEndurance||[]);if(inclus){x.delete(id);const q=papProgressionSeance(p,id);if(q)delete q.maintienEndurance;}else x.add(id);p.exclusionsEndurance=[...x];e.progression=p;papEnduranceCalendrierCaduc(e);
+}
+function papEnduranceCalendrierCibles(e){return papEnduranceCalendrierIds(e).flatMap(id=>papEnduranceProgressionObjectifs(e,id).cibles).filter(c=>papEnduranceCalendrierInclus(e,c.reference));}
+function papEnduranceCalendrierContexte(e){
+  const {progression,...initiale}=e;return JSON.stringify([initiale,progression?.horizon??null,papEnduranceCalendrierExclusions(e),papEnduranceCalendrierCibles(e),...(progression?.seances.some(q=>q.horizonSeance!=null)?[progression.seances.filter(q=>q.horizonSeance!=null).map(q=>[q.seanceId,q.horizonSeance])]:[])]);
+}
+function papEnduranceCalendrierLire(e){const c=papEnduranceProgressionPlan(e)?.calendrierEndurance;return c?{...c,aReexaminer:!!c.caduc||c.contexte!==papEnduranceCalendrierContexte(e)}:null;}
+function papEnduranceCalendrierValeurValide(ref,spec,v){return !!spec&&(spec.type==='choix'?spec.choix.includes(v):typeof v==='number'&&Number.isFinite(v)&&v>=spec.min&&v<=spec.max&&(spec.type!=='entier'||Number.isSafeInteger(v))&&!(ref.parametre==='duree'&&v===0));}
+function papEnduranceCalendrierAppliquer(e,ref,v){
+  const k=ref.parametre;
+  if(ref.seanceId===PAP_ENDURANCE_PROGRESSION_PAS){e.objectifPas=String(v);return;}
+  const s=papEnduranceSeance(e,ref.seanceId);if(!s)throw Error('Séance indisponible');
+  const paire={min:String(Math.floor(v/60)),sec:String(v%60)};
+  if(ref.avant){s.transitions=s.transitions||[];let t=s.transitions.find(x=>x.avant===ref.avant&&x.apres===ref.apres);if(!t){t={avant:ref.avant,apres:ref.apres};s.transitions.push(t);}t.temps=paire;}
+  else if(ref.blocId){const b=papEnduranceBloc(s,ref.blocId);if(!b)throw Error('Bloc indisponible');b[k]=['effort','recuperation','reposSeries','reposTours','continu'].includes(k)?paire:String(v);}
+  else s[k]=String(v);
+}
+// Tous les champs pertinents sont dérivés de la structure effective de la semaine.
+function papEnduranceCalendrierReferences(e,id){
+  if(id===PAP_ENDURANCE_PROGRESSION_PAS)return [{seanceId:id,parametre:'objectifPas'}];
+  const s=papEnduranceSeance(e,id);if(!s)return [];
+  const refs=['frequence','duree','intensite','echauffement','rac','foisJour'].map(parametre=>({seanceId:id,parametre}));
+  if(papEnduranceDetailPresent(s))for(const b of papEnduranceBlocsActifs(s)){
+    const t=papEnduranceTransitionsActives(s).find(t=>t.apres===b.id);if(t)refs.push({seanceId:id,parametre:'transition',avant:t.avant,apres:t.apres});
+    for(const parametre of b.format==='fractionne'?['tours','series','repetitions','effort','intensiteBloc','recuperation','intensiteRecup','reposSeries','reposTours']:['continu','intensiteBloc'])refs.push({seanceId:id,blocId:b.id,parametre});
+  }
+  return refs.filter(r=>papEnduranceProgressionSource(e,r).spec);
+}
+function papEnduranceCalendrierSemaine(e,w,cal=papEnduranceCalendrierLire(e)){
+  if(!cal||cal.aReexaminer||!Number.isSafeInteger(w)||w<1||w>cal.semaines)return null;
+  const {progression,...initiale}=e,vue=structuredClone(initiale),actives=papEnduranceCalendrierIds(e),retouchesActives=[],retouchesHors=[];
+  if(w>1){
+    // Les compteurs sont appliqués AVANT les repos devenus applicables ; les
+    // cibles devenues inapplicables sont conservées dans les lignes, hors dose.
+    const priority=r=>['tours','series','repetitions'].includes(r.parametre)?0:1;
+    const corrections=cal.retouches.filter(t=>!t.suspendueHorizon&&t.semaine===Math.min(w,papEnduranceProgressionSemainesSeance(e,t.reference.seanceId).semaines));
+    const valeurs=cal.base.map(l=>({reference:l.reference,valeur:l.valeurs[w-2]}));
+    const refs=new Map(valeurs.map(v=>[papEnduranceProgressionCle(v.reference),v.reference]));
+    for(const t of corrections)refs.set(papEnduranceProgressionCle(t.reference),t.reference);
+    for(const ref of [...refs.values()].sort((a,b)=>priority(a)-priority(b))){
+      const k=papEnduranceProgressionCle(ref),src=papEnduranceProgressionSource(vue,ref),base=valeurs.find(v=>papEnduranceProgressionCle(v.reference)===k),t=corrections.find(x=>papEnduranceProgressionCle(x.reference)===k);
+      if(!src.spec||!papEnduranceCalendrierInclus(e,ref)){if(t)retouchesHors.push(t);continue;}
+      if(base&&papEnduranceCalendrierValeurValide(ref,src.spec,base.valeur))papEnduranceCalendrierAppliquer(vue,ref,base.valeur);
+      if(t){const initial=papEnduranceProgressionSource(e,ref);if(t.signatureSource!==(initial.signature??null)||!papEnduranceCalendrierValeurValide(ref,src.spec,t.valeur)){retouchesHors.push(t);continue;}papEnduranceCalendrierAppliquer(vue,ref,t.valeur);retouchesActives.push(t);}
+    }
+  }
+  const seances=vue.seances.filter(s=>actives.includes(s.id)).map(s=>{
+    const depart=papEnduranceSeance(e,s.id),c0=papEnduranceCalculSeance(depart),prescriptible=papEnduranceSeancePrescriptible(e,depart);
+    // Si le dosage initial a été arbitré, la durée de travail reste dérivée
+    // des blocs. La durée saisie initiale n'est ni écrasée ni réutilisée comme cible.
+    const calc=papEnduranceCalculSeance(s);let c=calc;
+    if(w>1&&papEnduranceDetailPresent(s)&&c0.complete&&!c0.arbitrageRequis){const derivee={...s,duree:''};c=papEnduranceCalculSeance(derivee);}
+    return {s,calcul:c,prescriptible,arbitrageInitial:c0.arbitrageRequis,initialeComplete:c0.complete};
+  });
+  const hebdo=seances.length&&seances.every(x=>x.calcul.hebdo!==null&&!x.arbitrageInitial)?seances.reduce((a,x)=>a+x.calcul.hebdo,0):null;
+  const pas=actives.includes(PAP_ENDURANCE_PROGRESSION_PAS)?papEnduranceNombre(vue.objectifPas,50000,true):null;
+  return {semaine:w,vue,seances,hebdo,pas,retouchesActives,retouchesHors};
+}
+// Un conflit initial est un arbitrage du médecin, pas une semaine de travail à générer.
+function papEnduranceCalendrierArbitrages(e){return papEnduranceCalendrierIds(e).filter(id=>id!==PAP_ENDURANCE_PROGRESSION_PAS&&papEnduranceCalculSeance(papEnduranceSeance(e,id)).arbitrageRequis);}
+// Initiale : contrôle indépendant des cibles et de l'inclusion dans la progression.
+function papEnduranceCalendrierInitiales(e){
+  return papEnduranceCalendrierIds(e).filter(id=>id!==PAP_ENDURANCE_PROGRESSION_PAS).map(id=>{
+    const s=papEnduranceSeance(e,id),c=papEnduranceCalculSeance(s);
+    return {id,arbitrage:c.arbitrageRequis,incomplete:!c.complete||c.hebdo===null,nonRetenue:!papEnduranceSeancePrescriptible(e,s),refs:papEnduranceCalendrierManques(e,s,c)};
+  }).filter(x=>x.arbitrage||x.incomplete||x.nonRetenue);
+}
+function papEnduranceCalendrierCalculer(e,mode){
+  if(papEnduranceCalendrierArbitrages(e).length)throw Error('Durée initiale à arbitrer en Détaillée avant calcul.');
+  if(papEnduranceCalendrierInitiales(e).length)throw Error('Séance initiale à compléter ou retenir en Détaillée avant calcul.');
+  const h=papProgressionSemaines(papEnduranceProgressionPlan(e)?.horizon);if(!h.ok||e.exclu)throw Error('Durée du plan à préciser.');
+  const cibles=papEnduranceCalendrierCibles(e);if(!cibles.length&&!e.seances.some(s=>papEnduranceProgressionMaintien(e,s.id)))throw Error('Renseigner au moins une cible incluse.');
+  if(papEnduranceProgressionHorizonsManquants(e,[...new Set(cibles.map(c=>c.reference.seanceId))]).length)throw Error('Durée de progression de la séance à préciser avant calcul.');
+  const base=[];for(const c of cibles){const src=papEnduranceProgressionSource(e,c.reference),local=papEnduranceProgressionSemainesSeance(e,c.reference.seanceId);
+    if(!local.ok||local.semaines>h.semaines)throw Error('Durée de progression de séance incompatible avec le plan.');
+    const r=papProgressionCalculLigne({semaines:local.semaines,depart:src.valeur,choix:c,spec:src.spec});if(!r.ok)throw Error('Départ ou cible à préciser : '+c.reference.parametre+' ('+r.problemes[0].code+').');
+    base.push({reference:structuredClone(c.reference),valeurs:[...r.valeurs,...Array(h.semaines-local.semaines).fill(r.finale)]});}
+  const old=papEnduranceCalendrierLire(e);if(old?.retouches.length&&!['conserver','remplacer'].includes(mode))throw Error('Choisir le devenir des retouches.');
+  const retouches=structuredClone(mode==='remplacer'?(old?.retouches||[]).filter(t=>{const r=t.reference,s=papEnduranceSeance(e,r.seanceId);return t.suspendueHorizon||!papEnduranceCalendrierInclus(e,r)||!papEnduranceCalendrierIds(e).includes(r.seanceId)||!!r.blocId&&!s?.blocs.some(b=>b.id===r.blocId)||!!r.avant&&!papEnduranceTransitionsActives(s).some(x=>x.avant===r.avant&&x.apres===r.apres);}):old?.retouches||[]);
+  const travail=structuredClone(e);
+  const ids=[...new Set(cibles.map(c=>c.reference.seanceId))],entiers=ids.filter(id=>papEnduranceProgressionObjectifs(travail,id).cibles.every(c=>papEnduranceCalendrierInclus(travail,c.reference)));
+  if(entiers.length)papEnduranceProgressionRetenir(travail,entiers);
+  // Retenue du sous-ensemble de cibles calculées : pas de fausse retenue globale
+  // d'objectifs exclus. Le contexte de calcul identifie précisément la sélection.
+  for(const id of ids.filter(id=>!entiers.includes(id))){const q=papProgressionSeance(travail.progression,id);q.retenueObjectifs=null;papProgressionCalendrierCaduc(q);}
+  travail.progression.calendrierEndurance={semaines:h.semaines,approximatif:h.approximatif,contexte:papEnduranceCalendrierContexte(e),base,retouches,retenue:null};e.progression=travail.progression;return true;
+}
+function papEnduranceCalendrierRetouche(e,ref,w,valeur,effacer=false){
+  const cal=papEnduranceCalendrierLire(e);if(!cal||cal.aReexaminer||!Number.isSafeInteger(w)||w<2||w>cal.semaines||w>papEnduranceProgressionSemainesSeance(e,ref.seanceId).semaines||!papEnduranceCalendrierInclus(e,ref))throw Error('Cellule non modifiable.');
+  const semaine=papEnduranceCalendrierSemaine(e,w,cal),src=papEnduranceProgressionSource(semaine.vue,ref);
+  if(!effacer&&!papEnduranceCalendrierValeurValide(ref,src.spec,valeur))throw Error('Valeur non valide.');
+  const p=papProgressionCopie(e,papEnduranceEstCanonique),c=p.calendrierEndurance,k=papEnduranceProgressionCle(ref);c.retouches=c.retouches.filter(t=>t.semaine!==w||papEnduranceProgressionCle(t.reference)!==k);
+  if(!effacer)c.retouches.push({reference:papEnduranceProgressionReference(ref),semaine:w,valeur,signatureSource:papEnduranceProgressionSource(e,ref).signature??null});c.retenue=null;e.progression=p;return true;
+}
+function papEnduranceCalendrierExaminer(e,cal=papEnduranceCalendrierLire(e)){
+  if(!cal||cal.aReexaminer)return {ok:false,problemes:['Calendrier à calculer ou à réexaminer.']};
+  const problemes=[],avertissements=[],semaines=[];
+  for(let w=1;w<=cal.semaines;w++){
+    const q=papEnduranceCalendrierSemaine(e,w,cal);semaines.push(q);
+    for(const [i,x] of q.seances.entries()){
+      const texte=`S${w} — ${x.s.nom||'Séance '+(i+1)}`;
+      if(!x.prescriptible)problemes.push(texte+' : séance initiale à retenir en Détaillée.');
+      if(x.arbitrageInitial)problemes.push(texte+' : durée initiale à arbitrer en Détaillée.');
+      if(x.calcul.hebdo===null)problemes.push(texte+' : '+[...x.calcul.missing,...(x.calcul.frequence===null?['Fréquence']:[])].join(' ; '));
+    }
+    if(q.retouchesHors.length)avertissements.push(`S${w} : retouches devenues inapplicables (conservées, non utilisées).`);
+    for(const x of q.seances){const s=x.s,c=x.calcul;if(s.jours?.length&&c.frequence!==null&&s.jours.length!==c.frequence)avertissements.push(`S${w} — ${s.nom||'Séance '+(e.seances.findIndex(y=>y.id===s.id)+1)} : jours indicatifs à réexaminer.`);if(papEnduranceBlocsActifs(s).some(b=>papEnduranceIntensiteDepasse(s.intensite,b.intensiteBloc)))avertissements.push(`S${w} : intensité locale supérieure au maximum indiqué.`);}
+  }
+  if(cal.retouches.some(t=>t.suspendueHorizon||t.semaine>cal.semaines))avertissements.push('Retouches hors horizon conservées, non utilisées.');
+  const fin=semaines.at(-1);for(const l of cal.base){const src=papEnduranceProgressionSource(fin.vue,l.reference),c=papEnduranceProgressionCible(e,l.reference);if(src.spec&&c&&src.valeur!==c.cible)avertissements.push(`Échéance — ${l.reference.parametre} : valeur finale différente de la cible, à vérifier.`);}
+  return {ok:!problemes.length,problemes,avertissements,semaines};
+}
+function papEnduranceCalendrierSignature(cal){return JSON.stringify([cal.contexte,cal.semaines,cal.base,cal.retouches]);}
+function papEnduranceCalendrierRetenu(e){const c=papEnduranceCalendrierLire(e);return !!c&&!c.aReexaminer&&!papEnduranceCalendrierInitiales(e).length&&c.retenue===papEnduranceCalendrierSignature(c);}
+function papEnduranceCalendrierRetenir(e){const c=papEnduranceCalendrierLire(e),x=papEnduranceCalendrierExaminer(e,c);if(!x.ok)throw Error(x.problemes[0]);e.progression.calendrierEndurance.retenue=papEnduranceCalendrierSignature(c);return true;}
+
+// Manques du calculateur, mappés sans dupliquer sa formule.
+function papEnduranceCalendrierManques(e,s,calcul){
+  const refs=[];const add=(parametre,extra={})=>refs.push({seanceId:s.id,parametre,...extra});
+  if(calcul.frequence===null)add('frequence');
+  for(const m of calcul.missing){
+    const b=m.match(/^Bloc (\d+) : (.+)$/),t=m.match(/^Transition bloc (\d+) → (\d+)$/);
+    if(b){const bloc=s.blocs[Number(b[1])-1],k=({'Tours':'tours','Séries':'series','Répétitions':'repetitions','Temps d’effort':'effort','Récupération entre efforts':'recuperation','Repos entre séries':'reposSeries','Repos entre tours':'reposTours','Durée du bloc continu':'continu','Organisation':'organisation','Type de bloc':'format'})[b[2]];if(bloc&&k)add(k,{blocId:bloc.id});}
+    else if(t){const a=s.blocs[Number(t[1])-1],b2=s.blocs[Number(t[2])-1];if(a&&b2)add('transition',{avant:a.id,apres:b2.id});}
+    else{const k=({'Durée souhaitée':'duree','Nombre de fois par jour':'foisJour','echauffement':'echauffement','rac':'rac'})[m];if(k)add(k);}
+  }return refs;
+}
+function papEnduranceCalendrierSupprimerRetouche(e,ref,w){
+  const cal=papEnduranceCalendrierLire(e);if(!cal)throw Error('Calendrier indisponible.');const p=papProgressionCopie(e,papEnduranceEstCanonique),c=p.calendrierEndurance,k=papEnduranceProgressionCle(ref);c.retouches=c.retouches.filter(t=>t.semaine!==w||papEnduranceProgressionCle(t.reference)!==k);c.retenue=null;e.progression=p;
+}
+
+// 7.10b-3k — lecture commune synthèse / documents, sans dépendance au DOM.
+// La projection historique reste inchangée. Aucun état de retenue n'est créé ici.
+function papEnduranceProjeterSynthese(e){
+  const out={seances:[],pas:null,adaptations:'',horizon:null,etapes:[],statut:'',alertes:[],progression:false};
+  if(!papEnduranceEstCanonique(e)||e.exclu)return out;
+  const plan=papEnduranceProgressionPlan(e),cal=papEnduranceCalendrierLire(e);
+  const h=papProgressionSemaines(plan?.horizon);
+  const exam=papEnduranceCalendrierRetenu(e)?papEnduranceCalendrierExaminer(e,cal):null;
+  const etapes=exam?.ok?exam.semaines:[];
+  const retenu=etapes.length>0,finale=etapes.at(-1);
+  const inclus=ref=>papEnduranceCalendrierInclus(e,ref);
+  const retenues=id=>{
+    const o=papEnduranceProgressionObjectifs(e,id);
+    // Un calendrier retenu peut porter sur un sous-ensemble explicitement inclus.
+    return o.cibles.filter(c=>inclus(c.reference)&&(retenu?cal.base.some(l=>papEnduranceProgressionCle(l.reference)===papEnduranceProgressionCle(c.reference)):o.retenus));
+  };
+  const lireCibles=(id)=>retenues(id).map(c=>{
+    const src=papEnduranceProgressionSource(e,c.reference),local=papEnduranceProgressionSemainesSeance(e,id);
+    const f=finale?papEnduranceProgressionSource(finale.vue,c.reference).valeur:null;
+    return {reference:structuredClone(c.reference),depart:src.valeur,cible:c.cible,finale:f,unite:src.spec?.unite||'',qualitatif:src.spec?.type==='choix',debut:c.semaineChangement??c.fenetre?.debut??2,fin:c.semaineChangement??c.fenetre?.fin??local.semaines,semaines:local.semaines,calendrierRetenu:retenu};
+  });
+  // Aperçu final des objectifs seuls : réutiliser l'application et le calculateur
+  // existants sur une copie, sans générer un calendrier ni valider des étapes.
+  const finObjectifs=(s,cibles,c0)=>{
+    if(!cibles.length)return c0;
+    if(cibles.some(c=>c.depart===null))return null;
+    const vue=structuredClone(e);delete vue.progression;
+    const prior=c=>['tours','series','repetitions'].includes(c.reference.parametre)?0:1;
+    for(const c of [...cibles].sort((a,b)=>prior(a)-prior(b))){
+      const src=papEnduranceProgressionSource(vue,c.reference);
+      if(!src.spec||!papEnduranceCalendrierValeurValide(c.reference,src.spec,c.cible))return null;
+      papEnduranceCalendrierAppliquer(vue,c.reference,c.cible);
+    }
+    const cible=papEnduranceSeance(vue,s.id);
+    if(papEnduranceDetailPresent(s)&&c0.complete&&!c0.arbitrageRequis)cible.duree='';
+    const c=papEnduranceCalculSeance(cible);return c.hebdo===null?null:c;
+  };
+  const ids=new Set(papEnduranceCalendrierIds(e));
+  for(const [i,s] of e.seances.entries()){
+    if(e.seances[0].suspendue)break;
+    const c=papEnduranceCalculSeance(s);
+    if(!papEnduranceSeancePrescriptible(e,s)||c.arbitrageRequis||c.distribution&&c.fois===null){
+      if(ids.has(s.id))out.alertes.push((s.nom||'Séance '+(i+1))+' : '+(c.arbitrageRequis?'durée à arbitrer':'séance initiale non retenue ou incomplète')+' (non incluse).');
+      continue;
+    }
+    const cibles=lireCibles(s.id),maintien=papEnduranceProgressionMaintien(e,s.id),exclue=papEnduranceCalendrierExclusions(e).includes(s.id);
+    const f=finale?.seances.find(x=>x.s.id===s.id);
+    const retouches=retenu?etapes.flatMap(w=>w.retouchesActives.filter(t=>t.reference.seanceId===s.id&&t.semaine===w.semaine).map(t=>({semaine:w.semaine,reference:structuredClone(t.reference),valeur:t.valeur}))):[];
+    const semaines=papEnduranceProgressionSemainesSeance(e,s.id),horizonLocal=papEnduranceProgressionHorizonSeance(e,s.id);
+    out.seances.push({id:s.id,numero:i+1,seance:structuredClone(s),calcul:c,cibles,maintien,exclue,semaines:semaines.ok?semaines.semaines:null,horizonLocal:semaines.ok?structuredClone(horizonLocal):null,
+      final:retenu?f?.calcul??null:finObjectifs(s,cibles,c),retouches});
+  }
+  const pas=papEnduranceNombre(e.objectifPas,50000,true),c=lireCibles(PAP_ENDURANCE_PROGRESSION_PAS)[0];
+  // Un objectif seul sans départ reste un objectif visé, pas une dose S1.
+  // Ne pas créer de prescription fantôme sans aucune initiale publiable.
+  if(pas!==null||c&&out.seances.length){
+    const retouches=retenu?etapes.flatMap(w=>w.retouchesActives.filter(t=>t.reference.seanceId===PAP_ENDURANCE_PROGRESSION_PAS&&t.semaine===w.semaine).map(t=>({semaine:w.semaine,valeur:t.valeur}))):[];
+    out.pas={depart:pas,cible:c?.cible??null,final:retenu?finale.pas:c?.cible??pas,debut:c?.debut??null,fin:c?.fin??null,retouches};
+  }
+  if(out.seances.length||out.pas)out.adaptations=e.adaptations.trim();
+  out.progression=out.seances.some(x=>x.cibles.length||x.maintien||x.retouches.length)||!!out.pas&&(out.pas.cible!==null||out.pas.retouches.length>0)||retenu;
+  out.horizon=out.progression&&h.ok?{semaines:h.semaines,approximatif:h.approximatif,valeur:plan.horizon.valeur,unite:plan.horizon.unite}:null;
+  out.statut=retenu?'etapes':out.progression?'objectifs':'';
+  if(cal?.aReexaminer)out.alertes.push('Calendrier à réexaminer : anciennes étapes hors prescription.');
+  if(plan?.seances.some(q=>q.cibles.some(c=>!papEnduranceProgressionSource(e,c.reference).spec)))out.alertes.push('Cibles devenues inapplicables : conservées hors synthèse.');
+  if(cal&&!retenu&&!cal.aReexaminer)out.alertes.push('Calendrier à valider.');
+  const nonRetenus=papEnduranceCalendrierIds(e).some(id=>papEnduranceProgressionObjectifs(e,id).cibles.some(c=>inclus(c.reference)&&!retenues(id).some(x=>papEnduranceProgressionCle(x.reference)===papEnduranceProgressionCle(c.reference))));
+  if(nonRetenus)out.alertes.push('Objectifs à retenir ou à réexaminer : hors prescription.');
+  if(pas===null&&c&&!out.seances.length)out.alertes.push('Objectif de pas retenu sans départ : aucune prescription initiale à publier.');
+  // Les étapes conservées sont les valeurs réellement retenues, pas les cibles
+  // interpolées à nouveau. Une retouche ponctuelle reste ponctuelle.
+  out.etapes=etapes.map(w=>({semaine:w.semaine,hebdo:w.hebdo,pas:w.pas,seances:w.seances.filter(x=>out.seances.some(y=>y.id===x.s.id)).map(x=>({id:x.s.id,seance:x.s,calcul:x.calcul}))}));
+  return out;
+}

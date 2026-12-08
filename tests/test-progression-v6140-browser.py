@@ -63,7 +63,7 @@ with sync_playwright() as pw:
         check(val('document.activeElement.id')=='papRenfoValidateSimple','focus calcul disponible')
         check(L('[data-pap-correction-manquante]').count()==0 and not L('#papRenfoCorrectionNote').is_visible(),'plus de surlignage au retour')
         check(val('!papProgressionLireCalendrier(papRenfoState(),papRenfoState().seances[0].id)'),'aucun calcul implicite')
-        click('#papRenfoValidateSimple');check(L('#papRenfoAdvancedCalendar').evaluate('e=>e.open') and L('#papRenfoCalendarConstants input').is_checked(),'calendrier volontaire, constantes par défaut')
+        click('#papRenfoValidateSimple');check(L('#papRenfoAdvancedCalendar').evaluate('e=>e.open') and not L('#papRenfoCalendarConstants input').is_checked(),'calendrier volontaire, constantes masquées par défaut')
         check(val('papProgressionLireCalendrier(papRenfoState(),papRenfoState().seances[0].id).base.length')==1,'une seule cible projetée')
         # Titres et bas de blocs en Progressif, sans changement métier.
         for heading,top,bottom,bodyid in [('papRenfoExerciseHeadingToggle','papRenfoToggleExerciseChoice','papRenfoHideExerciseChoiceBottom','papRenfoExerciseChoiceBody'),('papRenfoSelectedHeadingToggle','papRenfoToggleSelected','papRenfoHideSelectedBottom','papRenfoSelectedList')]:

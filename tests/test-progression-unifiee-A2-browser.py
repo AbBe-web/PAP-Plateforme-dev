@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         check(val('papProgressionPlan(papRenfoState()).seances[0].cibles.find(c=>c.reference.parametre==="seance.frequence").fenetre.debut')==3,'début fréquence enregistré')
         click('#papRenfoCalendarGenerate')
         check(val('papProgressionPlan(papRenfoState()).seances.every(s=>s.calendrier?.semaines===6)'),'calcul des deux séances')
-        check(L('#papRenfoCalendarConstants input').is_checked(),'constantes visibles par défaut')
+        check(not L('#papRenfoCalendarConstants input').is_checked(),'constantes masquées par défaut')
         L('#papRenfoCalendarConstants input').uncheck(timeout=4000)
         check(body.locator('table').count()==1 and body.locator('tr[data-calendar-week="6"][data-calendar-occurrence]').count()==3,'S6 : trois exercices sur deux séances')
         check(body.locator('tr[data-calendar-week="1"] [data-calendar-edit]').count()==0 and body.locator('tr[data-calendar-week="2"] [data-calendar-edit]').count()==5,'S1 protégée, paramètres communs une fois')

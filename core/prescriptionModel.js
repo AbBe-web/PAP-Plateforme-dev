@@ -77,6 +77,7 @@ function papEnduranceActivites(e) {
 // Mutation unique de la tranche synthétique ; pas de reconstruction depuis le DOM.
 function papEnduranceModifierSynthese(e, action, valeur) {
   const s=e.seances[0], b=s.blocs[0];
+  if(!["exclu","suspendue","objectifPas","adaptations"].includes(action)&&(e.seances.length>1||papEnduranceDetailPresent(s)||papEnduranceRepartitionActive(s)))return false;
   let cible, cle;
   if(action==="exclu" || action==="suspendue") {
     if(typeof valeur!=="boolean" || (action==="suspendue"&&e.exclu)) return false;
@@ -113,29 +114,256 @@ function papEnduranceNombre(valeur, max, entier=false) {
 }
 function papEnduranceTempsHebdo(e) {
   const s=e.seances[0], b=s.blocs[0];
-  if(e.exclu||s.suspendue||(papEnduranceActivites(e).length>1&&!b.relation))return null;
-  const f=papEnduranceNombre(s.frequence,9,true), d=papEnduranceNombre(s.duree,300);
-  return f===null||d===null?null:f*d;
+  if(e.exclu||s.suspendue)return null;
+  const rows=e.seances.filter(x=>papEnduranceSeancePrescriptible(e,x));
+  if(!rows.length)return null;
+  const totals=rows.map(x=>papEnduranceCalculSeance(x).hebdo);
+  return totals.some(n=>n===null)?null:totals.reduce((a,b)=>a+b,0)/60;
 }
 // Frontière commune des sorties historiques et du modèle clinique. Le nombre de
 // séances/durée est global, jamais multiplié par le nombre de modalités.
 function papEnduranceProjeterPrescription(e) {
   const result={activites:[],frequenceClinique:null,intensiteClinique:null};
   if(!e||e.exclu)return result;
-  const s=e.seances[0], b=s.blocs[0], f=papEnduranceNombre(s.frequence,9,true);
   const pas=papEnduranceNombre(e.objectifPas,50000,true), notes=e.adaptations.trim();
-  if(!s.suspendue&&f!==null) {
-    const noms=papEnduranceActivites(e);
-    const type=noms.length<2?noms.join(""):b.relation==="et"?noms.join(" et "):b.relation==="ou"?noms.join(" ou "):b.relation==="interchangeables"?noms.join(" ou ")+" (interchangeables)":noms.join(" ; ")+" (relation non précisée)";
-    const intensite=Object.prototype.hasOwnProperty.call(PAP_ENDURANCE_INTENSITES,s.intensite)?s.intensite:"";
-    result.activites.push({categorie:"endurance",mode:"fitt",type,intensite,
-      frequence:{valeur:String(f)},duree:{valeur:papEnduranceNombre(s.duree,300)===null?"":s.duree},
-      ...(notes?{adaptations:notes}:{})});
-    result.frequenceClinique=String(f);result.intensiteClinique=intensite||null;
+  for(const s of e.seances){
+    if(!papEnduranceSeancePrescriptible(e,s))continue;
+    const c=papEnduranceCalculSeance(s),f=c.frequence;
+    if(c.arbitrageRequis)continue;
+    const type=papEnduranceBlocsActifs(s).map(papEnduranceTypeBloc).filter(Boolean).join(' ; ');
+    const plafond=Object.hasOwn(PAP_ENDURANCE_INTENSITES,s.intensite)?s.intensite:"";
+    const local=papEnduranceBlocsActifs(s)[0].intensiteBloc||"";
+    const intensite=papEnduranceComplexe(s)||local&&plafond&&local!==plafond?"":local||plafond;
+    const frequence=c.distribution?c.fois===null?null:f*c.fois:f;
+    if(frequence===null)continue;
+    const duree=c.distribution?(c.complete?{valeur:String(c.periode/60),secondes:c.periode}:{valeur:''}):c.source==='blocs'?(c.complete?{valeur:String(c.total/60),secondes:c.total}:{valeur:''}):{valeur:c.complete?s.duree:''};
+    const adaptations=[s.notes,plafond&&plafond!==intensite?'Intensité maximale souhaitée : '+PAP_ENDURANCE_INTENSITES[plafond]:null,
+      result.activites.length?null:notes].filter(Boolean).join(' ; ');
+    result.activites.push({categorie:"endurance",mode:"fitt",type:[s.nom,type].filter(Boolean).join(' — '),intensite,
+      frequence:{valeur:String(frequence)},duree,...(c.distribution?{repartition:{jours:f,fois:c.fois,dureeJourSecondes:c.complete?c.total:null}}:{}),...(adaptations?{adaptations}:{})});
+    if(result.frequenceClinique===null){result.frequenceClinique=String(frequence);result.intensiteClinique=intensite||null;}
+    else {result.frequenceClinique=String(Number(result.frequenceClinique)+frequence);if(result.intensiteClinique!==intensite)result.intensiteClinique=null;}
   }
   if(pas!==null)result.activites.push({categorie:"endurance",mode:"pas",objectif_pas:String(pas),
     consignes_pas:result.activites.length?"":notes});
   return result;
+}
+
+// 7.10b-2a — extension de la séance physique existante. Les vues ne sont pas
+// des états cliniques. Champs facultatifs ajoutés seulement lors d'une mutation.
+const PAP_ENDURANCE_JOURS=['lun','mar','mer','jeu','ven','sam','dim'];
+function papEnduranceSeance(e,id) {return e.seances.find(s=>s.id===id);}
+function papEnduranceBloc(s,id) {return s.blocs.find(b=>b.id===id);}
+function papEnduranceBlocNeuf(e) {
+  e.prochainIdBloc=(e.prochainIdBloc||1)+1;
+  return {id:`endurance-bloc-${e.prochainIdBloc}`,composante:'endurance',relation:'',activites:[{id:`endurance-activite-${e.prochainIdActivite++}`,nom:''}]};
+}
+function papEnduranceSeanceNeuve(e) {
+  e.prochainIdSeance=(e.prochainIdSeance||1)+1;
+  return {id:`endurance-seance-${e.prochainIdSeance}`,suspendue:false,frequence:'',duree:'',intensite:'',blocs:[papEnduranceBlocNeuf(e)]};
+}
+function papEnduranceSignatureSeance(s) {const {retenue,...dose}=s;return JSON.stringify(dose);}
+function papEnduranceEstRetenue(s) {return !!s.retenue&&s.retenue===papEnduranceSignatureSeance(s);}
+// 7.10b-2c : choix d'effort au niveau de la séance. La structure détaillée
+// est conservée à l'identique en continu, mais hors calcul et projection.
+function papEnduranceStructurePresente(s) {return s.blocs.length!==1||s.blocs.some(b=>b.format==='fractionne'||papEnduranceTempsSaisi(b.continu)||!!b.intensiteBloc)||!!s.transitions?.length;}
+function papEnduranceModeEffort(s) {return s.modeEffort||(papEnduranceStructurePresente(s)?'fractionne':papEnduranceNombre(s.duree,300)!==null?'continu':'');}
+function papEnduranceActiviteFractionnee(b) {
+  return Object.hasOwn(b,'activiteFractionnee')?b.activiteFractionnee:(b.activites.find(a=>a.nom.trim())?.nom||'');
+}
+function papEnduranceBlocsActifs(s) {
+  if(s.modeEffort!=='continu')return papEnduranceModeEffort(s)==='fractionne'?s.blocs.map(b=>({...b,activites:[{id:b.activites[0].id,nom:papEnduranceActiviteFractionnee(b)}]})):s.blocs;
+  const {id,composante,relation,activites}=s.blocs[0];
+  return [{id,composante,relation,activites}];
+}
+function papEnduranceComplexe(s) {return s.modeEffort==='fractionne'||(s.modeEffort!=='continu'&&(s.blocs.length!==1||s.blocs.some(b=>b.format==='fractionne')));}
+function papEnduranceDetailPresent(s) {return papEnduranceComplexe(s)||papEnduranceBlocsActifs(s).some(b=>papEnduranceTempsSaisi(b.continu));}
+function papEnduranceRepartitionActive(s){return !!s.repartition&&!papEnduranceComplexe(s);}
+function papEnduranceEntier(v,max,zero=false) {
+  if(typeof v!=='string'||!v.trim())return null;
+  const n=Number(v);return Number.isSafeInteger(n)&&n>=(zero?0:1)&&n<=max?n:null;
+}
+function papEnduranceTempsPaire(v,zero=false) {
+  if(!v||typeof v!=='object')return null;
+  const m=v.min===''?0:papEnduranceEntier(v.min,300,true),sec=v.sec===''?0:papEnduranceEntier(v.sec,59,true);
+  if((v.min===''&&v.sec==='')||m===null||sec===null)return null;
+  const n=m*60+sec;return n>0||zero?n:null;
+}
+function papEnduranceTempsSaisi(v){return !!v&&(v.min!==''||v.sec!=='');}
+// A blank count does not make a field inapplicable. Explicit single occurrence does.
+// Default organisation is a reading convention, not a mutation of the dose.
+function papEnduranceOrganisationEffective(b){
+  if(b.organisation)return b.organisation;
+  return String(b.tours??'').trim()||papEnduranceTempsSaisi(b.reposTours)?'':'successifs';
+}
+function papEnduranceReposSaisissables(b){
+  const r=papEnduranceEntier(b.repetitions,999), s=papEnduranceEntier(b.series,99), t=papEnduranceEntier(b.tours,99);
+  return {efforts:r!==1||!!b.terminale,series:s!==1,tours:b.organisation==='circuit'&&t!==1};
+}
+function papEnduranceCalculBloc(b) {
+  const missing=[],parts={effort:0,recuperation:0,series:0,tours:0};
+  const required=(v,label)=>{if(v===null)missing.push(label);return v;};
+  if(b.format===''){
+    missing.push('Type de bloc');
+  }else if(b.format!=='fractionne'){
+    const n=required(papEnduranceTempsPaire(b.continu),'Durée du bloc continu');if(n!==null)parts.effort=n;
+  }else{
+    const T=b.organisation==='circuit'?required(papEnduranceEntier(b.tours,99),'Tours'):papEnduranceOrganisationEffective(b)==='successifs'?1:required(null,'Organisation');
+    const S=required(papEnduranceEntier(b.series,99),'Séries');const R=required(papEnduranceEntier(b.repetitions,999),'Répétitions');
+    const effort=required(papEnduranceTempsPaire(b.effort),'Temps d’effort');
+    const occurrences=R===null?null:R-(b.terminale?0:1);
+    const rest=occurrences>0?required(papEnduranceTempsPaire(b.recuperation,true),'Récupération entre efforts'):0;
+    const series=S>1?required(papEnduranceTempsPaire(b.reposSeries,true),'Repos entre séries'):0;
+    const tours=T>1?required(papEnduranceTempsPaire(b.reposTours,true),'Repos entre tours'):0;
+    if(T!==null&&S!==null&&R!==null){if(effort!==null)parts.effort=T*S*R*effort;if(rest!==null)parts.recuperation=T*S*occurrences*rest;}
+    if(T!==null&&S!==null&&series!==null)parts.series=T*(S-1)*series;
+    if(T!==null&&tours!==null)parts.tours=(T-1)*tours;
+  }
+  return {parts,missing,total:Object.values(parts).reduce((a,b)=>a+b,0),complete:missing.length===0};
+}
+function papEnduranceTransitionsActives(s){
+  return papEnduranceBlocsActifs(s).slice(1).map((b,i)=>({avant:s.blocs[i].id,apres:b.id,temps:s.transitions?.find(x=>x.avant===s.blocs[i].id&&x.apres===b.id)?.temps}));
+}
+function papEnduranceTransitionsSuspendues(s){if(s.modeEffort==='continu')return [];const actives=papEnduranceTransitionsActives(s);return (s.transitions||[]).filter(x=>!actives.some(a=>a.avant===x.avant&&a.apres===x.apres));}
+function papEnduranceCalculSeance(s){
+  const missing=[],parts={effort:0,recuperation:0,series:0,tours:0,transitions:0,preparation:0},detail=papEnduranceDetailPresent(s);
+  const desired=papEnduranceNombre(s.duree,300);let source=detail?'blocs':'souhaitee';
+  for(const key of ['echauffement','rac'])if(s[key]){const n=papEnduranceEntier(s[key],300,true);if(n===null)missing.push(key);else parts.preparation+=n*60;}
+  if(detail){
+    for(const [i,b] of papEnduranceBlocsActifs(s).entries()){const c=papEnduranceCalculBloc(b);for(const key of Object.keys(c.parts))parts[key]+=c.parts[key];missing.push(...c.missing.map(m=>`Bloc ${i+1} : ${m}`));}
+    for(const [i,relation] of papEnduranceTransitionsActives(s).entries()){
+      const n=papEnduranceTempsPaire(relation.temps,true);if(n===null)missing.push(`Transition bloc ${i+1} → ${i+2}`);else parts.transitions+=n;
+    }
+
+  }else if(desired===null)missing.push('Durée souhaitée');
+  if(papEnduranceTransitionsSuspendues(s).length)missing.push('Transitions suspendues à réexaminer');
+  // 7.10b-2e : en répartition, la durée globale saisie est le TOTAL quotidien.
+  // Un ancien dosage explicite de bloc par période reste un dosage de période :
+  // son total quotidien est dérivé, puis comparé à la durée saisie quotidienne.
+  const distribution=papEnduranceRepartitionActive(s);
+  const fois=distribution?papEnduranceEntier(s.foisJour,99):1;
+  if(fois===null)missing.push('Nombre de fois par jour');
+  const blocTotal=detail?Object.values(parts).reduce((a,b)=>a+b,0):null;
+  const total=detail?blocTotal*(fois??1):desired===null?null:desired*60;
+  const periode=detail?blocTotal:total===null||fois===null?null:total/fois;
+  if(!detail&&periode!==null&&parts.preparation>periode)missing.push(distribution?'Préparation par période supérieure au temps moyen disponible':'Préparation supérieure à la durée souhaitée');
+  const f=papEnduranceNombre(s.frequence,distribution?7:9,true),complete=missing.length===0&&total!==null&&total>0;
+  const ecart=detail&&complete&&desired!==null&&Math.abs(total-desired*60)>1e-7;
+  const arbitrageRequis=ecart&&s.arbitrageDuree!==papEnduranceSignatureDuree(s);
+  return {source,desired:desired===null?null:desired*60,parts,missing,total,periode,complete,distribution,fois,frequence:f,ecart,arbitrageRequis,hebdo:complete&&!arbitrageRequis&&f!==null&&fois!==null?total*f:null};
+}
+// Comparaison informative uniquement dans une même échelle explicitement choisie.
+function papEnduranceIntensiteDepasse(plafond,locale){
+  for(const gamme of [['faible','moderee','elevee','tres_elevee'],['echelle_2_4','echelle_5_6','echelle_7_8','echelle_9_10']]){
+    const p=gamme.indexOf(plafond),l=gamme.indexOf(locale);if(p>=0&&l>=0)return l>p;
+  }return false;
+}
+// L'arbitrage est une acceptation explicite du dosage, non une nouvelle dose.
+function papEnduranceSignatureDuree(s){
+  return JSON.stringify([...(papEnduranceRepartitionActive(s)?['duree-quotidienne-v1',s.foisJour]:[]),s.modeEffort,s.duree,s.echauffement,s.rac,s.blocs.map(b=>[b.id,b.format,b.organisation,b.tours,b.series,b.repetitions,b.continu,b.effort,b.recuperation,b.reposSeries,b.reposTours,b.terminale]),s.transitions]);
+}
+function papEnduranceTypeBloc(b){
+  const noms=b.activites.filter(a=>a.nom.trim()).map(a=>a.nom.trim());
+  return noms.join(' ou ');
+}
+function papEnduranceSeancePrescriptible(e,s){
+  return !e.exclu&&!e.seances[0].suspendue&&papEnduranceNombre(s.frequence,papEnduranceRepartitionActive(s)?7:9,true)!==null&&(e.seances.length===1||papEnduranceEstRetenue(s));
+}
+function papEnduranceRetenirSeance(e,id){
+  const s=papEnduranceSeance(e,id);if(!s||e.exclu||e.seances[0].suspendue||papEnduranceNombre(s.frequence,papEnduranceRepartitionActive(s)?7:9,true)===null)return false;
+  const c=papEnduranceCalculSeance(s);
+  if(c.arbitrageRequis||(c.source==='blocs'&&!c.complete)||(e.seances.length>1&&!c.complete)||(c.missing.some(m=>m!=='Durée souhaitée'))||(c.distribution&&c.fois===null))return false;
+  s.retenue=papEnduranceSignatureSeance(s);return true;
+}
+// Retenue globale explicite, atomique : aucune retenue partielle en cas de défaut.
+function papEnduranceRetenirToutesSeances(e){
+  if(e.exclu||e.seances[0].suspendue)return {ok:false};
+  const copie=structuredClone(e);
+  for(const s of copie.seances){if(!papEnduranceRetenirSeance(copie,s.id))return {ok:false,seanceId:s.id};}
+  for(const s of e.seances)s.retenue=papEnduranceSeance(copie,s.id).retenue;
+  return {ok:true};
+}
+// Mutation unique des champs détaillés : aucune publication par navigation.
+function papEnduranceModifierDetail(e,id,action,valeur,blocId){
+  if(e.exclu||e.seances[0].suspendue)return false;
+  const s=papEnduranceSeance(e,id);if(!s)return false;
+  if(action==='ajouterSeance'||action==='copierSeance'){
+    // 3h : construction libre ; les brouillons restent non projetés en multi-séances.
+    const source=action==='copierSeance'?papEnduranceSeance(e,valeur):null;
+    if(action==='copierSeance'&&!source)return false;
+    const n=papEnduranceSeanceNeuve(e);
+    if(source){
+      // Préremplissage des paramètres, non duplication d'une prescription retenue.
+      for(const key of ['duree','intensite','echauffement','rac','notes'])if(Object.hasOwn(source,key))n[key]=source[key];
+      const b=n.blocs[0],from=source.blocs[0];b.relation=from.relation;b.activites=from.activites.map(a=>({id:`endurance-activite-${e.prochainIdActivite++}`,nom:a.nom}));
+    }
+    e.seances.push(n);return n.id;
+  }
+  if(action==='retirerSeance'){
+    if(e.seances.length<=1)return false;
+    e.seances=e.seances.filter(x=>x!==s);return true;
+  }
+  if(action==='retenir')return papEnduranceRetenirSeance(e,id);
+  if(action==='arbitrerDuree'){
+    const c=papEnduranceCalculSeance(s);if(!c.arbitrageRequis)return false;
+    s.arbitrageDuree=papEnduranceSignatureDuree(s);delete s.retenue;return true;
+  }
+  if(action==='modeEffort'){
+    if(!['continu','fractionne'].includes(valeur)||papEnduranceModeEffort(s)===valeur)return false;
+    if(valeur==='fractionne'&&!papEnduranceStructurePresente(s)&&!s.blocs[0].format)s.blocs[0].format='fractionne';
+    if(valeur==='fractionne'&&s.id==='endurance-seance-1'&&!s.blocs[0].intensiteBloc&&!s.intensiteBlocInitialisee){
+      if(s.intensite)s.blocs[0].intensiteBloc=s.intensite;
+      s.intensiteBlocInitialisee=true;
+    }
+    s.modeEffort=valeur;delete s.arbitrageDuree;delete s.retenue;return true;
+  }
+  if(action==='transition'){
+    const {avant,apres,temps}=valeur||{};
+    if(!papEnduranceTransitionsActives(s).some(x=>x.avant===avant&&x.apres===apres)||!temps||typeof temps.min!=='string'||typeof temps.sec!=='string')return false;
+    const list=s.transitions||[],index=list.findIndex(x=>x.avant===avant&&x.apres===apres);
+    if(index>=0&&JSON.stringify(list[index].temps)===JSON.stringify(temps))return false;
+    if(index<0)list.push({avant,apres,temps});else list[index].temps=temps;s.transitions=list;delete s.arbitrageDuree;delete s.retenue;return true;
+  }
+  if(action==='effacerTransitionsSuspendues'){
+    const suspended=papEnduranceTransitionsSuspendues(s);if(!suspended.length)return false;
+    s.transitions=s.transitions.filter(x=>!suspended.includes(x));delete s.arbitrageDuree;delete s.retenue;return true;
+  }
+  const b=papEnduranceBloc(s,blocId);let cible=s,cle=action;
+  if(action==='ajouterBloc'){if(s.modeEffort==='continu'||papEnduranceRepartitionActive(s))return false;s.blocs.push({...papEnduranceBlocNeuf(e),format:''});delete s.arbitrageDuree;delete s.retenue;return true;}
+  if(action==='retirerBloc'){if(s.modeEffort==='continu'||!b||s.blocs.length<=1)return false;s.blocs=s.blocs.filter(x=>x!==b);delete s.arbitrageDuree;delete s.retenue;return true;}
+  if(action==='jour'){
+    if(!PAP_ENDURANCE_JOURS.includes(valeur))return false;
+    cle='jours';const set=new Set(s.jours||[]);if(set.has(valeur))set.delete(valeur);else set.add(valeur);valeur=PAP_ENDURANCE_JOURS.filter(j=>set.has(j));
+  }else if(action==='repartition'){
+    if(typeof valeur!=='boolean'||papEnduranceComplexe(s))return false;
+  }else if(['nom','objectif','objectifAutre','frequence','duree','intensite','echauffement','rac','foisJour','notes'].includes(action)){
+    if(typeof valeur!=='string')return false;
+    if(action==='intensite'&&valeur&&!Object.hasOwn(PAP_ENDURANCE_INTENSITES,valeur))return false;
+    if(action==='foisJour'&&!papEnduranceRepartitionActive(s))return false;
+  }else{
+    if(!b||s.modeEffort==='continu'&&(b!==s.blocs[0]||!['activite','ajouterActivite','retirerActivite','relation'].includes(action)))return false;cible=b;
+    if(action==='activiteFractionnee'){if(papEnduranceModeEffort(s)!=='fractionne'||typeof valeur!=='string')return false;}
+    else if(action==='activite'){if(papEnduranceModeEffort(s)==='fractionne')return false;cible=b.activites.find(a=>a.id===valeur?.id);cle='nom';valeur=valeur?.nom;if(!cible||typeof valeur!=='string')return false;}
+    else if(action==='ajouterActivite'){if(papEnduranceModeEffort(s)==='fractionne')return false;b.activites.push({id:`endurance-activite-${e.prochainIdActivite++}`,nom:''});delete s.retenue;return true;}
+    else if(action==='retirerActivite'){if(papEnduranceModeEffort(s)==='fractionne'||b.activites.length<=1||!b.activites.some(a=>a.id===valeur))return false;b.activites=b.activites.filter(a=>a.id!==valeur);delete s.retenue;return true;}
+    else if(['continu','effort','recuperation','reposSeries','reposTours'].includes(action)){
+      if(!valeur||typeof valeur.min!=='string'||typeof valeur.sec!=='string')return false;
+      if(b.format===''||action==='continu'&&b.format==='fractionne'||action!=='continu'&&b.format!=='fractionne')return false;
+      const applicable=papEnduranceReposSaisissables(b);if(action==='reposSeries'&&!applicable.series||action==='reposTours'&&!applicable.tours)return false;
+    }else if(action==='terminale'){if(b.format!=='fractionne'||typeof valeur!=='boolean')return false;}
+    else if(['format','organisation','relation','intensiteBloc','tours','series','repetitions','intensiteRecup','modaliteRecup','precisionRecup','modaliteSeries','precisionSeries','modaliteTours','precisionTours'].includes(action)){
+      if(typeof valeur!=='string')return false;
+      if(action==='format'&&valeur==='fractionne'&&papEnduranceRepartitionActive(s)||action==='format'&&!['continu','fractionne'].includes(valeur)||action==='organisation'&&!['','successifs','circuit'].includes(valeur)||action==='relation'&&!['','et','ou','interchangeables'].includes(valeur)||action==='intensiteBloc'&&valeur&&!Object.hasOwn(PAP_ENDURANCE_INTENSITES,valeur))return false;
+      if(!['format','relation','intensiteBloc'].includes(action)&&b.format!=='fractionne')return false;
+      if(action==='tours'&&b.organisation!=='circuit'||action==='modaliteSeries'&&!(Number(b.series)>1)||action==='modaliteTours'&&!(b.organisation==='circuit'&&Number(b.tours)>1))return false;
+      if(action.startsWith('modalite')&&!['','active','passive'].includes(valeur))return false;
+      if(action.startsWith('precision')&&action!=='precisionRecup'&&b[action.replace('precision','modalite')]!=='active')return false;
+      if(action==='intensiteRecup'&&valeur&&!Object.hasOwn(PAP_ENDURANCE_INTENSITES,valeur))return false;
+      if(['intensiteRecup','precisionRecup'].includes(action)&&!papEnduranceReposSaisissables(b).efforts)return false;
+    }else return false;
+  }
+  if(JSON.stringify(cible[cle])===JSON.stringify(valeur))return false;
+  cible[cle]=valeur;if(['duree','echauffement','rac','format','organisation','tours','series','repetitions','continu','effort','recuperation','reposSeries','reposTours','terminale'].includes(action))delete s.arbitrageDuree;if(action==='objectif'){delete s.objectifAutre;s.objectifLibre=true;}delete s.retenue;return true;
 }
 
 // 4b — Frontière documentaire du Renforcement, indépendante du DOM.
@@ -706,6 +934,10 @@ const PAP_RENFO_ESTIMATED_REP_SECONDS = 3;
 // R2 : deux organisations distinctes, deux modes de maintien répété explicites.
 // L'absence de nouveau format/mode ne modifie jamais le sens des anciennes données.
 const PAP_RENFO_CIRCUIT_ENCHAINE = 'circuit_enchaine';
+function papRenfoOrganisationEffective(o={}){
+  if(o.format)return o.format;
+  return ['rounds','restRounds','series','restSeries'].some(k=>String(o[k]??'').trim()!=='')?'':'classique';
+}
 function papRenfoEstCircuit(format){return format==='circuit'||format===PAP_RENFO_CIRCUIT_ENCHAINE;}
 function papRenfoMaintienRepete(mode){return mode==='iso_repete'||mode==='dyn_maintien';}
 function papRenfoModeDose(e){return e.dosage?.mode||(PAP_RENFO_STATIC_IDS.has(e.id)?'iso':'dyn');}
@@ -801,7 +1033,7 @@ function papRenfoCalculDuree(r,id,detailsManquants=null) {
     const n=requireValue(o[k],k==='warmup'?'Échauffement':'Retour au calme',0,false,'organisation.'+k);if(n!==null)add(k,Math.round(n*60));
   }
   let tours=null;
-  if(o.format==='classique')tours=1;
+  if(papRenfoOrganisationEffective(o)==='classique')tours=1;
   else if(papRenfoEstCircuit(o.format))tours=requireValue(o.rounds,'Nombre de tours',1,true,'organisation.rounds');
   else if(ex.length)manque('Organisation de la séance',null,null,'papRenfoDoseFormat');
   if(!ex.length)manque('Exercices sélectionnés',null,null,'papRenfoExerciseSearch');

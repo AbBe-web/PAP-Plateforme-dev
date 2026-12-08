@@ -974,10 +974,148 @@ label:has(input[type="radio"]) .info-icon{
 #papEnduranceV1 [hidden]{display:none!important}
 #papEnduranceV1 .pv-field :is(input,select,textarea),#papStrengthV19 #papRenfoNotes{margin-top:0}
 #papEnduranceV1 .pe-pas{max-width:180px}
+
+/* 7.10b-2a : disposition Endurance, conventions communes du Renforcement. */
+#papEnduranceDetailBody .pe-block-head .pv-heading-toggle{display:inline-block;width:auto;min-width:0;height:auto;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:left;white-space:normal;cursor:pointer}
+#papEnduranceDetailBody .pe-block-head .pv-heading-toggle:hover{text-decoration:underline}
+#papEnduranceDetailBody .pe-transition{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:5px 0;padding:5px 8px;background:#f6faff;border:1px solid #d5e2ef;border-radius:7px}
+#papEnduranceDetailBody .pe-transition>.pv-field{display:flex;flex:0 1 100%;min-width:0;align-items:center;gap:8px;flex-wrap:wrap}
+#papEnduranceDetailBody .pe-transition .pv-field>label{margin:0;min-height:0}
+#papEnduranceDetailBody .pe-transition .pv-dose-time{width:180px;max-width:100%}
+#papEnduranceDetailBody .pe-content-card+.pv-field{margin-top:5px}
+#papEnduranceV1 .pv-bottom-views{margin-top:6px;justify-content:flex-start}
+#papEnduranceDetailTop .pe-pas-row .pe-suspend-wrap{margin-bottom:2px}
+#papEnduranceDetailBody .pe-detail-grid>.pv-field{display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch}
+#papEnduranceDetailBody .pe-session-first>.pv-field{justify-content:flex-start}
+
+#papEnduranceDetailTop{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+#papEnduranceDetailTop .pe-pas-row{margin:0;flex:0 1 auto}
+#papEnduranceDetailTop .pv-session-tabs{flex:1 1 270px;margin:0}
+#papEnduranceDetailBody .pe-detail-grid{display:grid;gap:6px;margin:0 0 5px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr))}
+#papEnduranceDetailBody .pe-session-first{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1.2fr)}
+#papEnduranceDetailBody .pe-session-second{grid-template-columns:repeat(5,minmax(0,1fr))}
+#papEnduranceV1:has(#papEnduranceDetail:not([hidden])) .pv-body{padding-top:4px}
+#papEnduranceDetailTop .pe-row.pe-pas-row{margin-top:0}
+#papEnduranceDetailBody .pe-days-grid{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;margin-bottom:0}
+#papEnduranceDetailBody .pe-effort-choice{flex:0 0 auto;min-width:0}
+#papEnduranceDetailBody .pe-effort-buttons{display:flex;gap:4px}
+#papEnduranceDetailBody .pe-effort-buttons button{width:auto;min-width:0;min-height:36px;margin:0;padding:5px 8px;white-space:nowrap;font-size:12px;font-weight:650;border:1px solid #b5cde6;border-radius:7px;background:white;color:#245585}
+#papEnduranceDetailBody .pe-effort-buttons button[aria-pressed="true"]{background:#245fa5;border-color:#245fa5;color:white}
+#papEnduranceDetailBody [data-pe-distribution]{display:flex;align-items:flex-end;gap:5px;flex:0 0 auto;min-width:0}
+#papEnduranceDetailBody [data-pe-distribution]>.pv-field:first-child{display:flex;flex-direction:column;align-items:stretch;width:max-content;flex:0 0 auto;min-width:0}
+#papEnduranceDetailBody .pe-effort-choice,#papEnduranceDetailBody .pe-days-choice{width:auto}
+#papEnduranceDetailBody [data-pe-distribution] .pe-check{margin:0;min-height:36px;white-space:nowrap;align-items:center;border:1px solid #b5cde6;border-radius:7px;padding:4px 6px;box-sizing:border-box;background:white}
+#papEnduranceDetailBody [data-pe-wrap="foisJour"]{width:63px;min-width:0}
+#papEnduranceDetailBody .pe-days-choice{flex:1 1 218px;min-width:0}
+#papEnduranceDetailBody .pe-days-choice .pv-days-buttons{gap:3px;grid-template-columns:repeat(7,minmax(28px,1fr))}
+#papEnduranceDetailBody .pe-days-choice .pv-days-buttons button{padding:4px 2px}
+#papEnduranceDetailBody .pe-days-grid>.pv-field{align-self:flex-end}
+@media(pointer:coarse){#papEnduranceDetailBody .pe-days-choice{flex-basis:100%}#papEnduranceDetailBody .pe-days-choice .pv-days-buttons button,#papEnduranceDetailBody .pe-effort-buttons button,#papEnduranceDetailBody [data-pe-distribution] .pe-check{min-height:40px}}
+#papEnduranceDetailBody .pe-detail-activity-list{display:flex;gap:4px;flex-wrap:wrap}
+#papEnduranceDetailBody .pe-detail-activity-list .pe-activity{flex:1 1 130px;margin:0}
+#papEnduranceDetailBody .pe-activity .pv-session-tab{height:36px;min-height:36px;white-space:nowrap;margin:0}
+#papEnduranceDetailBody .pe-block-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 5px}
+#papEnduranceDetailBody .pe-block-head h4{margin:0}
+#papEnduranceDetailBody .pe-block-result{font-size:11px;color:#527292;margin-left:auto}
+#papEnduranceDetailBody .pe-block{margin:4px 0;padding:7px;background:white}
+#papEnduranceDetailBody .pe-content-card{margin-top:5px;padding:7px}
+#papEnduranceDetailBody .pe-session-card{padding:9px}
+#papEnduranceDetailBody .pe-block-top.pe-extra-activity{grid-template-columns:minmax(110px,1fr) minmax(155px,1.5fr) repeat(2,minmax(110px,1fr))}
+#papEnduranceDetailBody .pe-recovery-grid>.pv-field{align-self:start;justify-content:flex-start}
+#papEnduranceDetailBody .pe-recovery-grid>[data-pe-recovery]>.pv-field,#papEnduranceDetailBody .pe-block-end>.pv-field,#papEnduranceDetailBody .pe-recovery-mode>.pv-field{display:flex;flex-direction:column;min-width:0}
+#papEnduranceDetailBody .pe-recovery-mode{flex:1 1 105px;min-width:0;max-width:180px}
+#papEnduranceDetailBody .pe-block-end{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:flex-end}
+#papEnduranceDetailBody .pe-block-end>.pv-field{flex:1 1 110px;min-width:0;max-width:230px}
+#papEnduranceDetailBody .pe-block-end>.pe-terminal{flex:1 1 220px;min-height:36px;align-items:center;margin:0}
+#papEnduranceDetailBody .pe-block-end>.pe-block-footer{margin:0 0 0 auto;align-self:center;flex:none}
+#papEnduranceDetailBody .pe-check{display:flex;align-items:center;gap:5px;font-size:12px;color:#2f5276;line-height:1.3;margin:4px 0}
+#papEnduranceDetailBody .pe-check input{width:auto;margin:0;flex:none}
+#papEnduranceDetailBody [data-pe-distribution] .pe-check input[type="checkbox"]{width:14px;height:14px;min-height:14px}
+#papEnduranceDetailBody .pe-block-footer{display:flex;justify-content:flex-end;margin-top:5px;gap:5px}
+#papEnduranceDetailAfterNotes .pe-duration-report{margin:4px 0 0;padding:4px 6px;font-size:12px;line-height:1.3}
+#papEnduranceV1:has(#papEnduranceDetail:not([hidden])) #papEnduranceSummary.pv-open{padding-block:4px;line-height:1.3;margin-top:3px}
+#papEnduranceDetailAfterNotes .pv-session-retain{justify-content:flex-end;margin:5px 0 0}
+#papEnduranceDetailBody .pv-heading-toggle{font-size:14px;font-weight:700;color:#203247}
+#papEnduranceDetailBody .pv-field>label{height:auto;line-height:1.25;min-height:18px}
+#papEnduranceDetailBody .pv-field :is(input,select){margin:0;height:36px}
+#papEnduranceDetailBody .pv-dose-time input{height:100%}
+/* 7.10b-2k : convention numérique Renforcement, limitée aux champs Endurance détaillée. */
+#papEnduranceDetailBody input[type="number"]:is([data-pap-time-part],[data-pe-field="duree"],[data-pe-field="echauffement"],[data-pe-field="rac"],[data-pe-field="frequence"],[data-pe-field="tours"],[data-pe-field="series"],[data-pe-field="repetitions"],[data-pe-field="foisJour"]){appearance:textfield;-moz-appearance:textfield}
+#papEnduranceDetailBody input[type="number"]:is([data-pap-time-part],[data-pe-field="duree"],[data-pe-field="echauffement"],[data-pe-field="rac"],[data-pe-field="frequence"],[data-pe-field="tours"],[data-pe-field="series"],[data-pe-field="repetitions"],[data-pe-field="foisJour"])::-webkit-inner-spin-button,
+#papEnduranceDetailBody input[type="number"]:is([data-pap-time-part],[data-pe-field="duree"],[data-pe-field="echauffement"],[data-pe-field="rac"],[data-pe-field="frequence"],[data-pe-field="tours"],[data-pe-field="series"],[data-pe-field="repetitions"],[data-pe-field="foisJour"])::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#papEnduranceDetailVolume .pv-volume{margin:5px 0 0}
+#papEnduranceCompactNotice{font-size:12px;color:#527292;margin:0 0 6px}
+@container(max-width:620px){#papEnduranceDetailBody .pe-session-second{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(max-width:500px){#papEnduranceDetailBody :is(.pe-session-first,.pe-session-second,.pe-days-grid){grid-template-columns:repeat(2,minmax(0,1fr))}#papEnduranceDetailBody .pe-session-first .pe-detail-activities,#papEnduranceDetailBody .pe-days-grid>.pv-field{grid-column:1/-1}}
+@container(max-width:350px){#papEnduranceDetailBody :is(.pe-session-first,.pe-session-second,.pe-days-grid){grid-template-columns:minmax(0,1fr)}}
+@container(max-width:570px){#papEnduranceDetailBody .pe-block-top.pe-extra-activity{grid-template-columns:repeat(2,minmax(0,1fr))}#papEnduranceDetailBody .pe-block-top.pe-extra-activity .pe-detail-activities{grid-column:1/-1}}
+@container(max-width:500px){#papEnduranceDetailBody .pe-days-grid{grid-template-columns:minmax(0,1fr)}#papEnduranceDetailBody [data-pe-distribution]{flex-wrap:wrap}}
+@container(max-width:350px){#papEnduranceDetailBody .pe-block-top.pe-extra-activity{grid-template-columns:minmax(0,1fr)}#papEnduranceDetailBody .pe-block-end>.pe-terminal{flex-basis:100%}}
+
+
 @container(max-width:620px){#papEnduranceV1 .pe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#papEnduranceV1 .pe-pas-row .pv-volume{flex-basis:100%;min-width:0;margin:0 0 3px}}
 @container(max-width:500px){#papEnduranceV1 .pe-multi .pe-activities-field{grid-template-columns:minmax(0,1fr)}#papEnduranceV1 .pe-multi #papEnduranceRelationWrap{grid-column:1;grid-row:3;margin-top:5px}#papEnduranceV1 .pe-grid.pe-multi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:330px){#papEnduranceV1 .pe-grid.pe-multi{grid-template-columns:minmax(0,1fr)}#papEnduranceV1 .pe-suspend-wrap{flex-wrap:wrap;max-width:100%}}
 @container(max-width:330px){#papEnduranceV1 .pe-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 7.10b-2d : compaction validée, mêmes contrôles et mêmes dimensions que Renforcement. */
+#papEnduranceV1 .pe-multi .pe-activities-field{display:block}
+@container(min-width:740px){#papEnduranceV1 .pe-grid.pe-multi{grid-template-columns:minmax(0,3fr) repeat(3,minmax(0,1fr))}#papEnduranceV1 .pe-grid.pe-multi .pe-activities-field{grid-column:auto}}
+#papEnduranceV1 .pe-multi #papEnduranceActivities{display:flex;flex-wrap:wrap;gap:4px}
+#papEnduranceV1 .pe-multi .pe-activity{flex:1 1 105px}
+#papEnduranceV1 .pe-multi .pe-activity:last-child{flex-basis:160px}
+#papEnduranceV1 #papEnduranceDetailTop .pe-pas-row{align-items:center}
+#papEnduranceV1 #papEnduranceDetailTop .pe-pas-row .pe-pas{display:flex;align-items:center;gap:6px;flex:0 1 auto;max-width:none}
+#papEnduranceV1 #papEnduranceDetailTop .pe-pas>label{white-space:nowrap;margin:0;min-height:0}
+#papEnduranceV1 #papEnduranceDetailTop .pe-pas .pv-suggest-wrap{width:100px}
+#papEnduranceDetailBody .pe-session-first{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1.1fr)}
+#papEnduranceDetailBody .pe-detail-activity-list .pe-activity{flex:1 1 100px;min-width:0}
+#papEnduranceDetailBody .pe-detail-activity-list .pe-activity:last-child{flex:1 1 150px}
+#papEnduranceDetailBody .pe-detail-activity-list button{padding-inline:6px}
+#papEnduranceDetailBody .pe-days-grid{column-gap:12px;justify-content:space-between}
+#papEnduranceDetailBody .pe-days-choice{flex:1 1 210px}
+#papEnduranceDetailBody [data-pe-distribution] .pe-dist-inline{display:flex;align-items:center;gap:4px;border:1px solid #b5cde6;border-radius:7px;background:white;padding:2px 6px;min-height:36px;box-sizing:border-box;font-size:12px;color:#245585}
+#papEnduranceDetailBody [data-pe-distribution] .pe-dist-inline .pe-check{border:0;background:transparent;padding:0;min-height:0}
+#papEnduranceDetailBody [data-pe-distribution] [data-pe-wrap="foisJour"]{width:48px}
+#papEnduranceDetailBody [data-pe-distribution] [data-pe-wrap="foisJour"] input{height:28px;padding:3px 4px}
+@media(pointer:coarse){#papEnduranceDetailBody [data-pe-distribution] .pe-dist-inline{min-height:40px}#papEnduranceDetailBody [data-pe-distribution] .pe-dist-inline .pe-check{min-height:0}}
+#papEnduranceDetailBody .pe-dose-flow{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:flex-end}
+#papEnduranceDetailBody .pe-dose-flow>.pv-field{flex:1 1 110px;min-width:0}
+#papEnduranceDetailBody .pe-block{padding:5px 7px}
+#papEnduranceDetailBody .pe-block>.pe-block-head{margin:0 0 1px;gap:5px}
+#papEnduranceDetailBody .pe-block>.pe-block-head h4{font-size:12px;line-height:1.2}
+#papEnduranceDetailBody .pe-block>.pe-block-head [data-pe-action="retirerBloc"]{min-height:24px;padding:2px 6px}
+#papEnduranceDetailBody .pe-block .pe-dose-flow{margin-bottom:0}
+/* 7.10b-2i : commandes du contenu Endurance uniquement. */
+#papEnduranceDetailBody .pe-content-card .pe-block-head>h4{margin:0!important;align-self:center}
+#papEnduranceDetailBody .pe-content-card .pe-block-head>button{margin:0!important;align-self:center}
+#papEnduranceDetailBody .pe-content-card>.pe-block-head>.pv-disclosure-heading{display:flex;align-items:center}
+#papEnduranceDetailBody .pe-content-card .pe-block-head>.pv-disclosure-mark,#papEnduranceDetailBody #papEnduranceHideContentBottom{box-sizing:border-box;min-height:24px}
+#papEnduranceDetailBody .pe-content-card>.pe-content-footer{display:flex;justify-content:flex-end;align-items:center;margin-top:2px;padding:0}
+#papEnduranceDetailBody #papEnduranceHideContentBottom:hover{background:#e6f2ff;border-color:#94b6d6}
+#papEnduranceDetailBody .pe-dose-flow>.pe-detail-activities{flex:1 1 125px}
+
+#papEnduranceDetailBody .pe-dose-flow>[data-pe-wrap="format"],#papEnduranceDetailBody .pe-dose-flow>[data-pe-wrap="organisation"]{flex-basis:105px}
+#papEnduranceDetailBody .pe-dose-flow>[data-pe-wrap="tours"],#papEnduranceDetailBody .pe-dose-flow>[data-pe-wrap="series"],#papEnduranceDetailBody .pe-dose-flow>[data-pe-wrap="repetitions"]{flex-basis:68px}
+#papEnduranceDetailBody .pe-dose-flow>[data-pe-wrap="intensiteBloc"],#papEnduranceDetailBody .pe-dose-flow>[data-pe-wrap="intensiteRecup"],#papEnduranceDetailBody .pe-dose-flow>[data-pe-wrap="precisionRecup"]{flex-basis:145px}
+#papEnduranceDetailBody .pe-dose-flow>.pv-field:has(.pv-dose-time){flex-basis:125px}
+#papEnduranceDetailBody .pe-fraction-flow>[data-pe-wrap="intensiteBloc"]{flex-basis:125px}
+#papEnduranceDetailBody .pe-fraction-flow>[data-pe-wrap="intensiteRecup"]{flex-basis:130px}
+#papEnduranceDetailBody .pe-fraction-flow>[data-pe-wrap="precisionRecup"]{flex-basis:118px}
+#papEnduranceDetailBody .pe-fraction-flow>.pv-field:has(.pv-dose-time){flex-basis:110px}
+#papEnduranceDetailBody .pe-dose-flow>.pe-terminal{flex:1 1 240px;min-height:36px;margin:0;align-items:center}
+#papEnduranceDetailBody .pe-dose-flow .pv-field>label{white-space:normal}
+#papEnduranceDetailAfterNotes .pe-arbitrage{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+#papEnduranceDetailAfterNotes .pe-arbitrage button{white-space:normal;width:auto}
+#papEnduranceDetailAfterNotes .pe-duration-report details summary{cursor:pointer;color:#245585;font-size:11px;font-weight:600}
+#papEnduranceDetailAfterNotes .pe-duration-line{display:flex;align-items:baseline;gap:2px 5px;flex-wrap:wrap;font-size:12px;line-height:1.4}
+#papEnduranceDetailAfterNotes .pe-duration-bottom{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;margin-top:3px}
+#papEnduranceDetailAfterNotes .pe-duration-bottom details{margin-left:auto;min-width:0}
+#papEnduranceDetailAfterNotes .pe-duration-bottom details[open]{flex:1 1 100%}
+#papEnduranceDetailAfterNotes .pe-duration-alert{color:#a64b08;font-weight:700}
+@container(max-width:500px){#papEnduranceDetailBody .pe-session-first{grid-template-columns:repeat(2,minmax(0,1fr))}#papEnduranceDetailBody .pe-session-first .pe-detail-activities{grid-column:1/-1}#papEnduranceDetailBody .pe-dose-flow>.pe-terminal{flex-basis:100%}}
+@container(max-width:350px){#papEnduranceDetailBody .pe-session-first{grid-template-columns:minmax(0,1fr)}#papEnduranceV1 #papEnduranceDetailTop .pe-pas-row{flex-wrap:wrap}}
+
 :is(#papStrengthV19,#papEnduranceV1) .pv-volume{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:#527292;margin:5px 0 7px}
 :is(#papStrengthV19,#papEnduranceV1) .pv-volume strong{color:#23486d}
 #papStrengthV19 #papRenfoWeekly{margin:0 0 8px;padding:5px 8px;border:1px solid #c9daec;border-radius:6px;background:#f5f9fd;color:#355b80;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
@@ -988,15 +1126,15 @@ label:has(input[type="radio"]) .info-icon{
 /* 4e.3-UX — jours en Détaillée uniquement, mêmes dimensions et charte que les zones. */
 #papStrengthV19 .pv-days-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;margin:7px 0 5px;min-width:0}
 #papStrengthV19 .pv-days-label{font-size:12px;font-weight:650;color:#2f5276;line-height:16px}
-#papStrengthV19 .pv-days-buttons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:0}
-#papStrengthV19 .pv-days-buttons button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;box-sizing:border-box;margin:0;padding:5px 3px;border:1px solid #c8ddf0;border-radius:7px;background:#fff;color:#245488;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer}
+:is(#papStrengthV19,#papEnduranceV1) .pv-days-buttons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:0}
+:is(#papStrengthV19,#papEnduranceV1) .pv-days-buttons button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;box-sizing:border-box;margin:0;padding:5px 3px;border:1px solid #c8ddf0;border-radius:7px;background:#fff;color:#245488;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer}
 @container(max-width:630px){#papStrengthV19 .pv-days-row{grid-template-columns:minmax(0,1fr)}}
-@container(max-width:355px){#papStrengthV19 .pv-days-buttons{gap:4px}#papStrengthV19 .pv-days-buttons button{padding:4px 1px;font-size:10px}}
-#papStrengthV19 .pv-days-buttons button[aria-pressed="true"]{background:#e4f1ff;border-color:#5ba0d7;color:#144f91}
-#papStrengthV19 .pv-days-buttons button:disabled{background:#f4f6f8;color:#64748b;border-color:#dce3ea;opacity:.72;cursor:not-allowed}
-#papStrengthV19 .pv-days-buttons button:focus-visible{outline:2px solid #8fc2eb;outline-offset:2px}
-#papStrengthV19 .pv-days-warning{font-size:11px;font-weight:650;color:#9a4d12;flex-basis:100%}
-#papStrengthV19 .pv-days-warning[hidden]{display:none}
+@container(max-width:355px){:is(#papStrengthV19,#papEnduranceV1) .pv-days-buttons{gap:4px}:is(#papStrengthV19,#papEnduranceV1) .pv-days-buttons button{padding:4px 1px;font-size:10px}}
+:is(#papStrengthV19,#papEnduranceV1) .pv-days-buttons button[aria-pressed="true"]{background:#e4f1ff;border-color:#5ba0d7;color:#144f91}
+:is(#papStrengthV19,#papEnduranceV1) .pv-days-buttons button:disabled{background:#f4f6f8;color:#64748b;border-color:#dce3ea;opacity:.72;cursor:not-allowed}
+:is(#papStrengthV19,#papEnduranceV1) .pv-days-buttons button:focus-visible{outline:2px solid #8fc2eb;outline-offset:2px}
+:is(#papStrengthV19,#papEnduranceV1) .pv-days-warning{font-size:11px;font-weight:650;color:#9a4d12;flex-basis:100%}
+:is(#papStrengthV19,#papEnduranceV1) .pv-days-warning[hidden]{display:none}
 #papStrengthV19 #papRenfoDaysWarning:not([hidden]){display:block;margin:3px 0 5px}
 #papStrengthV19 .pv-zones-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0 4px}
 #papStrengthV19 .pv-zones-head strong{font-size:12px}
@@ -1076,22 +1214,22 @@ label:has(input[type="radio"]) .info-icon{
 #papStrengthV19 #papRenfoDetailToggle:focus-visible{outline:2px solid #92c1e8;outline-offset:2px}
 #papStrengthV19.pv-is-off .pv-head-actions{display:none}
 #papStrengthV19 .pv-detail-content{display:block;min-width:0;padding:6px 1px 4px}
-#papStrengthV19 .pv-detail-card{display:block;border:1px solid #d5e2ef;background:#fbfdff;padding:11px;border-radius:9px;min-width:0}
-#papStrengthV19 .pv-detail-card h4{font-size:13px;color:#2b4d70;margin:0 0 9px}
-#papStrengthV19 .pv-session-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 8px}
-#papStrengthV19 .pv-session-retain{display:flex;justify-content:space-between;align-items:stretch;gap:8px;flex-wrap:wrap;margin-top:9px}
-#papStrengthV19 .pv-session-retain button{border:1px solid #b4cfe8;border-radius:7px;background:#fff;color:#225faa;min-height:33px;padding:7px 12px;font-size:12px}
-#papStrengthV19 .pv-session-retain button.pv-retained{background:#e9f5eb;border-color:#a9d0b3;color:#246039;font-weight:650}
+:is(#papStrengthV19,#papEnduranceV1) .pv-detail-card{display:block;border:1px solid #d5e2ef;background:#fbfdff;padding:11px;border-radius:9px;min-width:0}
+:is(#papStrengthV19,#papEnduranceV1) .pv-detail-card h4{font-size:13px;color:#2b4d70;margin:0 0 9px}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 8px}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-retain{display:flex;justify-content:space-between;align-items:stretch;gap:8px;flex-wrap:wrap;margin-top:9px}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-retain button{border:1px solid #b4cfe8;border-radius:7px;background:#fff;color:#225faa;min-height:33px;padding:7px 12px;font-size:12px}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-retain button.pv-retained{background:#e9f5eb;border-color:#a9d0b3;color:#246039;font-weight:650}
 #papStrengthV19 .pv-session-grid .pv-suggest-wrap{min-width:0}
-#papStrengthV19 .pv-session-tab,#papStrengthV19 .pv-session-action{min-height:32px;border:1px solid #b5cde6;border-radius:7px;background:white;color:#245585;padding:6px 9px;font-size:12px}
-#papStrengthV19 .pv-session-tab.pv-current{background:#e6f2ff;border-color:#5e9ed9;color:#134e8c;font-weight:700}
-#papStrengthV19 .pv-session-action{border-style:dashed}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-tab,:is(#papStrengthV19,#papEnduranceV1) .pv-session-action{min-height:32px;border:1px solid #b5cde6;border-radius:7px;background:white;color:#245585;padding:6px 9px;font-size:12px}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-tab.pv-current{background:#e6f2ff;border-color:#5e9ed9;color:#134e8c;font-weight:700}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-action{border-style:dashed}
 /* 4e.2 : choix temporaire, aucune donnée tant qu'une option n'est pas choisie. */
-#papStrengthV19 .pv-session-tabs{position:relative}
-#papStrengthV19 .pv-session-create-choices{position:absolute;z-index:50;top:calc(100% + 3px);left:0;right:0;min-width:0;max-height:240px;overflow:auto;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid #cbdceb;border-radius:8px;background:#f5faff;box-shadow:0 5px 14px #233b5526}
-#papStrengthV19 .pv-session-create-choices button{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;min-height:32px;border:1px solid #b5cde6;border-radius:7px;background:white;color:#245585;padding:6px 9px;font-size:12px;text-align:left}
-#papStrengthV19 .pv-session-create-choices button:hover,#papStrengthV19 .pv-session-create-choices button:focus-visible{background:#e6f2ff;border-color:#5e9ed9}
-#papStrengthV19 .pv-session-create-choices .pv-create-blank{font-weight:600}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-tabs{position:relative}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-create-choices{position:absolute;z-index:50;top:calc(100% + 3px);left:0;right:0;min-width:0;max-height:240px;overflow:auto;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid #cbdceb;border-radius:8px;background:#f5faff;box-shadow:0 5px 14px #233b5526}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-create-choices button{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;min-height:32px;border:1px solid #b5cde6;border-radius:7px;background:white;color:#245585;padding:6px 9px;font-size:12px;text-align:left}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-create-choices button:hover,:is(#papStrengthV19,#papEnduranceV1) .pv-session-create-choices button:focus-visible{background:#e6f2ff;border-color:#5e9ed9}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-create-choices .pv-create-blank{font-weight:600}
 
 #papStrengthV19 .pv-session-fields{display:block;min-width:0}
 #papStrengthV19 .pv-session-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:9px 0 7px}
@@ -1149,7 +1287,7 @@ label:has(input[type="radio"]) .info-icon{
 #papStrengthV19 #papRenfoExerciseSearch,#papStrengthV19 #papRenfoFreeExerciseName,#papStrengthV19 #papRenfoFreeExerciseRegion{display:block;width:100%;min-width:0;height:36px;min-height:36px;max-height:36px;box-sizing:border-box;border:1px solid #c5d6e9;border-radius:8px;background:#fff;color:#274d72;font-family:inherit;font-size:13px;line-height:20px;padding:7px 10px;margin:0}
 #papStrengthV19 #papRenfoAddFreeExercise{min-height:36px;height:36px;padding:5px 9px;box-sizing:border-box;border-radius:8px}
 #papStrengthV19 .pv-exercise-empty{padding:10px 12px;margin-top:8px;border-radius:8px;background:#f4f8fc;color:#5b7692;font-size:12px}
-#papStrengthV19 .pv-session-retain{margin-top:5px;padding-top:0;border-top:0}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-retain{margin-top:5px;padding-top:0;border-top:0}
 /* Comme v19 : plein format 3 cadres ; 2 colonnes entre 651 et 800 px ; 1 colonne à 650 px ou moins.
    Le seuil utilise la largeur du panneau PAP et non celle de la fenêtre. */
 @container(min-width:651px) and (max-width:800px){#papStrengthV19 .pv-exercise-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1188,10 +1326,10 @@ label:has(input[type="radio"]) .info-icon{
 #papStrengthV19 .pv-dose-grid .pv-field>label,#papStrengthV19 .pv-dose-editor .pv-field>label{display:block;min-height:16px;margin-bottom:4px;color:#315575;font-size:11px;font-weight:600}
 #papStrengthV19 .pv-dose-grid input,#papStrengthV19 .pv-dose-grid select,#papStrengthV19 .pv-dose-editor input,#papStrengthV19 .pv-dose-editor select,#papStrengthV19 .pv-dose-editor textarea{width:100%;min-width:0;min-height:36px;box-sizing:border-box;border:1px solid #c5d6e9;border-radius:8px;background:#fff;padding:6px 8px;font:inherit;font-size:12px}
 #papStrengthV19 .pv-dose-grid .pv-field,#papStrengthV19 .pv-dose-editor .pv-field{min-width:0}
-#papStrengthV19 .pv-dose-time{display:flex;align-items:stretch;gap:4px;min-width:0}
-#papStrengthV19 .pv-dose-time label{display:flex;align-items:center;gap:3px;min-width:0;flex:1}
-#papStrengthV19 .pv-dose-time input{min-width:0;flex:1;width:50px}
-#papStrengthV19 .pv-dose-time span{font-size:10px;color:#55738c}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time{display:flex;align-items:stretch;gap:4px;min-width:0}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time label{display:flex;align-items:center;gap:3px;min-width:0;flex:1}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time input{min-width:0;flex:1;width:50px}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time span{font-size:10px;color:#55738c}
 #papStrengthV19 .pv-dose-toolbar{display:flex;justify-content:flex-end;gap:6px;align-items:center;flex-wrap:wrap;margin-top:9px}
 #papStrengthV19 .pv-dose-editor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 5px;padding:10px;border:1px solid #d6e5f3;border-radius:8px;background:#fbfdff}
 #papStrengthV19 .pv-dose-editor .pv-dose-wide{grid-column:1/-1}
@@ -1389,12 +1527,12 @@ label:has(input[type="radio"]) .info-icon{
 #papStrengthV19 .pv-session-dose-row .pv-field>label,#papStrengthV19 .pv-session-dose-row .pv-dose-model-label{display:flex;align-items:center;gap:4px;height:18px;min-height:18px;margin:0!important;padding:0;line-height:16px}
 #papStrengthV19 .pv-session-dose-row .pv-field>select,#papStrengthV19 .pv-session-dose-row .pv-dose-levels button{display:block;height:36px;min-height:36px;max-height:36px;margin:0!important;box-sizing:border-box;align-self:stretch}
 #papStrengthV19 .pv-session-dose-row .pv-dose-levels{margin:0;padding:0;align-items:stretch}
-#papStrengthV19 .pv-dose-time{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}
-#papStrengthV19 .pv-dose-time > label{display:flex;align-items:center;gap:4px;min-width:0;width:100%;height:36px;box-sizing:border-box;border:1px solid #c5d6e9;border-radius:8px;background:#fff;padding:0 6px;margin:0!important;overflow:hidden}
-#papStrengthV19 .pv-dose-time > label:focus-within{border-color:#5a99d8;box-shadow:0 0 0 2px #9bc8f3}
-#papStrengthV19 .pv-dose-time > label > input{flex:1 1 0;width:0!important;min-width:0!important;max-width:none;height:100%;min-height:0;margin:0!important;padding:4px 0!important;border:0!important;box-shadow:none!important;outline:none!important;background:transparent;font-variant-numeric:tabular-nums}
-#papStrengthV19 .pv-dose-time > label > span{flex:none;font-size:10px;font-weight:600;color:#55738c}
-#papStrengthV19 .pv-detail-card h4{font-size:14px;font-weight:700;color:#203247}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time > label{display:flex;align-items:center;gap:4px;min-width:0;width:100%;height:36px;box-sizing:border-box;border:1px solid #c5d6e9;border-radius:8px;background:#fff;padding:0 6px;margin:0!important;overflow:hidden}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time > label:focus-within{border-color:#5a99d8;box-shadow:0 0 0 2px #9bc8f3}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time > label > input{flex:1 1 0;width:0!important;min-width:0!important;max-width:none;height:100%;min-height:0;margin:0!important;padding:4px 0!important;border:0!important;box-shadow:none!important;outline:none!important;background:transparent;font-variant-numeric:tabular-nums}
+:is(#papStrengthV19,#papEnduranceV1) .pv-dose-time > label > span{flex:none;font-size:10px;font-weight:600;color:#55738c}
+:is(#papStrengthV19,#papEnduranceV1) .pv-detail-card h4{font-size:14px;font-weight:700;color:#203247}
 #papStrengthV19 .pv-session-zone{min-height:40px;font-size:12px}
 #papStrengthV19 .pv-session-zones-head strong{display:flex;align-items:center;gap:4px}
 #papStrengthV19 .pv-session-zones-head .pv-compact-actions{justify-content:flex-end}
@@ -1474,10 +1612,10 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 #papStrengthV19 .pv-exercise-note:empty,#papStrengthV19 .pv-session-remark:empty{display:none}
 #papStrengthV19 #papRenfoPresetCatalogue,#papStrengthV19 #papRenfoToggleSelected{background:#eaf3ff;border-color:#7eadd9;color:#1d5794;font-weight:650;min-height:33px}
 #papStrengthV19 #papRenfoClearExerciseDoses{border:1px solid #b5cde6;border-radius:7px;background:#fff;color:#245585;padding:6px 10px;min-height:30px;font-size:11px}
-#papStrengthV19 #papRenfoRetainSession{background:#2261ad;border-color:#2261ad;color:white;font-weight:650;min-height:36px}
+#papStrengthV19 #papRenfoRetainSession,#papEnduranceV1 #papEnduranceRetainSession{background:#2261ad;border-color:#2261ad;color:white;font-weight:650;min-height:36px}
 #papStrengthV19 #papRenfoCollapseDetails{background:#e3efff;border-color:#7faadb;color:#1d5794;font-weight:650;min-height:36px}
 #papStrengthV19 #papRenfoCollapseDetails:hover,#papStrengthV19 #papRenfoCollapseDetails:focus-visible{background:#d6e8fc;border-color:#578fc7}
-#papStrengthV19 #papRenfoRetainSession.pv-retained{background:#e9f5eb;border-color:#a9d0b3;color:#246039}
+#papStrengthV19 #papRenfoRetainSession.pv-retained,#papEnduranceV1 #papEnduranceRetainSession.pv-retained{background:#e9f5eb;border-color:#a9d0b3;color:#246039}
 #papStrengthV19 #papRenfoSelectedTools{margin:5px 0}
 #papStrengthV19 #papRenfoSummary .pv-summary-actions,#papEnduranceV1 #papEnduranceSummary .pv-summary-actions{margin-top:6px}
 /* 4d-UX7 : actions en bas à droite de la synthèse quand la largeur le permet.
@@ -1602,7 +1740,7 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 #papStrengthV19 button[data-pap-ok-pret="false"]{background:#f2f4f7;color:#536477;border-color:#cbd3dc}
 #papStrengthV19 button[data-pap-ok-pret="true"]:not(:disabled){background:#2261ad;color:#fff;border-color:#2261ad}
 #papStrengthV19 button#papRenfoProgressionSetHorizon[data-pap-ok-pret="false"]{background:#f2f4f7;color:#536477;border-color:#cbd3dc}
-#papStrengthV19 button#papRenfoProgressionSetHorizon[data-pap-ok-pret="true"]:not(:disabled){background:#2261ad;color:#fff;border-color:#2261ad}
+#papStrengthV19 button#papRenfoProgressionSetHorizon[data-pap-ok-pret="true"]:not(:disabled){background:#c57920;color:#fff;border-color:#a96214}
 #papStrengthV19 .pv-progression-error:empty{display:none}
 #papStrengthV19 .pv-progression-error,#papStrengthV19 #papRenfoProgressionHorizonError{font-size:11px;color:#954609;overflow-wrap:anywhere}
 #papStrengthV19 .pv-progression-collectif{display:grid;gap:4px;max-height:160px;overflow:auto}
@@ -1816,24 +1954,24 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 #papStrengthV19 .pv-disclosure-title{min-width:0;overflow-wrap:anywhere;font-size:inherit;line-height:1.3}
 #papStrengthV19 #papRenfoAdvancedCalendar>summary{font-size:14px;font-weight:700}
 #papStrengthV19 .pv-calendar-options>summary{font-size:12px}
-#papStrengthV19 #papRenfoSelectedPanel .pv-selected-commandbar #papRenfoToggleSelected,#papStrengthV19 #papRenfoExercisePanel #papRenfoToggleExerciseChoice,#papStrengthV19 .pv-disclosure-mark{display:inline-flex;align-items:center;width:auto;min-width:0;max-width:100%;height:auto;min-height:0;padding:4px 8px;margin:0!important;line-height:1.3;font-size:11px;font-weight:600;color:#1f2937!important;background:#f8fafc;border:1px solid #dbe4ee;border-radius:7px;box-shadow:none;white-space:nowrap;justify-self:start;flex:none}
+#papStrengthV19 #papRenfoSelectedPanel .pv-selected-commandbar #papRenfoToggleSelected,#papStrengthV19 #papRenfoExercisePanel #papRenfoToggleExerciseChoice,:is(#papStrengthV19,#papEnduranceV1) .pv-disclosure-mark{display:inline-flex;align-items:center;width:auto;min-width:0;max-width:100%;height:auto;min-height:0;padding:4px 8px;margin:0!important;line-height:1.3;font-size:11px;font-weight:600;color:#1f2937!important;background:#f8fafc;border:1px solid #dbe4ee;border-radius:7px;box-shadow:none;white-space:nowrap;justify-self:start;flex:none}
 /* 7.7 v6.140 — correction contextuelle et repli local, sans changement de données. */
 #papStrengthV19 .pv-disclosure-heading>.pv-heading-toggle{display:inline-block;width:auto;min-width:0;max-width:100%;height:auto;min-height:0;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font:inherit;color:inherit;line-height:1.3;text-align:left;white-space:normal;cursor:pointer}
-#papStrengthV19 .pv-heading-toggle:hover{text-decoration:underline}
-#papStrengthV19 .pv-heading-toggle:focus-visible{outline:2px solid #92c1e8;outline-offset:3px}
+:is(#papStrengthV19,#papEnduranceV1) .pv-heading-toggle:hover{text-decoration:underline}
+:is(#papStrengthV19,#papEnduranceV1) .pv-heading-toggle:focus-visible{outline:2px solid #92c1e8;outline-offset:3px}
 #papStrengthV19 .pv-hide-bottom[hidden],#papStrengthV19 .pv-correction-note[hidden]{display:none!important}
 #papStrengthV19 .pv-exercise-free{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto;align-items:center}
-#papStrengthV19 .pv-exercise-free>.pv-hide-bottom,#papStrengthV19 .pv-session-retain>.pv-hide-bottom{justify-self:end;align-self:center;margin-left:auto!important;width:auto;min-height:0;height:auto;padding:4px 8px;white-space:nowrap}
-#papStrengthV19 .pv-session-retain>#papRenfoRetainSession{margin-right:0}
+#papStrengthV19 .pv-exercise-free>.pv-hide-bottom,:is(#papStrengthV19,#papEnduranceV1) .pv-session-retain>.pv-hide-bottom{justify-self:end;align-self:center;margin-left:auto!important;width:auto;min-height:0;height:auto;padding:4px 8px;white-space:nowrap}
+:is(#papStrengthV19,#papEnduranceV1) .pv-session-retain>#papRenfoRetainSession{margin-right:0}
 @container(max-width:600px){#papStrengthV19 .pv-exercise-free{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#papStrengthV19 .pv-exercise-free>#papRenfoAddFreeExercise{width:auto;height:auto;white-space:normal}}
 @container(max-width:390px){#papStrengthV19 .pv-exercise-free{grid-template-columns:minmax(0,1fr)}#papStrengthV19 .pv-exercise-free>.pv-hide-bottom{justify-self:end}}
-#papStrengthV19 :is(input,select,button)[data-pap-correction-manquante]{border-color:#c87927!important;background:#fff2df!important;box-shadow:0 0 0 1px #e1aa6b!important;color:#87460d!important}
+#papStrengthV19 :is(input,select,button)[data-pap-correction-manquante],#papEnduranceDetailBody :is(input,select)[data-pap-correction-manquante]{border-color:#c87927!important;background:#fff2df!important;box-shadow:0 0 0 1px #e1aa6b!important;color:#87460d!important}
 #papStrengthV19 .pv-correction-note{font-size:11px;color:#8b480b;background:#fff4e7;border:1px solid #dfb98b;border-radius:6px;padding:4px 7px;margin:4px 0 6px;line-height:1.3}
 /* 7.7 v6.141 : finitions de cohérence visuelle et repli bas du calendrier. */
 #papStrengthV19 :is(#papRenfoExerciseTitle,#papRenfoSelectedTitle),#papStrengthV19 #papRenfoAdvancedCalendar>summary{font-size:14px;font-weight:700;line-height:1.3}
 #papStrengthV19 :is(#papRenfoExercisePanel,#papRenfoSelectedPanel) .pv-disclosure-heading>.pv-heading-toggle{font-size:14px;font-weight:700;line-height:1.3}
 #papStrengthV19.pv-progression-active #papRenfoDetailPanel{margin-top:8px}
-#papStrengthV19 #papRenfoSessionCard .pv-dose-apply-cell>button:is(#papRenfoValidateSimple,#papRenfoObjectifsSeuls,#papRenfoApplyCommon),#papStrengthV19 #papRenfoSelectedPanel :is(#papRenfoRetainSession,#papRenfoApplyCommonNear){box-sizing:border-box;font-size:12px;font-weight:650;line-height:1.25;min-height:34px;padding:6px 10px;width:auto;max-width:100%;white-space:normal}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-apply-cell>button:is(#papRenfoValidateSimple,#papRenfoObjectifsSeuls,#papRenfoApplyCommon),#papStrengthV19 #papRenfoSelectedPanel :is(#papRenfoRetainSession,#papRenfoApplyCommonNear),#papEnduranceV1 #papEnduranceDetailAfterNotes #papEnduranceRetainSession{box-sizing:border-box;font-size:12px;font-weight:650;line-height:1.25;min-height:34px;padding:6px 10px;width:auto;max-width:100%;white-space:normal}
 #papStrengthV19 :is(#papRenfoExercisePanel,#papRenfoSelectedPanel,#papRenfoAdvancedCalendar) :is(.pv-disclosure-mark):not(.pv-heading-toggle){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:24px;height:auto;font-size:11px;font-weight:600;line-height:1.3;padding:4px 8px;white-space:nowrap;width:auto;max-width:100%}
 #papStrengthV19 #papRenfoAdvancedCalendar>.pv-calendar-footer{display:flex;justify-content:flex-end;align-items:center;margin-top:6px}
 
@@ -1967,6 +2105,251 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 #papStrengthV19 #papRenfoCalendarEdit:not([hidden]){position:fixed;z-index:1200;box-sizing:border-box;overflow:auto;box-shadow:0 3px 12px #24364e33;margin:0;gap:4px;padding:7px}
 #papStrengthV19 #papRenfoCalendarEdit strong{flex-basis:100%}
 #papStrengthV19 #papRenfoCalendarEdit :is(input,select){min-height:30px}
+
+/* 7.10b-3a — Progressif Endurance : conventions exactes du Progressif Renforcement, périmètre local. */
+#papEnduranceV1 [data-pap-progression-preparation][hidden],#papEnduranceV1 .pv-progression-masked,#papEnduranceV1 .pv-progression-slot [hidden]{display:none!important}
+#papEnduranceV1 .pv-progression-horizon label{margin:0;align-self:center}
+#papEnduranceV1 .pv-progression-horizon input{width:76px;min-width:0;margin:0!important;box-sizing:border-box;border:2px solid #c47724;border-radius:7px;background:#fff;color:#994208;font-weight:700;text-align:center;padding:3px 9px;min-height:34px}
+#papEnduranceV1 .pv-progression-horizon select{width:auto;margin:0!important;box-sizing:border-box;min-height:34px;align-self:center}
+#papEnduranceV1 .pv-progression-horizon .pv-progression-actions{flex:0 0 auto}
+#papEnduranceV1 #papEnduranceHorizonFeedback{font-size:11px;color:#245585;font-weight:600;overflow-wrap:anywhere}
+#papEnduranceV1 #papEnduranceHorizonFeedback:empty,#papEnduranceV1 #papEnduranceHorizonActions[hidden]{display:none!important}
+#papEnduranceV1 #papEnduranceProgressionHorizon[data-pending="true"]{border-style:dashed}
+#papEnduranceV1 .pv-progression-trigger{display:flex;align-items:center;justify-content:space-between;gap:4px;box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:4px 6px;border:2px solid #c47724;border-radius:7px;background:white;color:#294f75;font-size:12px;cursor:pointer;overflow-wrap:anywhere}
+#papEnduranceV1 .pv-progression-value{color:#994208;font-size:16px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+#papEnduranceV1 .pv-progression-collective-info{flex:0 0 auto;display:inline-grid;place-items:center;border:1px solid #c47724;color:#994208;border-radius:50%;width:14px;height:14px;font-size:10px;font-weight:700}
+#papEnduranceV1 .pv-progression-collective-info[hidden]{display:none!important}
+#papEnduranceV1 .pv-progression-slot{display:grid;gap:4px;box-sizing:border-box;width:100%;min-width:0;padding:4px 5px;border:1px solid #c47724;border-radius:7px;background:#fff7ee;color:#994208}
+#papEnduranceV1 .pv-progression-slot.pv-editor-floating{position:fixed;z-index:10000;min-width:0;max-width:calc(100vw - 12px);overflow:auto;overscroll-behavior:contain;box-shadow:0 4px 12px #193c6030}
+#papEnduranceV1 .pv-editor-floating:not(.pv-editor-active){display:none!important}
+#papEnduranceV1 .pv-progression-trigger.pv-editor-draft[aria-expanded="false"]{border-style:dashed}
+#papEnduranceV1 .pv-editor-steps{display:inline-flex;align-items:center;gap:2px;flex:none}
+#papEnduranceV1 .pv-editor-steps>button{width:27px;min-width:27px;height:30px;min-height:30px;padding:0!important;margin:0!important;border:1px solid #d2a16c;border-radius:4px;background:#fff;color:#994208;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
+#papEnduranceV1 .pv-editor-floating .pv-progression-edit-line{gap:3px}
+#papEnduranceV1 .pv-editor-floating .pv-progression-target-row{flex:0 1 auto}
+#papEnduranceV1 .pv-progression-target-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+#papEnduranceV1 .pv-progression-target-row label{font-size:11px;font-weight:500;flex:0 0 auto;margin:0}
+#papEnduranceV1 .pv-progression-target-row :is(input,select),#papEnduranceV1 #papEnduranceEssentialRow .pv-progression-target-row :is(input,select){flex:1 1 48px;width:0;min-width:0;max-width:100%;height:30px;min-height:30px;box-sizing:border-box;margin:0!important;padding:2px 3px;color:#994208;background:white;border:1px solid #e7c29c;border-radius:4px;font-size:16px;font-weight:700;text-align:right}
+#papEnduranceV1 .pv-progression-edit-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+#papEnduranceV1 .pv-progression-edit-line>.pv-progression-target-row{flex:0 1 auto;min-width:0;flex-wrap:nowrap}
+#papEnduranceV1 .pv-progression-slot .pv-progression-edit-line .pv-progression-target-row input[type=number],#papEnduranceV1 #papEnduranceEssentialRow .pv-progression-slot .pv-progression-edit-line .pv-progression-target-row input[type=number]{width:64px;flex:0 1 64px;min-width:52px;padding:2px 8px;text-align:center}
+#papEnduranceV1 .pv-progression-edit-line .pv-progression-target-row :is(input[type=text],select){width:110px;flex:0 1 110px;min-width:64px}
+#papEnduranceV1 .pv-progression-actions button{white-space:nowrap}
+#papEnduranceV1 .pv-progression-edit-line>.pv-progression-actions{flex:0 0 auto;max-width:100%}
+#papEnduranceV1 .pv-progression-actions{gap:3px}
+#papEnduranceV1 .pv-progression-actions button,#papEnduranceV1 #papEnduranceProgressionSetHorizon{border:1px solid #b5cde6;border-radius:5px;background:white;color:#245585;padding:3px 5px;min-height:26px;font-size:11px}
+#papEnduranceV1 button[data-pap-ok-pret="false"]{background:#f2f4f7;color:#536477;border-color:#cbd3dc}
+#papEnduranceV1 button[data-pap-ok-pret="true"]:not(:disabled){background:#2261ad;color:#fff;border-color:#2261ad}
+#papEnduranceV1 button#papEnduranceProgressionSetHorizon[data-pap-ok-pret="true"]:not(:disabled){background:#c57920;color:#fff;border-color:#a96214}
+#papEnduranceV1 .pv-progression-error:empty{display:none}
+#papEnduranceV1 .pv-progression-error,#papEnduranceV1 #papEnduranceProgressionHorizonError{font-size:11px;color:#954609;overflow-wrap:anywhere}
+#papEnduranceV1 #papEnduranceProgressionInfo:empty{display:none}
+#papEnduranceV1 .pv-main-views .pv-view-progressif:has(>button[aria-pressed="true"]){border-color:#bb6a18;background:#fff4e7;color:#8b480b}
+#papEnduranceV1 #papEnduranceValidateSimple{background:#cf7213;color:#fff;border:1px solid #b5630e;border-radius:7px;padding:7px 12px;min-height:34px;font-weight:650}
+#papEnduranceV1 #papEnduranceValidateSimple:disabled{background:#f4f1ed;color:#6c6258;border-color:#d9cec3}
+#papEnduranceV1 #papEnduranceProgressionQuick :is(label[for="papEnduranceProgressionHorizon"],label[for="papEnduranceDurationMode"]){font-size:12px;font-weight:650;color:#2f5276;line-height:16px;margin:0;align-self:center}
+#papEnduranceV1 .pv-progression-start-row{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0;margin:3px 0;font-size:11px}
+#papEnduranceV1 .pv-progression-start-row label{display:inline-flex;align-items:center;gap:3px;margin:0;font:inherit;white-space:nowrap}
+#papEnduranceV1 .pv-progression-start-row select{width:auto;min-width:0;max-width:100%;min-height:25px;height:26px;padding:2px 6px;font-size:11px;line-height:1.25;margin:0}
+#papEnduranceV1 #papEnduranceProgressionQuick{padding:5px 8px}
+#papEnduranceV1 #papEnduranceProgressionQuick :is(#papEnduranceProgressionUnit,#papEnduranceDurationMode){font-size:12px;min-height:30px;height:30px;padding:3px 6px;line-height:1.2}
+#papEnduranceV1 #papEnduranceProgressionQuick #papEnduranceProgressionHorizon{min-height:30px;height:30px}
+#papEnduranceV1 #papEnduranceProgressionQuick #papEnduranceProgressionInfo{margin:2px 0;line-height:1.2}
+#papEnduranceV1 #papEnduranceProgressionQuick{margin:6px 0 9px;padding:5px 8px;border:1px solid #e7c29c;border-radius:7px;background:#fffaf3;font-size:12px}
+#papEnduranceV1 .pv-progression-horizon,#papEnduranceV1 .pv-progression-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#papEnduranceV1 .pv-progression-horizon>label{font-size:12px;font-weight:650;color:#2f5276;line-height:16px}
+#papEnduranceV1 #papEnduranceProgressionQuick #papEnduranceProgressionUnit{font-size:12px;min-height:30px;height:30px;padding:3px 6px;line-height:1.2}
+#papEnduranceV1 .pv-progression-slot .pv-progression-edit-line .pv-progression-target-row input[type=number]{width:64px;flex:0 1 64px;min-width:52px;padding:2px 8px;text-align:center}
+#papEnduranceV1 .pv-progression-actions button:disabled{opacity:.55;cursor:default}
+#papEnduranceV1 #papEnduranceProgressif [hidden]{display:none!important}
+#papEnduranceV1.pe-progress-active :is(#papEnduranceFitt,#papEnduranceCompactNotice,#papEnduranceDetail,#papEnduranceDetailAfterNotes,.pe-pas-row,#papEnduranceNotes,#papEnduranceValidation,#papEnduranceSuspended){display:none!important}
+#papEnduranceV1.pe-progress-active .pv-field:has(>#papEnduranceNotes){display:none!important}
+#papEnduranceProgressionTop{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+#papEnduranceProgressionTabs{flex:1 1 270px;margin:0}
+#papEnduranceProgressionTop .pe-progress-steps{display:grid;grid-template-columns:auto minmax(100px,1fr);align-items:center;gap:6px;flex:0 1 270px;min-width:0}
+#papEnduranceProgressionTop .pe-progress-steps>label{margin:0;white-space:nowrap}
+#papEnduranceProgressionBody .pe-progress-local-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:5px 6px;align-items:end;margin:4px 0}
+#papEnduranceProgressionBody .pe-progress-local-grid>.pv-field{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+#papEnduranceProgressionBody .pe-progress-block-head{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#papEnduranceProgressionBody .pe-progress-blocks .pe-block{margin:3px 0;padding:6px}
+#papEnduranceProgressionBody .pe-progress-transition{max-width:230px;margin:4px 0}
+#papEnduranceProgressionBody .pe-progress-blocks .pe-content-footer{display:flex;justify-content:flex-end;margin-top:3px}
+#papEnduranceProgressionBody .pe-progress-constant{min-height:30px;border:1px solid #c9d6e2;border-radius:5px;padding:4px 6px;background:#f7fafc;font-size:12px;box-sizing:border-box}
+#papEnduranceV1 .pe-progress-time{flex:0 0 144px;width:144px;min-width:144px}
+#papEnduranceV1 .pv-progression-slot .pv-progression-edit-line .pe-progress-time input[type=number]{flex:1 1 0!important;text-align:left}
+#papEnduranceV1 .pv-progression-target-row .pe-progress-time>label{flex:1 1 0;min-width:0}
+
+#papEnduranceProgressionBody .pe-detail-grid{display:grid;gap:6px;margin:4px 0 5px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr))}
+@container(max-width:1020px){#papEnduranceProgressionBody .pe-detail-grid{grid-template-columns:repeat(6,minmax(0,1fr))}#papEnduranceProgressionBody .pe-detail-grid>.pv-field{grid-column:span 2}#papEnduranceProgressionBody .pe-detail-grid:not(:has(>[data-pe-parameter="foisJour"]))>.pv-field:nth-child(n+4){grid-column:span 3}}
+@container(max-width:500px){#papEnduranceProgressionBody .pe-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#papEnduranceProgressionBody .pe-detail-grid>.pv-field,#papEnduranceProgressionBody .pe-detail-grid:not(:has(>[data-pe-parameter="foisJour"]))>.pv-field:nth-child(n+4){grid-column:span 1}}
+@container(max-width:350px){#papEnduranceProgressionBody .pe-detail-grid{grid-template-columns:minmax(0,1fr)}}
+#papEnduranceProgressionBody .pe-detail-grid>.pv-field{display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch}
+#papEnduranceProgressionBody .pe-progress-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+#papEnduranceV1 .pe-progress-actions>button{box-sizing:border-box;font-size:12px;font-weight:650;line-height:1.25;min-height:34px;padding:6px 10px;width:auto;max-width:100%;white-space:normal}
+#papEnduranceV1 #papEnduranceObjectifsSeuls{border:1px solid #b4cfe8;border-radius:7px;background:#fff;color:#245585}
+#papEnduranceV1 :is(input,select)[data-pe-progression-missing]{border-color:#c87927!important;background:#fff2df!important;box-shadow:0 0 0 1px #e1aa6b!important;color:#87460d!important}
+#papEnduranceV1 #papEnduranceProgressionStatus .has-missing-jump{margin:0 0 0 .45rem;vertical-align:baseline;white-space:nowrap}
+#papEnduranceV1 #papEnduranceProgressif input[type=number]::-webkit-inner-spin-button,#papEnduranceV1 #papEnduranceProgressif input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#papEnduranceV1 #papEnduranceProgressif input[type=number]{appearance:textfield;-moz-appearance:textfield}
+@media(pointer:coarse){#papEnduranceV1 #papEnduranceProgressif .pv-progression-actions button{min-height:36px;min-width:36px}}
+/* 7.10b-3c — calendrier Endurance, conventions Renforcement reprises localement. */
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-progression-summary-status.pv-calendar-warning{color:#8b480b}
+#papEnduranceV1 #papEnduranceSummaryText .pap-summary-target{color:#a45b12}
+#papEnduranceV1 #papEnduranceSummaryText .pap-summary-warning{color:#8b480b}
+#papEnduranceV1 #papEnduranceSummaryText details{margin:2px 0 0}
+#papEnduranceV1 #papEnduranceSummaryText details>summary{cursor:pointer;color:#245479;font-weight:600}
+#papEnduranceV1 #papEnduranceSummaryText details>button{margin:2px 0;padding:2px 5px}
+
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-choices{display:flex;flex-wrap:wrap;gap:4px 12px;margin:5px 0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-choices label{display:flex;align-items:start;gap:5px;font-size:11px;margin:0;max-width:100%}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-choices input{width:16px;min-width:16px;height:16px;margin:0!important;accent-color:#19548f}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-review{background:#f7faff;border:1px solid #bdd0e5;border-radius:5px;padding:8px;margin:6px 0;font-size:11px;overflow-wrap:anywhere}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-review[hidden]{display:none!important}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-review p{margin:4px 0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-review label[hidden]{display:none!important}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-progression-actions .pv-calendar-retain{background:#19548f;color:#fff;border-color:#19548f}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-warning{color:#994208;font-weight:600}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:end;margin:5px 0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div{display:flex;flex-direction:column;min-width:65px;gap:2px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields small{font-size:10px;color:#496681}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table .pv-calendar-week-row td{background:#e5eff9;color:#164f83;font-weight:700}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table .pv-calendar-exercise{min-width:100px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table .pv-calendar-cell-edit{white-space:normal}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-scroll{overflow-x:auto;max-width:100%;margin:4px 0;border:1px solid #d5e1ee;border-radius:6px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table{width:100%;border-collapse:collapse;font-size:11px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table :is(th,td){padding:5px;border:1px solid #e1eaf4;text-align:center;min-width:38px;overflow-wrap:anywhere}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table thead th{background:#e9f1fa;color:#294f75;font-weight:600}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table .pv-calendar-exercise{text-align:left;font-weight:600}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table .pv-calendar-week{background:#f2f6fa;color:#245585}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table .pv-calendar-bilan td{text-align:left;background:#f7faff;color:#294f75;font-size:11px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table .pv-calendar-retouched{color:#994208;font-weight:600}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table button.pv-calendar-cell-edit{min-width:0;width:100%;min-height:32px;padding:3px 5px;border:1px solid #bdd0e5;border-radius:4px;background:#fff;color:inherit;font:inherit;font-weight:inherit;overflow-wrap:anywhere}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-editor{border:1px solid #d7ae77;border-radius:5px;padding:6px;margin:5px 0;background:#fffaf2;align-items:center;flex-wrap:wrap}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-editor[hidden]{display:none!important}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-editor :is(input,select){width:120px;max-width:100%;min-height:36px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-editor strong{font-size:11px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table .pv-calendar-na{color:#8395a7}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-page{justify-content:space-between;margin-top:5px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table{display:table;width:100%;min-width:max-content;table-layout:auto}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table :is(.pv-calendar-row,.pv-calendar-bilan){display:table-row}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table :is(td[data-label],.pv-calendar-bilan td,td.pv-calendar-na){display:table-cell;padding:4px;text-align:center;min-width:45px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table .pv-calendar-bilan td{text-align:left}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table td[data-label]::before{content:none}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-scroll{max-width:100%;overflow-x:auto}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-split{display:inline-flex;align-items:stretch;flex:none}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-scroll{overflow-x:auto}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table{width:100%;min-width:0;table-layout:fixed;font-size:11px;line-height:1.25}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table :is(th,td){font-size:11px;line-height:1.25;padding:3px;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table .pv-calendar-exercise{min-width:0;width:auto;font-weight:500;text-align:left}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table .pv-calendar-cell-edit{font-size:11px;line-height:1.25;min-height:25px;height:auto;min-width:0;max-width:100%;padding:2px 3px;white-space:normal;overflow-wrap:anywhere}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields{gap:4px 7px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div{min-width:46px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields small{font-size:10px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div{align-items:center;justify-content:flex-end;text-align:center;flex:0 1 auto;min-width:65px;max-width:100%}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div>small{width:100%;text-align:center;line-height:1.25;min-height:1.25em}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div>button{width:100%;text-align:center}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-choices{display:flex;flex-wrap:wrap;gap:3px 10px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-choices label{display:inline-flex;align-items:center;gap:4px;max-width:100%;white-space:normal}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-choices input[type=checkbox]{flex:none;width:14px;height:14px;margin:0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-constants{font-size:11px;color:#496681;margin:4px 0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table :is(th,td){padding:2px 3px;line-height:1.2}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table .pv-calendar-cell-edit{min-height:22px;padding:1px 3px;line-height:1.2}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields{gap:3px 6px;margin:3px 0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div{gap:1px;min-width:56px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-calendar-table .pv-calendar-evolves:not(.pv-calendar-na),#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-calendar-table .pv-calendar-evolves>small,#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-calendar-table .pv-calendar-evolves>button{color:#994208;font-weight:700}
+#papEnduranceV1 #papEnduranceValidateSimple{background:#cf7213;color:#fff;border:1px solid #b5630e;border-radius:7px;padding:7px 12px;min-height:34px;font-weight:650}
+#papEnduranceV1 #papEnduranceValidateSimple:disabled{background:#f4f1ed;color:#6c6258;border-color:#d9cec3}
+#papEnduranceV1 #papEnduranceAdvancedCalendar{margin-top:6px;min-width:0;max-width:100%;box-sizing:border-box}
+#papEnduranceV1 #papEnduranceAdvancedCalendar>summary{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;list-style:none;color:#17669a;font-weight:700;font-size:14px;cursor:pointer}
+#papEnduranceV1 #papEnduranceAdvancedCalendar>summary::-webkit-details-marker{display:none}
+#papEnduranceV1 #papEnduranceCalendarBody p{margin:4px 0;font-size:11px}
+#papEnduranceV1 #papEnduranceCalendarStatus{font-size:11px;color:#805122;margin:4px 0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-footer{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-footer-actions{margin-right:auto;min-width:0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-footer-actions[hidden]{display:none!important}
+#papEnduranceV1 #papEnduranceCalendarGenerate{border-top-right-radius:0;border-bottom-right-radius:0;background:#245585;color:#fff;border:1px solid #245585;padding:3px 8px}
+#papEnduranceV1 #papEnduranceCalendarTableToggle{background:#245585;color:#fff;border-left:1px solid #aac3dc;border-radius:0 5px 5px 0;padding:3px 8px;min-width:26px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-constants{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.25;margin:0;min-width:0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-constants input{width:14px;height:14px;margin:0;flex:none}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-choices label{display:inline-flex;align-items:center;gap:4px;max-width:100%;white-space:normal}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-choices input[type=checkbox]{flex:none;width:14px;height:14px;margin:0}
+#papEnduranceV1 #papEnduranceCalendarEdit:not([hidden]){position:fixed;z-index:1200;box-sizing:border-box;overflow:auto;box-shadow:0 3px 12px #24364e33;margin:0;gap:4px;padding:7px;display:flex;flex-wrap:wrap}
+#papEnduranceV1 #papEnduranceCalendarEdit strong{flex-basis:100%}
+#papEnduranceV1 #papEnduranceCalendarEdit :is(input,select){min-height:30px}
+#papEnduranceV1 #papEnduranceCalendarEdit .pv-dose-time input{width:0;min-width:0;flex:1 1 0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-block td{background:#fff;text-align:left}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields{justify-content:flex-start}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div{flex:1 1 auto;max-width:100%;min-width:56px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-cell-edit{width:auto;min-width:48px;max-width:100%}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-unified-session-fields{margin:0;flex:0 1 auto}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-unified-session-fields>div{flex-direction:row;align-items:center;gap:6px;min-width:0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-calendar-cell-edit{width:auto;min-width:64px}
+/* 7.10b-3d — compacité du calendrier uniquement ; intensités centrées dans les éditeurs orange Endurance. */
+#papEnduranceV1 #papEnduranceProgressif .pv-progression-target-row select,#papEnduranceV1 #papEnduranceCalendarEdit select{text-align:center;text-align-last:center}
+#papEnduranceV1 #papEnduranceProgressif .pv-progression-target-row select option,#papEnduranceV1 #papEnduranceCalendarEdit select option{text-align:center}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head{gap:3px 8px;padding:1px 2px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-identity{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;min-width:0;max-width:100%;flex:1 1 auto}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-identity strong{white-space:nowrap}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-session-name{min-width:0;overflow-wrap:anywhere;font-weight:600}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-volume{font-size:10px;font-weight:600;max-width:100%}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-unified-session-fields{flex:0 0 auto;max-width:100%;margin-left:auto}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-unified-session-fields>div{flex:0 0 auto;white-space:nowrap;gap:5px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-unified-session-fields>div>small{width:auto;white-space:nowrap}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-unified-session-fields>div>span{white-space:nowrap;min-width:4ch}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-unified-session-fields>div>button{width:auto;min-width:60px;white-space:nowrap}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields{gap:2px 5px;margin:1px 0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div{min-width:44px;flex:1 1 auto;gap:1px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-unified-session-fields>div>small{width:auto;max-width:100%}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-block .pv-unified-session-fields>div{flex:1 1 auto}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-block [data-pe-calendar-parameter="reposSeries"],#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-block [data-pe-calendar-parameter="reposTours"]{flex:1 1 auto}
+@media(max-width:500px){#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-week-head .pv-unified-session-fields{margin-left:0}}
+/* 3f : uniquement Progressif Endurance, paramètres constants en texte et raccourci d'arbitrage. */
+#papEnduranceV1 .pe-progress-arbitrage-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0}
+#papEnduranceV1 .pe-progress-arbitrage-row button.has-missing-jump{display:inline-flex!important;width:auto;min-width:0;min-height:25px;padding:3px 7px;border:1px solid #c87927;border-radius:4px;background:#fff7eb;color:#92520d;font-size:11px;cursor:pointer}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-inline{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 6px;line-height:1.35;text-align:left}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-inline .pe-calendar-inline-value{display:inline-flex;flex:0 1 auto;align-items:baseline;gap:3px;white-space:nowrap;max-width:100%;font-size:10px;font-weight:400;color:#496681}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-inline-value small{font-size:10px;color:inherit}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pv-calendar-table.pv-unified-calendar-table .pe-calendar-inline-value button.pe-calendar-text-edit{display:inline;padding:0;border:0;border-radius:0;background:transparent;min-width:0;width:auto;min-height:0;font:inherit;line-height:inherit;color:#245585;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;cursor:pointer}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-inline-value .pe-calendar-text-edit:focus-visible{outline:2px solid #5e9ed9;outline-offset:2px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-inline .pe-calendar-volume{margin-left:auto;white-space:normal}
+/* Endurance : échéance locale et disposition flexible du calendrier compact. */
+#papEnduranceV1 .pe-local-horizon{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:3px 0;font-size:11px}
+#papEnduranceV1 .pe-local-horizon label{margin:0;font-weight:600}
+#papEnduranceV1 .pe-local-horizon select{width:auto;max-width:100%;border:1px solid #bd7927;min-height:26px}
+#papEnduranceV1 #papEnduranceProgressionQuick .pe-local-horizons{margin-top:4px;padding-top:2px;border-top:1px solid #e7c29c}
+#papEnduranceV1 #papEnduranceProgressionQuick .pe-local-horizon{margin:3px 0 2px}
+#papEnduranceV1 #papEnduranceProgressionQuick .pe-local-horizon select{height:30px;min-height:30px;font-size:12px;padding:3px 6px;margin:0;background:#fff;color:#994208;font-weight:650}
+#papEnduranceV1 #papEnduranceProgressionQuick .pe-local-horizon label{font-size:12px;color:#2f5276;overflow-wrap:anywhere;min-width:0}
+#papEnduranceV1 .pe-local-horizon-help{font-size:11px;color:#2f5276;overflow-wrap:anywhere;min-width:0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-compact-session{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-compact-session>.pe-calendar-inline{flex:0 1 auto;min-width:0}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-compact-session>.pv-unified-session-fields{flex:0 1 auto;min-width:0;max-width:100%;margin:0;gap:4px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-compact-session>.pv-unified-session-fields>div{flex:0 1 auto;min-width:56px;max-width:155px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-compact-session>.pe-calendar-volume{margin-left:auto}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-inline-value+.pe-calendar-inline-value::before{content:'·';color:#8499ac;margin-right:2px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar :is(.pv-unified-session,.pe-calendar-block) .pv-unified-session-fields>div{flex:1 1 54px;max-width:155px}
+#papEnduranceV1 #papEnduranceCalendarGenerate:disabled{background:#edf1f5;color:#687b8f;border-color:#c9d6e2;cursor:default}
+/* 3g : repères d'arbitrage et titre de séance dans le calendrier uniquement. */
+#papEnduranceV1 .pe-arbitrage button[data-pe-progression-missing],#papEnduranceV1 #papEnduranceRetainSession[data-pe-progression-missing]{border-color:#c87927!important;background:#fff2df!important;box-shadow:0 0 0 1px #e1aa6b!important;color:#87460d!important}
+#papEnduranceV1 #papEnduranceProgressionHorizon.pe-horizon-correction{background:#fff2df!important;border-color:#c87927!important;box-shadow:0 0 0 1px #e1aa6b!important}
+#papEnduranceV1 #papEnduranceProgressionTabs .pe-tab-state{font-size:11px;margin-left:4px;color:#a45b12}
+#papEnduranceV1 #papEnduranceProgressionTabs .pe-tab-state.pe-tab-kept,#papEnduranceV1 .pe-calendar-maintained{color:#287343}
+#papEnduranceV1 .pe-calendar-maintained{font-size:11px;font-weight:600}
+#papEnduranceV1 #papEnduranceValidateSimple.pv-retained{background:#e8f4e9;color:#287343;border-color:#b9d8bd}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-identity.pe-calendar-inline{flex:1 1 400px;gap:1px 5px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-identity.pe-calendar-inline .pe-calendar-inline-value{white-space:normal}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-inline-value{max-width:100%}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single{display:flow-root;text-align:left;line-height:1.55}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single>.pe-calendar-volume,#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single>.pv-unified-session-fields{float:right;margin:0 0 1px 8px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single>.pe-calendar-identity{display:inline;line-height:1.55}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single>.pe-calendar-identity>*{display:inline-flex;vertical-align:baseline;margin-right:5px}
+#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single>.pe-calendar-identity>.pe-calendar-inline-value{white-space:nowrap;max-width:100%;font-weight:400}
+@media(max-width:500px){#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single{display:flex;flex-wrap:wrap}#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single>.pe-calendar-identity{order:-1;flex:1 1 100%;display:flex}#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single>.pe-calendar-volume,#papEnduranceV1 #papEnduranceAdvancedCalendar .pe-calendar-single>.pv-unified-session-fields{float:none;display:inline-flex;margin:0 5px 2px 0}}
+
+
+
+
 </style>
 </head>
 <body>
@@ -6168,13 +6551,19 @@ Aucune
 <div class="sub-group" id="papEnduranceV1">
   <div class="pv-head"><strong>🏃‍♀️ Endurance 🏃‍♂️</strong><div class="pv-head-actions">
     <div class="pv-main-views" role="group" aria-label="Vue de l’endurance">
-      <button type="button" id="papEnduranceNormal" aria-pressed="true" aria-controls="papEnduranceFields">Synthétique</button><span class="pv-view-pair pv-view-detail"><button type="button" id="papEnduranceDetailToggle" aria-pressed="false" disabled title="Vue en cours d’implémentation">Détaillée</button><button type="button" class="pv-view-chevron" disabled aria-label="Vue détaillée en cours d’implémentation">▸</button></span><span class="pv-view-pair pv-view-progressif"><button type="button" id="papEnduranceProgressionToggle" aria-pressed="false" disabled title="Vue en cours d’implémentation">Progressif</button><button type="button" class="pv-view-chevron" disabled aria-label="Vue progressive en cours d’implémentation">▸</button></span>
+      <button type="button" id="papEnduranceNormal" aria-pressed="true" aria-controls="papEnduranceFields">Synthétique</button><span class="pv-view-pair pv-view-detail"><button type="button" id="papEnduranceDetailToggle" aria-pressed="false" aria-expanded="false" aria-controls="papEnduranceDetail">Détaillée</button><button type="button" class="pv-view-chevron" id="papEnduranceDetailChevron" aria-expanded="false" aria-controls="papEnduranceDetail" aria-label="Déplier la vue détaillée">▸</button></span><span class="pv-view-pair pv-view-progressif"><button type="button" id="papEnduranceProgressionToggle" aria-pressed="false" aria-expanded="false" aria-controls="papEnduranceProgressif">Progressif</button><button type="button" id="papEnduranceProgressionChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papEnduranceProgressif" aria-label="Déplier la vue progressif">▸</button></span>
     </div><div class="pv-main-actions" role="group" aria-label="Actions sur l’endurance"><span class="pv-deactivate-group"><button type="button" id="papEnduranceExclude" aria-label="Exclure l’endurance de la prescription">Exclure de la prescription</button><button type="button" class="pv-assist" data-pv-help="papEnduranceHelpDeactivate" aria-label="Aide sur l’exclusion de la prescription">i</button></span><button type="button" id="papEnduranceReset" aria-label="Réinitialiser l’endurance">Réinitialiser l’endurance</button></div>
   </div></div>
   <div class="pv-help" id="papEnduranceHelpDeactivate">Exclut l’endurance des documents sans effacer les saisies de cette consultation. Réactivation possible. La réinitialisation, elle, efface les données de l’endurance.</div>
   <div id="clinicalCognitiveEnduranceV2" class="pap-cognitive-ux-host pap-cognitive-ux-local-host" style="display:none;"></div>
   <div class="pv-body">
     <fieldset id="papEnduranceFields">
+<div id="papEnduranceProgressif" hidden>    <div id="papEnduranceProgressionQuick">
+      <div class="pv-progression-horizon"><label for="papEnduranceProgressionHorizon">Durée du plan</label><input id="papEnduranceProgressionHorizon" type="number" min="1" step="1" placeholder="—" data-pe-suggest="count" aria-label="Valeur de l’échéance"><select id="papEnduranceProgressionUnit" aria-label="Unité de l’échéance"><option value="semaines">semaines</option><option value="mois">mois</option></select><div id="papEnduranceHorizonActions" class="pv-progression-actions" hidden><button type="button" id="papEnduranceProgressionSetHorizon">OK</button><button type="button" id="papEnduranceHorizonClear">Effacer</button><button type="button" id="papEnduranceHorizonCancel">Fermer</button></div><span id="papEnduranceHorizonFeedback" role="status" tabindex="-1"></span></div>
+      <div id="papEnduranceProgressionHorizonError" role="status"></div><div id="papEnduranceProgressionInfo" role="status"></div>
+</div><div id="papEnduranceProgressionTop"><div class="pv-session-tabs" id="papEnduranceProgressionTabs" role="group" aria-label="Types de séances d’endurance"></div></div><div id="papEnduranceProgressionBody"></div><div id="papEnduranceProgressionStatus" role="status" aria-live="polite"></div><div id="papEnduranceHelpProgressionDebut" class="pv-help">Semaine à partir de laquelle la progression de ce paramètre peut commencer. S1 reste le départ ; S2 par défaut. Pour un plan en mois, le calendrier utilise une conversion approximative en semaines.</div></div>
+      <div id="papEnduranceCompactNotice" hidden>Prescription détaillée conservée. Ouvrir Détaillée pour modifier les doses et les séances types.</div>
+      <div id="papEnduranceDetail" hidden><div id="papEnduranceDetailTop"><div class="pv-session-tabs" id="papEnduranceDetailTabs" role="group" aria-label="Types de séances d’endurance"></div></div><fieldset id="papEnduranceDetailBody"></fieldset></div>
       <fieldset id="papEnduranceFitt">
         <div class="pe-grid">
           <div class="pv-field pe-activities-field"><label for="papEnduranceActivity1">Activité(s) / modalité</label><div id="papEnduranceActivities"></div><button type="button" id="papEnduranceAdd">+ Ajouter</button>
@@ -6185,13 +6574,15 @@ Aucune
           <div class="pv-field"><label for="papEnduranceIntensity">Intensité (effort perçu)</label><select id="papEnduranceIntensity" name="intensite_aerobie"><option value="">Non précisée</option><optgroup label="Qualitative"><option value="faible">Faible</option><option value="moderee">Modérée</option><option value="elevee">Élevée</option><option value="tres_elevee">Très élevée</option></optgroup><optgroup label="Échelle 0–10"><option value="echelle_2_4">2–4 (légère)</option><option value="echelle_5_6">5–6 (modérée)</option><option value="echelle_7_8">7–8 (élevée)</option><option value="echelle_9_10">9–10 (très élevée)</option></optgroup></select></div>
         </div>
       </fieldset>
-      <div class="pe-row pe-pas-row"><div class="pv-field pe-pas"><label for="papEnduranceSteps">Objectif pas/jour</label><div class="pv-suggest-wrap"><input id="papEnduranceSteps" name="objectif_pas" type="number" min="1" max="50000" step="1" placeholder="À préciser"></div></div><div class="pe-suspend-wrap" id="papEnduranceSuspendWrap" hidden><button type="button" id="papEnduranceSuspend" hidden>Suspendre les séances</button><button type="button" class="pv-assist" id="papEnduranceSuspendInfo" data-pv-help="papEnduranceHelpSuspend" aria-label="Aide sur la suspension des séances">i</button></div><div class="pv-volume" aria-live="polite"><span>Temps hebdomadaire prévu pour cette séance</span><strong id="papEnduranceWeekly">À préciser</strong></div></div>
+      <span id="papEndurancePasHome" hidden></span><div class="pe-row pe-pas-row"><div class="pv-field pe-pas"><label for="papEnduranceSteps">Objectif pas/jour</label><div class="pv-suggest-wrap"><input id="papEnduranceSteps" name="objectif_pas" type="number" min="1" max="50000" step="1" placeholder="À préciser"></div></div><div class="pe-suspend-wrap" id="papEnduranceSuspendWrap" hidden><button type="button" id="papEnduranceSuspend" hidden>Suspendre les séances</button><button type="button" class="pv-assist" id="papEnduranceSuspendInfo" data-pv-help="papEnduranceHelpSuspend" aria-label="Aide sur la suspension des séances">i</button></div><div class="pv-volume" aria-live="polite"><span>Temps hebdomadaire prévu pour cette séance</span><strong id="papEnduranceWeekly">À préciser</strong></div></div>
       <div class="pv-help" id="papEnduranceHelpSuspend">Permet de conserver un objectif de pas/jour sans prescrire de séances structurées d’endurance. Les saisies des séances sont conservées et pourront être réactivées. Effacer l’objectif de pas ne réactive pas les séances automatiquement.</div>
       <div class="pe-status" id="papEnduranceSuspended" hidden>Séances suspendues : saisies conservées.</div>
       <div class="pv-field" style="margin-top:8px"><label for="papEnduranceNotes">Adaptations complémentaires</label><textarea id="papEnduranceNotes" name="consignes_pas" rows="2" placeholder="Précisions ou adaptations choisies par le médecin (facultatif)…"></textarea></div>
+      <div id="papEnduranceDetailAfterNotes" hidden><section class="pv-detail-card pe-duration-report" aria-live="polite" id="papEnduranceDetailDuration"></section><div id="papEnduranceDetailVolume"></div><div class="pv-session-retain"><button type="button" id="papEnduranceRetainSession" data-pe-action="retenir">Retenir cette séance type</button></div><div class="pe-status" id="papEnduranceDetailFeedback" role="status"></div></div>
       <div class="pe-status" id="papEnduranceValidation" role="status"></div>
       <div id="papEnduranceSummary" class="pv-message"><div id="papEnduranceSummaryText" aria-live="polite"></div><div class="pv-summary-actions"><button type="button" id="papEnduranceCopySummary">Copier la synthèse</button><button type="button" id="papEnduranceHideSummary">Masquer la synthèse</button></div><div id="papEnduranceCopyStatus" role="status" aria-live="polite"></div></div>
       <span class="pe-status" id="papEnduranceFeedback" role="status"></span><div class="pv-actions"><button type="button" class="pv-primary" id="papEnduranceRetain">✓ Retenir cette prescription</button><button type="button" id="papEnduranceShowSummary" aria-controls="papEnduranceSummary" aria-expanded="false">Afficher la synthèse</button></div>
+      <div class="pv-main-views pv-bottom-views" id="papEnduranceBottomViews" role="group" aria-label="Vue de l’endurance — accès bas" hidden><button type="button" id="papEnduranceBottomNormal" aria-pressed="false" aria-controls="papEnduranceDetail">Synthétique</button><span class="pv-view-pair pv-view-detail"><button type="button" id="papEnduranceBottomDetail" aria-pressed="true" aria-expanded="true" aria-controls="papEnduranceDetail">Détaillée</button><button type="button" id="papEnduranceBottomChevron" class="pv-view-chevron" aria-expanded="true" aria-controls="papEnduranceDetail" aria-label="Replier la vue détaillée">▸</button></span><span class="pv-view-pair pv-view-progressif"><button type="button" id="papEnduranceBottomProgression" aria-pressed="false" aria-expanded="false" aria-controls="papEnduranceProgressif">Progressif</button><button type="button" id="papEnduranceBottomProgressionChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papEnduranceProgressif" aria-label="Déplier la vue progressif">▸</button></span></div>
     </fieldset>
     <p id="papEnduranceExcluded" class="pe-status" hidden>Endurance exclue des documents ; les saisies restent disponibles.</p>
   </div>
@@ -19724,7 +20115,7 @@ function initPapRenfoSynthesis() {
       if(exercises.length){
         const o=session.organisation||{},enchaine=papRenfoDoseEnchaine(session),circuit=papRenfoEstCircuit(o.format),organisation=document.createElement('div');
         const temps=(k,label)=>String(o[k]??'').trim()!==''&&Number.isFinite(Number(o[k]))&&Number(o[k])>=0?`${label} : ${papRenfoFormatDuration(Number(o[k]))}`:'';
-        organisation.textContent=[enchaine?'Circuit':circuit?'Ancienne organisation — séries par exercice dans chaque tour':o.format==='classique'?'Exercices successifs':'Organisation non précisée',circuit?`${o.rounds||'—'} tour(s)`:'',enchaine?`${o.series||'—'} séries / tour`:'',circuit?temps('restRounds','Repos entre tours'):'',enchaine?temps('restSeries','Repos entre séries'):'',exercises.length>1?temps('restEx','Transition commune'):''].filter(Boolean).join(' · ');
+        organisation.textContent=[enchaine?'Circuit':circuit?'Ancienne organisation — séries par exercice dans chaque tour':papRenfoOrganisationEffective(o)==='classique'?'Exercices successifs':'Organisation non précisée',circuit?`${o.rounds||'—'} tour(s)`:'',enchaine?`${o.series||'—'} séries / tour`:'',circuit?temps('restRounds','Repos entre tours'):'',enchaine?temps('restSeries','Repos entre séries'):'',exercises.length>1?temps('restEx','Transition commune'):''].filter(Boolean).join(' · ');
         line.append(organisation);
         const list=document.createElement('ul');
         exercises.forEach(item=>{
@@ -19815,7 +20206,15 @@ function initPapRenfoSynthesis() {
       if(input.dataset.activity)return ['Marche','Vélo','Natation','Course à pied','Effacer la modalité'];
       if(input.id==='papEnduranceFrequency')return papRenfoCounts.slice(0,9);
       if(input.id==='papEnduranceDuration')return papRenfoDurations;
-      if(input.id==='papEnduranceSteps')return Array.from({length:10},(_,i)=>String((i+1)*1000));
+      if(input.id==='papEnduranceSteps'||input.dataset.peSuggest==='progressionSteps')return Array.from({length:10},(_,i)=>String((i+1)*1000));
+      if(input.dataset.peSuggest==='activity')return ['Marche','Vélo','Natation','Course à pied','Effacer la modalité'];
+      if(input.dataset.peSuggest==='frequency')return papRenfoCounts.slice(0,Number(input.max)||9);
+      if(input.dataset.peSuggest==='count')return papRenfoCounts;
+      if(input.dataset.peSuggest==='episodes')return ['1','2','3','4','5','6'];
+      if(input.dataset.peSuggest==='objective')return ['Santé générale / entretien','Amélioration de l’endurance','Tolérance des activités quotidiennes','Préparation à une activité spécifique'];
+      if(input.dataset.peSuggest==='duration')return ['0',...papRenfoDurations];
+      if(input.dataset.papTimePart==='min')return ['0',...papRenfoCounts];
+      if(input.dataset.papTimePart==='sec')return ['0','5','10','15','20','25','30','45','60'];
       return null;
     }
     if(!pourCible&&(input.disabled||(enProgressif()&&controleDepart(input))||(input.readOnly&&!papRenfoMobileInputs.has(input))))return null;
@@ -19948,7 +20347,7 @@ function initPapRenfoSynthesis() {
       const minute=input.closest('.pv-dose-time')?.querySelector('[data-pap-time-part="min"]');
       if(!minute)return;
       minute.value=String((Number(minute.value)||0)+1);input.value='0';
-    }else input.value=(input.id==='papRenfoPractice'||(enduranceInput&&input.dataset.activity))&&value==='Effacer la modalité'?'':value;
+    }else input.value=(input.id==='papRenfoPractice'||(enduranceInput&&(input.dataset.activity||input.dataset.peActivity)))&&value==='Effacer la modalité'?'':value;
     papRenfoCloseMenu();
     // Les handlers PAP lisent la paire de repos entière : un seul événement métier.
     if(enduranceInput){papEnduranceMenuHost.papAppliquerSuggestion?.(input);}
@@ -19974,6 +20373,7 @@ function initPapRenfoSynthesis() {
   window.visualViewport?.addEventListener('scroll',papRenfoVisualViewportChanged);
   papRenfoTouchMenu.addEventListener('change',()=>{papRenfoCloseMenu();papRenfoSyncMobileInputs();});
   papRenfoSyncMobileInputs();
+  if(papEnduranceMenuHost)papEnduranceMenuHost.papOuvrirSuggestionProgressive=input=>{papRenfoSyncMobileInputs();if(!papRenfoTouchMenu.matches)input.focus({preventScroll:true});papRenfoShowMenu(input);};
   // Fermeture sur reconstruction des exercices, changement de séance ou repli.
   const papSuggestionObserver=new MutationObserver(records=>{
     if(papRenfoMenuInput&&(!papRenfoMenuInput.isConnected||!papRenfoMenuInput.getClientRects().length||papRenfoMenuInput.matches(':disabled')))papRenfoCloseMenu();
@@ -20986,67 +21386,277 @@ function initPapEnduranceSynthese() {
   const $=id=>document.getElementById(id), lire=()=>prescriptionModel.endurance;
   const fields={papEnduranceFrequency:"frequence",papEnduranceDuration:"duree",papEnduranceIntensity:"intensite",papEnduranceRelation:"relation",papEnduranceSteps:"objectifPas",papEnduranceNotes:"adaptations"};
   let retainedSignature=null;
+  const initialSignature=()=>{const {progression,...initial}=lire();return JSON.stringify(initial);};
   const summary=()=>$("papEnduranceSummary"), summaryOpen=()=>summary().classList.contains("pv-open");
+  // 7.10b-2a — contrôleur de présentation de la même séance canonique.
+  // Rendu reconstruit uniquement sur navigation/structure, jamais pendant la frappe.
+  let detail=false, synchronizing=false, activeId=lire().seances[0].id, correctionSeanceId=null;
+  const active=()=>papEnduranceSeance(lire(),activeId)||lire().seances[0];
+  const content=$('papEnduranceDetailBody'), tabs=$('papEnduranceDetailTabs');
+  const pasRow=host.querySelector('.pe-pas-row'), volume=pasRow.querySelector('.pv-volume');
+  const esc=escapePrescriptionHtmlText, val=(x)=>esc(String(x??''));
+  const options=(values,current)=>values.map(([k,label])=>`<option value="${val(k)}"${k===current?' selected':''}>${val(label)}</option>`).join('');
+  const intensityOptions=[...$('papEnduranceIntensity').options].map(o=>[o.value,o.textContent]);
+  function field(key,label,value,opts={}){
+    const id=`pe-${opts.block||'session'}-${key}`;
+    const attrs=`id="${id}" data-pe-field="${key}"${opts.block?` data-pe-block="${opts.block}"`:''}`;
+    const input=opts.options?`<select ${attrs}>${options(opts.options,value||'')}</select>`:`<div class="pv-suggest-wrap"><input ${attrs} type="${opts.number?'number':'text'}" ${opts.number?`min="${opts.zero?0:1}" max="${opts.max||300}" step="${opts.decimal?'any':1}"`:'autocomplete="off"'} ${opts.suggest?`data-pe-suggest="${opts.suggest}"`:''} value="${val(value)}" placeholder="${opts.number?(opts.placeholder||'—'):opts.placeholder||'Facultatif'}"></div>`;
+    return `<div class="pv-field" data-pe-wrap="${key}"><label for="${id}">${label}</label>${input}</div>`;
+  }
+  function timePair(b,key,label){const pair=b[key]||{};return `<div class="pv-field" data-pe-wrap="${key}"><label>${label}</label><div class="pv-dose-time" data-pe-pair="${key}" data-pe-block="${b.id}">${['min','sec'].map(part=>`<label><input type="number" min="0" max="${part==='min'?300:59}" step="1" data-pap-time-part="${part}" value="${val(pair[part])}" placeholder="—" aria-label="${label} ${part==='min'?'minutes':'secondes'}"><span>${part==='min'?'min':'s'}</span></label>`).join('')}</div></div>`;}
+  function activities(b,s,firstInMulti=false,inBlock=false){
+    const single=papEnduranceModeEffort(s)==='fractionne';
+    const list=single?[{id:b.activites[0].id,nom:papEnduranceActiviteFractionnee(b)}]:b.activites;
+    return `<div class="pv-field pe-detail-activities"${inBlock?' data-pe-wrap="activiteFractionnee"':''}><label>${single?'Activité / modalité':'Activité(s) / modalité'}${firstInMulti?' (bloc 1)':''}</label><div class="pe-detail-activity-list">${list.map((a,i)=>`<div class="pe-activity"><div class="pv-suggest-wrap"><input data-pe-field="${single?'activiteFractionnee':'activite'}" data-pe-block="${b.id}" data-pe-activity="${a.id}" data-pe-suggest="activity" type="text" autocomplete="off" value="${val(a.nom)}" aria-label="Activité ${i+1} du bloc" placeholder="Choisir ou saisir"></div>${!single&&list.length>1?`<button type="button" class="pv-session-tab" data-pe-action="retirerActivite" data-pe-block="${b.id}" data-pe-value="${a.id}" aria-label="Retirer activité ${i+1}">×</button>`:''}${!single&&i===list.length-1?`<button type="button" class="pv-session-tab" data-pe-action="ajouterActivite" data-pe-block="${b.id}">+ Ajouter</button>`:''}</div>`).join('')}</div></div>`;
+  }
+  function objectifTexte(s){return papEnduranceSyntheseObjectif(s);}
+  function blockHtml(b,i,s){
+    const fraction=b.format==='fractionne',multi=s.blocs.length>1;
+    const terminal=`<label class="pe-check pe-terminal"><input type="checkbox" data-pe-field="terminale" data-pe-block="${b.id}"${b.terminale?' checked':''}> Récupération après le dernier effort de chaque série</label>`;
+    const header=multi?`<div class="pe-block-head"><h4>Bloc ${i+1}</h4><button type="button" class="pv-session-tab" data-pe-action="retirerBloc" data-pe-block="${b.id}">Retirer</button></div>`:'';
+    const unchosen=b.format==='';
+    const format=field('format','Type de bloc',unchosen?'':b.format||'continu',{block:b.id,options:[...(unchosen?[['','À préciser']]:[]),['continu','Continu'],['fractionne','Fractionné']]});
+    const intensity=field('intensiteBloc','Intensité de l’effort',b.intensiteBloc,{block:b.id,options:intensityOptions});
+    const activity=activities(b,s,false,true);
+    const counts=field('organisation','Organisation',b.organisation||'',{block:b.id,options:[['','Non précisée'],['successifs','Successif'],['circuit','Circuit']]})+field('tours','Tours de circuit',b.tours,{block:b.id,number:true,max:99,suggest:'count'})+field('series',b.organisation==='circuit'?'Séries / tour':'Séries',b.series,{block:b.id,number:true,max:99,suggest:'count'})+field('repetitions','Répétitions',b.repetitions,{block:b.id,number:true,max:999,suggest:'count'});
+    const effort=timePair(b,'effort','Effort / rép.');
+    const recovery=timePair(b,'recuperation','Récup. entre efforts')+field('intensiteRecup','Intensité de récupération',b.intensiteRecup,{block:b.id,options:intensityOptions})+field('precisionRecup','Type de récupération',b.precisionRecup,{block:b.id,placeholder:'Ex. marche lente'});
+    const rests=timePair(b,'reposSeries','Repos entre séries')+timePair(b,'reposTours','Repos entre tours');
+    return `<section class="pv-detail-card pe-block" data-pe-block-card="${b.id}">${header}<div class="pe-block-body"><div class="pe-detail-grid pe-dose-flow${fraction?' pe-fraction-flow':''}">${format}${activity}${unchosen?'':fraction?counts+effort+intensity+recovery+rests+terminal:timePair(b,'continu','Durée du bloc continu')+intensity}</div></div></section>`;
+  }
+  function transitionHtml(s,i){const x=papEnduranceTransitionsActives(s)[i-1],pair=x.temps||{};return `<div class="pe-transition"><div class="pv-field"><label>Transition bloc ${i} → ${i+1}</label><div class="pv-dose-time" data-pe-transition="true" data-pe-avant="${x.avant}" data-pe-apres="${x.apres}">${['min','sec'].map(part=>`<label><input type="number" min="0" max="${part==='min'?300:59}" step="1" data-pap-time-part="${part}" value="${val(pair[part])}" placeholder="—" aria-label="Transition bloc ${i} ${part==='min'?'minutes':'secondes'}"><span>${part==='min'?'min':'s'}</span></label>`).join('')}</div></div></div>`;}
+  function renderDetail(){
+    const e=lire(),s=active();activeId=s.id;const mode=papEnduranceModeEffort(s),distribution=papEnduranceRepartitionActive(s);
+    tabs.innerHTML=e.seances.map((x,i)=>`<button type="button" class="pv-session-tab${x===s?' pv-current':''}" aria-pressed="${x===s}" data-pe-action="tab" data-pe-value="${x.id}">${val(x.nom||'Séance '+(i+1))}</button>`).join('')+`<button type="button" class="pv-session-action" data-pe-action="createMenu" aria-expanded="false">+ Ajouter une séance</button><div class="pv-session-create-choices" id="papEnduranceCreateChoices" hidden><button type="button" data-pe-action="ajouterSeance">Nouvelle séance vierge</button>${e.seances.map((x,i)=>`<button type="button" data-pe-action="copierSeance" data-pe-value="${x.id}">Préremplir les paramètres de la séance ${i+1}${x.nom?' — '+val(x.nom):''}</button>`).join('')}</div>`;
+    content.innerHTML=`<section class="pv-detail-card pe-session-card"><div class="pe-detail-grid pe-session-first">${field('nom','Nom de la séance',s.nom)}${activities(s.blocs[0],s,mode==='fractionne'&&s.blocs.length>1)}${field('objectif','Objectif',objectifTexte(s),{suggest:'objective',placeholder:'Choisir ou saisir'})}</div><div class="pe-detail-grid pe-session-second">${field('frequence',distribution?'Jour(s)/semaine':'Séance(s)/semaine',s.frequence,{number:true,max:distribution?7:9,suggest:'frequency'})}${field('duree',distribution?'Durée (min/jour)':'Durée (min)',s.duree,{number:true,decimal:true,suggest:'duration',placeholder:'—'})}${field('intensite',mode==='fractionne'?'Intensité maximale':'Intensité',s.intensite,{options:intensityOptions})}${field('echauffement','Échauffement (min)',s.echauffement,{number:true,zero:true,suggest:'duration',placeholder:'—'})}${field('rac','Retour au calme (min)',s.rac,{number:true,zero:true,suggest:'duration',placeholder:'—'})}</div><div class="pe-detail-grid pe-days-grid"><div class="pv-field pe-effort-choice"><label>Effort</label><div class="pe-effort-buttons" role="group" aria-label="Type d’effort">${[['continu','Continu'],['fractionne','Fractionné']].map(([key,label])=>`<button type="button" class="pv-session-tab" data-pe-action="modeEffort" data-pe-value="${key}" aria-pressed="${mode===key}" title="${key==='continu'?'Effort continu : utiliser la durée de séance':'Effort fractionné : ouvrir le contenu détaillé'}">${label}</button>`).join('')}</div></div><div data-pe-distribution><div class="pv-field"><label>Répartition dans la journée</label><div class="pe-dist-inline"><label class="pe-check"><input type="checkbox" data-pe-field="repartition" aria-label="Répartir dans la journée"${distribution?' checked':''}>${distribution?'':' Répartir en x fois/j'}</label>${distribution?`<div class="pv-suggest-wrap" data-pe-wrap="foisJour"><input id="pe-session-foisJour" data-pe-field="foisJour" data-pe-suggest="episodes" type="number" min="1" max="99" step="1" aria-label="Fois par jour" placeholder="—" value="${val(s.foisJour)}"></div><span>fois/j</span>`:''}</div></div></div><div class="pv-field pe-days-choice"><label>Jours de pratique indicatifs</label><div class="pv-days-buttons">${PAP_ENDURANCE_JOURS.map((j,i)=>`<button type="button" data-pe-action="jour" data-pe-value="${j}" aria-pressed="${(s.jours||[]).includes(j)}">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'][i]}</button>`).join('')}</div></div></div><div class="pv-days-warning" id="papEnduranceDaysWarning" role="status"></div>${e.seances.length>1?'<div class="pe-block-footer"><button class="pv-session-tab" type="button" data-pe-action="retirerSeance">Retirer cette séance type</button></div>':''}</section>${mode==='fractionne'?`<section class="pv-detail-card pe-content-card"><div class="pe-block-head"><h4 class="pv-disclosure-heading"><button type="button" class="pv-heading-toggle" data-pe-action="toggleContent" aria-expanded="true">Contenu de la séance</button></h4><button type="button" class="pv-disclosure-mark" data-pe-action="toggleContent" aria-expanded="true">▾ Masquer</button><button type="button" class="pv-session-action" data-pe-action="ajouterBloc">+ Ajouter un bloc</button></div><div id="papEnduranceBlockList">${s.blocs.map((b,i)=>(i?transitionHtml(s,i):'')+blockHtml(b,i,s)).join('')}</div>${papEnduranceTransitionsSuspendues(s).length?'<div class="pv-days-warning">Transitions devenues inactives, conservées à réexaminer. <button type="button" class="pv-session-tab" data-pe-action="effacerTransitionsSuspendues">Effacer les transitions suspendues</button></div>':'' }<div class="pe-content-footer" id="papEnduranceContentFooter"><button type="button" class="pv-disclosure-mark pv-hide-bottom" id="papEnduranceHideContentBottom" data-pe-action="hideContentBottom" aria-controls="papEnduranceBlockList" aria-label="Masquer le contenu de la séance">▴ Masquer</button></div></section>`:''}<div class="pv-field"${e.seances.length===1&&!s.notes?' hidden':''}><label for="papEnduranceSessionNotes">Adaptations de cette séance type</label><textarea id="papEnduranceSessionNotes" data-pe-field="notes" placeholder="Facultatif…">${val(s.notes)}</textarea></div>`;
+    $("papEnduranceDetailFeedback").textContent="";refreshDetail();
+  }
+  // 7.10b-2h : repères UI uniquement, d'après les manques du calculateur existant.
+  // Pas de nouvelle règle de retenue ni de mutation des valeurs.
+  function showContent(open){
+    const body=$('papEnduranceBlockList');if(!body)return;
+    body.hidden=!open;
+    $('papEnduranceContentFooter').hidden=!open;
+    content.querySelectorAll('[data-pe-action="toggleContent"]').forEach(x=>{x.setAttribute('aria-expanded',String(open));if(!x.classList.contains('pv-heading-toggle'))x.textContent=open?'▾ Masquer':'▸ Afficher';});
+  }
+  function markRetentionMissing(e,s,c,reveal=false){
+    content.querySelectorAll('[data-pap-correction-manquante]').forEach(x=>x.removeAttribute('data-pap-correction-manquante'));
+    if(correctionSeanceId!==s.id||e.exclu||e.seances[0].suspendue)return;
+    const targets=[];
+    const mark=(node)=>{if(node)targets.push(node);};
+    if(c.frequence===null)mark(content.querySelector('#pe-session-frequence'));
+    if(c.arbitrageRequis)mark(content.querySelector('#pe-session-duree'));
+    const keys={'Type de bloc':'format','Organisation':'organisation','Tours':'tours','Séries':'series','Répétitions':'repetitions','Temps d’effort':'effort','Récupération entre efforts':'recuperation','Repos entre séries':'reposSeries','Repos entre tours':'reposTours','Durée du bloc continu':'continu'};
+    for(const m of c.missing){
+      const block=m.match(/^Bloc (\d+) : (.+)$/),transition=m.match(/^Transition bloc (\d+) → (\d+)$/);
+      if(block){const b=papEnduranceBlocsActifs(s)[Number(block[1])-1],key=keys[block[2]];if(b&&key)mark(content.querySelector(`[data-pe-block-card="${b.id}"] [data-pe-wrap="${key}"]`));}
+      else if(transition){const t=papEnduranceTransitionsActives(s)[Number(transition[1])-1];if(t)mark(content.querySelector(`[data-pe-transition][data-pe-avant="${t.avant}"][data-pe-apres="${t.apres}"]`));}
+      else if(m==='Nombre de fois par jour')mark(content.querySelector('#pe-session-foisJour'));
+      else if(m==='Durée souhaitée'&&e.seances.length>1)mark(content.querySelector('#pe-session-duree'));
+      else if(m==='echauffement'||m==='rac')mark(content.querySelector(`#pe-session-${m}`));
+    }
+    if(reveal&&targets.some(x=>x.closest('#papEnduranceBlockList')))showContent(true);
+    for(const node of targets){
+      for(const field of node.matches('input,select')?[node]:node.querySelectorAll('input,select')){
+        if(!field.matches(':disabled')&&!field.closest('[hidden]'))field.setAttribute('data-pap-correction-manquante','');
+      }
+    }
+    if(!c.arbitrageRequis&&c.frequence!==null&&!c.missing.some(m=>m!=='Durée souhaitée'||e.seances.length>1))correctionSeanceId=null;
+  }
+  function refreshDetail(){
+    if(!detail)return;
+    const e=lire(),s=active(),c=papEnduranceCalculSeance(s);const setHidden=(node,hide)=>{if(node)node.hidden=hide;};
+    const wrap=key=>content.querySelector(`[data-pe-wrap="${key}"]`);
+    const mode=papEnduranceModeEffort(s);
+    content.querySelectorAll('[data-pe-action="modeEffort"]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.peValue===mode)));
+    setHidden(content.querySelector('[data-pe-distribution]'),mode==='fractionne'&&!c.distribution);setHidden(wrap('foisJour'),!c.distribution);
+    const durationField=content.querySelector('#pe-session-duree');durationField.setAttribute('aria-label',c.distribution?'Durée totale (min/jour)':'Durée (min)');durationField.title=c.distribution?'Durée totale quotidienne, répartie en plusieurs périodes.':'';
+    for(const b of s.blocs){const card=content.querySelector(`[data-pe-block-card="${b.id}"]`);if(!card)continue;
+      const hideWrap=(key,hide)=>setHidden(card.querySelector(`[data-pe-wrap="${key}"]`),hide);
+      hideWrap('tours',b.organisation!=='circuit');const {series:rs,tours:rt,efforts:rr}=papEnduranceReposSaisissables(b);
+      for(const [key,show] of [['recuperation',rr],['intensiteRecup',rr],['precisionRecup',rr],['reposSeries',rs],['reposTours',rt]])hideWrap(key,!show);
+    }
+    const f=c.frequence,jours=s.jours||[];
+    const daysWarning=$('papEnduranceDaysWarning');daysWarning.textContent=jours.length&&f!==null&&jours.length!==f?`${jours.length} jour(s) indicatif(s) sélectionné(s) pour ${f} ${c.distribution?'jour(s)':'séance(s)'}/semaine : à vérifier.`:'';daysWarning.hidden=!daysWarning.textContent;
+    const report=$('papEnduranceDetailDuration'),detailOpen=report.querySelector('details')?.open===true;report.replaceChildren();
+    const line=(text,strong=false)=>{const x=document.createElement(strong?'strong':'div');x.textContent=text;report.append(x);};
+    report.hidden=false;
+    const header=document.createElement('div');header.className='pe-duration-line';const title=document.createElement('strong');title.textContent=c.distribution?'Durée quotidienne totale :':'Durée de la séance :';const values=document.createElement('span');
+    if(c.source==='blocs')values.textContent=`saisie : ${c.desired===null?'non renseignée':formatSeconds(c.desired)} / ${c.complete?'calculée':'partielle'} : ${c.total>0?formatSeconds(c.total):'À préciser'}`;
+    else values.textContent=c.complete?formatSeconds(c.total):'À préciser';
+    header.append(title,values);report.append(header);
+    if(c.source==='blocs'&&c.total!==null){
+      const bottom=document.createElement('div');bottom.className='pe-duration-bottom';const notice=document.createElement('span');
+      notice.textContent=c.arbitrageRequis?`Écart : ${c.total>c.desired?'+':'−'}${formatSeconds(Math.abs(c.total-c.desired))} — à arbitrer avant retenue.`:c.ecart?'✓ Durée calculée retenue.':c.complete?'Calcul complet.':'Calcul incomplet.';
+      if(c.arbitrageRequis)notice.className='pe-duration-alert';bottom.append(notice);
+      const breakdown=document.createElement('details');breakdown.open=detailOpen;const heading=document.createElement('summary');heading.textContent='Détail du calcul';breakdown.append(heading);const info=document.createElement('div');info.textContent=`Efforts principaux : ${formatSeconds(c.parts.effort)} · récupérations et repos : ${formatSeconds(c.parts.recuperation+c.parts.series+c.parts.tours+c.parts.transitions)} · préparation : ${formatSeconds(c.parts.preparation)}`;breakdown.append(info);bottom.append(breakdown);report.append(bottom);
+      if(c.arbitrageRequis){const actions=document.createElement('div');actions.className='pe-arbitrage';for(const [a,t] of [['arbitrerDuree','Retenir la durée calculée'],['corrigerDuree','Corriger la durée ou le dosage'],['retourContinu','Revenir au continu']]){const button=document.createElement('button');button.type='button';button.className='pv-session-tab';button.dataset.peAction=a;button.textContent=t;actions.append(button);}report.append(actions);}
+    }
+    if(c.missing.length){
+      const groups=new Map(),items=[];
+      for(const m of c.missing){const match=m.match(/^(Bloc \d+) : (.+)$/);if(match){if(!groups.has(match[1])){const values=[];groups.set(match[1],values);items.push({label:match[1],values});}groups.get(match[1]).push(match[2]);}else items.push(m==='Nombre de fois par jour'?'Fois/jour':m);}
+      line('À préciser : '+items.map(item=>typeof item==='string'?item:item.label+' : '+item.values.join(', ')).join(' ; '));
+    }
+    if(e.seances.length>1)line(`Temps hebdomadaire de cette séance type : ${c.hebdo===null?'À préciser':formatSeconds(c.hebdo)}${papEnduranceEstRetenue(s)?'':' (non retenue)'}`);
+    if(papEnduranceBlocsActifs(s).some(b=>papEnduranceIntensiteDepasse(s.intensite,b.intensiteBloc)))line('Intensité locale supérieure à l’intensité maximale souhaitée : à vérifier. Aucune valeur modifiée.');
+    if(c.distribution&&c.fois!==null&&f!==null){const x=document.createElement('span');x.textContent=`· ${f} jour(s)/sem. · répartie en ${c.fois} fois/jour`;header.append(x);}
+    if(s.modeEffort==='continu'&&papEnduranceStructurePresente(s)){const x=document.createElement('span');x.textContent='· Blocs suspendus (conservés)';header.append(x);}
+    if(mode!=='fractionne'&&c.complete&&!c.distribution&&!papEnduranceStructurePresente(s)&&e.seances.length===1)report.hidden=true;
+    if(mode==='fractionne'&&s.repartition&&!c.distribution)line('Répartition quotidienne suspendue, saisies conservées.');
+    const retain=$('papEnduranceRetainSession'),retained=papEnduranceEstRetenue(s);retain.classList.toggle('pv-retained',retained);retain.textContent=retained?'✓ Séance type retenue':'Retenir cette séance type';retain.setAttribute('aria-pressed',String(retained));retain.hidden=false;retain.disabled=e.exclu||e.seances[0].suspendue||c.arbitrageRequis;
+    markRetentionMissing(e,s,c);
+    const current=tabs.querySelector('.pv-current');if(current)current.textContent=s.nom||`Séance ${e.seances.indexOf(s)+1}`;
+  }
+  function formatSeconds(n){if(n===null)return 'À préciser';return Number.isInteger(n)?`${Math.floor(n/60)} min${n%60?' '+n%60+' s':''}`:`${Number((n/60).toFixed(2)).toLocaleString('fr-FR')} min`;}
+  function setDetail(open){
+    if(detail===open)return;
+    const wasSynchronizing=synchronizing;synchronizing=true;
+    try{
+    detail=open;correctionSeanceId=null;
+    $('papEnduranceDetail').hidden=!open;$('papEnduranceDetailAfterNotes').hidden=!open;$('papEnduranceBottomViews').hidden=!open;$('papEnduranceFitt').hidden=open;
+    $('papEnduranceCompactNotice').hidden=open||synthEditable();
+    $('papEnduranceNormal').setAttribute('aria-pressed',String(!open));$('papEnduranceDetailToggle').setAttribute('aria-pressed',String(open));$('papEnduranceDetailToggle').setAttribute('aria-expanded',String(open));$('papEnduranceDetailChevron').setAttribute('aria-expanded',String(open));
+    if(open){$('papEnduranceDetailTop').append(pasRow);$('papEnduranceDetailVolume').append(volume);renderDetail();}
+    else{$('papEndurancePasHome').after(pasRow);pasRow.append(volume);renderActivities();for(const [id,key] of Object.entries(fields))$(id).value=(key==='relation'?lire().seances[0].blocs[0]:key==='objectifPas'||key==='adaptations'?lire():lire().seances[0])[key];}
+    renderStatus();
+    }finally{synchronizing=wasSynchronizing;}
+  }
+  function synthEditable(){const e=lire(),s=e.seances[0];return e.seances.length===1&&!papEnduranceDetailPresent(s)&&!papEnduranceRepartitionActive(s);}
+  function detailInput(t){
+    if(!detail||!content.contains(t)||t.matches(':disabled')||!t.getClientRects().length)return false;
+    const transition=t.closest('[data-pe-transition]');
+    if(transition){const e=lire(),s=active(),avant=signature(),temps={min:transition.querySelector('[data-pap-time-part="min"]').value,sec:transition.querySelector('[data-pap-time-part="sec"]').value};if(papEnduranceModifierDetail(e,s.id,'transition',{avant:transition.dataset.peAvant,apres:transition.dataset.peApres,temps}))signaler(avant);return true;}
+    const pair=t.closest('[data-pe-pair]');const key=pair?.dataset.pePair||t.dataset.peField;if(!key)return false;
+    const bId=pair?.dataset.peBlock||t.dataset.peBlock;let value=pair?{min:pair.querySelector('[data-pap-time-part="min"]').value,sec:pair.querySelector('[data-pap-time-part="sec"]').value}:t.type==='checkbox'?t.checked:t.value;
+    if(key==='activite')value={id:t.dataset.peActivity,nom:t.value};
+    const s=active(),b=papEnduranceBloc(s,bId),e=lire(),avant=signature();
+    if((key==='format'&&value==='fractionne'&&papEnduranceRepartitionActive(s))||(key==='repartition'&&value&&papEnduranceComplexe(s))){t.value=b?.format||'continu';if(t.type==='checkbox')t.checked=!!s.repartition;$('papEnduranceDetailFeedback').textContent='Répartition active : décocher « Répartir dans la journée » avant de choisir le fractionné. Vérifier ensuite les séances/semaine.';return true;}
+    if(papEnduranceModifierDetail(e,s.id,key,value,bId)){
+      $('papEnduranceDetailFeedback').textContent='';
+      if(key==='activiteFractionnee'){for(const input of content.querySelectorAll('[data-pe-field="activiteFractionnee"]'))if(input!==t&&input.dataset.peBlock===bId)input.value=value;}
+      if(['format','organisation','repartition'].includes(key))renderDetail();else refreshDetail();
+      signaler(avant);
+    }
+    return true;
+  }
+  function detailClick(btn){
+    const a=btn.dataset.peAction;if(!a)return false;
+    if(!detail||lire().exclu||lire().seances[0].suspendue)return true;
+    const e=lire(),s=active(),id=btn.dataset.peValue,bId=btn.dataset.peBlock,avant=signature();
+    if(a==='tab'){correctionSeanceId=null;activeId=id;renderDetail();progressif.markCorrection();return true;}
+    if(a==='createMenu'){const box=$('papEnduranceCreateChoices');box.hidden=!box.hidden;btn.setAttribute('aria-expanded',String(!box.hidden));return true;}
+    if(a==='toggleContent'||a==='hideContentBottom'){
+      showContent(a==='hideContentBottom'?false:$('papEnduranceBlockList').hidden);markRetentionMissing(e,s,papEnduranceCalculSeance(s));
+      if(a==='hideContentBottom'){const top=content.querySelector('[data-pe-action="toggleContent"].pv-disclosure-mark');top.focus({preventScroll:true});top.scrollIntoView({block:'nearest'});}
+      return true;
+    }
+    if(a==='jour'){if(papEnduranceModifierDetail(e,s.id,a,id)){btn.setAttribute('aria-pressed',String((s.jours||[]).includes(id)));signaler(avant);}return true;}
+    if(a==='ajouterBloc'&&papEnduranceRepartitionActive(s)){$('papEnduranceDetailFeedback').textContent='Pour ajouter un bloc, décocher « Répartir dans la journée », puis vérifier les séances/semaine.';return true;}
+    if(['retirerSeance','retirerBloc','effacerTransitionsSuspendues'].includes(a)&&!window.confirm('Retirer cet élément et ses données ? Les autres saisies sont conservées.'))return true;
+    if(a==='corrigerDuree'){content.querySelector('#pe-session-duree')?.focus();return true;}
+    const r=papEnduranceModifierDetail(e,s.id,a==='retourContinu'?'modeEffort':a,a==='retourContinu'?'continu':id,bId);
+    if(r){if(['ajouterSeance','copierSeance','retirerSeance','retenir'].includes(a))correctionSeanceId=null;if(['ajouterSeance','copierSeance'].includes(a))activeId=r;if(a==='retirerSeance')activeId=e.seances[0].id;renderDetail();signaler(avant);if(['arbitrerDuree','retourContinu','retenir'].includes(a))progressif.afterCorrection();}
+    else if(a==='retenir'){correctionSeanceId=s.id;markRetentionMissing(e,s,papEnduranceCalculSeance(s),true);$('papEnduranceDetailFeedback').textContent='Vérifier la fréquence et les durées avant de retenir cette séance.';}
+    else if(['ajouterSeance','copierSeance'].includes(a)){
+      fermerCreation();$('papEnduranceDetailFeedback').textContent='Séance indisponible : rouvrir le menu d’ajout.';
+    }
+    return true;
+  }
+
   function renderSummary(){
-    const a=papEnduranceProjeterPrescription(lire()).activites;
-    const content=$("papEnduranceSummaryText"),heading=document.createElement("div");
-    heading.className="pv-summary-heading";heading.textContent="Endurance — synthèse de consultation";
-    content.replaceChildren(heading);
-    function line(text){const div=document.createElement("div");div.textContent=text;content.append(div);}
-    if(!a.length)line("Aucune prescription d’endurance à ce stade.");
-    for(const activity of a){
-      if(activity.mode==="pas"){line(`Objectif : ${activity.objectif_pas} pas/jour`);if(activity.consignes_pas)line(activity.consignes_pas);continue;}
-      const dose=[activity.type,formatFrequence(activity.frequence.valeur),activity.duree.valeur?formatDuree(activity.duree.valeur):"",papEnduranceLibelleIntensite(activity)].filter(Boolean);
-      line(dose.join(" · "));if(activity.adaptations)line(activity.adaptations);
-      const total=papEnduranceTempsHebdo(lire());if(total!==null)line(`Temps hebdomadaire prévu : ${Number(total.toFixed(8)).toLocaleString("fr-FR")} min/sem.`);
+    const projection=papEnduranceProjeterSynthese(lire()),content=$("papEnduranceSummaryText"),progress=progressif.isOpen();
+    const ouverts=new Set([...content.querySelectorAll('details[open][data-pe-summary]')].map(x=>x.dataset.peSummary));
+    const main=papEnduranceSyntheseLignes(projection,{progressif:progress,detail:detail||progress});
+    const zone=document.createElement('div');zone.dataset.peSummaryMain='';zone.innerHTML=papSyntheseHTML(main);content.replaceChildren(zone);
+    function disclosure(id,label,lignes,copyLabel){
+      if(!lignes.length)return;
+      const d=document.createElement('details');d.dataset.peSummary=id;d.open=ouverts.has(id);
+      const h=document.createElement('summary');h.textContent=label;d.append(h);
+      const b=document.createElement('div');b.innerHTML=papSyntheseHTML(lignes);d.append(b);
+      const copy=document.createElement('button');copy.type='button';copy.textContent=copyLabel;copy.dataset.peCopySummary=id;
+      copy.addEventListener('click',()=>copierSynthese(papSyntheseTexte(lignes)));d.append(copy);content.append(d);
+    }
+    if(projection.progression){
+      disclosure('autre',progress?'Afficher aussi la synthèse initiale':'Afficher aussi la synthèse progressive',papEnduranceSyntheseLignes(projection,{progressif:!progress,detail:true,alertes:false}),progress?'Copier la synthèse initiale':'Copier la synthèse progressive');
+      if(projection.statut==='etapes')disclosure('etapes','Afficher les étapes hebdomadaires',papEnduranceSyntheseEtapes(projection),'Copier les étapes');
     }
     $("papEnduranceCopyStatus").textContent="";
+  }
+  async function copierSynthese(texte){
+    if(!summaryOpen())return;
+    const status=$("papEnduranceCopyStatus");
+    try{if(!navigator.clipboard?.writeText)throw new Error();await navigator.clipboard.writeText(texte);if(summaryOpen())status.textContent="Synthèse copiée.";}catch{if(summaryOpen())status.textContent="Copie non disponible. Sélectionner le texte de la synthèse puis utiliser Copier.";}
   }
   function setSummary(open){
     summary().classList.toggle("pv-open",open);const button=$("papEnduranceShowSummary");button.setAttribute("aria-expanded",String(open));button.textContent=open?"Masquer la synthèse":"Afficher la synthèse";
     if(open)renderSummary();else{$("papEnduranceSummaryText").replaceChildren();$("papEnduranceCopyStatus").textContent="";}
   }
   function renderActivities(){
-    const b=lire().seances[0].blocs[0],list=$("papEnduranceActivities");
-    const add=$("papEnduranceAdd");
-    list.closest(".pe-grid").classList.toggle("pe-multi",b.activites.length>1);
+    const s=lire().seances[0],b=s.blocs[0],list=$("papEnduranceActivities");
+    const add=$("papEnduranceAdd"),activities=synthEditable()?b.activites:papEnduranceBlocsActifs(s)[0].activites;
+    list.closest(".pe-grid").classList.toggle("pe-multi",activities.length>1);
     list.replaceChildren();
-    b.activites.forEach((a,i)=>{
+    activities.forEach((a,i)=>{
       const row=document.createElement("div");row.className="pe-activity";
       const input=document.createElement("input");input.type="text";input.id=i===0?"papEnduranceActivity1":a.id;input.dataset.activity=a.id;input.autocomplete="off";input.setAttribute("aria-label",`Activité ${i+1}`);input.value=a.nom;input.placeholder="Choisir ou saisir";const wrap=document.createElement("div");wrap.className="pv-suggest-wrap";wrap.append(input);row.append(wrap);
-      if(b.activites.length>1){const btn=document.createElement("button");btn.type="button";btn.dataset.removeActivity=a.id;btn.setAttribute("aria-label",`Retirer activité ${i+1}`);btn.textContent="×";row.append(btn);}
-      if(i===b.activites.length-1)row.append(add);
+      if(activities.length>1){const btn=document.createElement("button");btn.type="button";btn.dataset.removeActivity=a.id;btn.setAttribute("aria-label",`Retirer activité ${i+1}`);btn.textContent="×";row.append(btn);}
+      if(i===activities.length-1)row.append(add);
       list.append(row);
     });
+  }
+  // 7.10b-2f : la protection d'une dose détaillée ne masque plus les champs FITT.
+  // Présentation dérivée seulement : aucune écriture dans le canonique.
+  function renderSynthPresentation(e,s){
+    const editable=synthEditable(),c=papEnduranceCalculSeance(s),fraction=papEnduranceModeEffort(s)==='fractionne';
+    const label=(id,text)=>{host.querySelector(`label[for="${id}"]`).textContent=text;};
+    label('papEnduranceActivity1',!editable&&fraction&&s.blocs.length>1?'Activité (bloc 1)':'Activité(s) / modalité');
+    label('papEnduranceFrequency',c.distribution?'Jour(s)/semaine':'Séance(s)/semaine');
+    label('papEnduranceDuration',c.distribution?'Durée (min/jour)':!editable&&c.source==='blocs'&&(!c.complete||c.arbitrageRequis)?'Durée saisie (min)':'Durée (min/séance)');
+    label('papEnduranceIntensity',!editable&&fraction?'Intensité maximale':'Intensité (effort perçu)');
+    $('papEnduranceFrequency').max=c.distribution?'7':'9';
+    const notice=$('papEnduranceCompactNotice');
+    if(!editable){
+      // Ne pas présenter un calcul incomplet ou non arbitré comme une dose effective.
+      $('papEnduranceFrequency').value=s.frequence;
+      $('papEnduranceDuration').value=c.complete&&!c.arbitrageRequis?String(c.source==='blocs'?Math.round(c.total/60):c.total/60):s.duree;
+      $('papEnduranceIntensity').value=s.intensite;
+      const scope=e.seances.length>1?`Séance 1${s.nom?' — '+s.nom:''} : `:'';
+      notice.textContent=scope+(c.distribution?`Répartition : ${c.fois===null?'nombre de fois/jour à préciser':c.fois+' fois/jour'}. `:fraction?'Structure détaillée conservée. ':'')+'Modifier en Détaillée.';
+    }
+    notice.hidden=editable;
   }
   // RERENDER SAFE : seuls les champs et retours visuels sont actualisés.
   function renderStatus(){
     const e=lire(),s=e.seances[0],b=s.blocs[0],multi=papEnduranceActivites(e).length>1;
-    $("papEnduranceFields").disabled=e.exclu;$("papEnduranceFitt").disabled=s.suspendue;
+    $("papEnduranceFields").disabled=e.exclu;$("papEnduranceFitt").disabled=s.suspendue||!synthEditable();$("papEnduranceDetailBody").disabled=s.suspendue;tabs.querySelectorAll('button').forEach(b=>b.disabled=s.suspendue);
+    $("papEnduranceFitt").hidden=detail;$("papEnduranceCompactNotice").hidden=true;if(!detail)renderSynthPresentation(e,s);
+    host.querySelector('label[for="papEnduranceNotes"]').textContent=e.seances.length>1?'Adaptations complémentaires communes':'Adaptations complémentaires';
+    if(detail)refreshDetail();
     $("papEnduranceExcluded").hidden=!e.exclu;$("papEnduranceExclude").textContent=e.exclu?"Réactiver l’endurance":"Exclure de la prescription";
-    $("papEnduranceRelationWrap").hidden=!multi;$("papEnduranceRelation").disabled=!multi;
+    $("papEnduranceRelationWrap").hidden=true;$("papEnduranceRelation").disabled=true;
     const hasStepsValue=papEnduranceNombre(e.objectifPas,50000,true)!==null;
     // Une réactivation explicite reste possible, même après effacement des pas.
     const showSuspend=s.suspendue||hasStepsValue;
     $("papEnduranceSuspend").hidden=!showSuspend;
     $("papEnduranceSuspend").textContent=s.suspendue?"Réactiver les séances":"Suspendre les séances";$("papEnduranceSuspended").hidden=!s.suspendue;
     $("papEnduranceSuspendWrap").hidden=!showSuspend;
-    const total=papEnduranceTempsHebdo(e);$("papEnduranceWeekly").textContent=total===null?"À préciser":`${Number(total.toFixed(8)).toLocaleString("fr-FR")} min/sem.`;
+    const total=papEnduranceTempsHebdo(e);volume.querySelector("span").textContent=e.seances.length>1?"Temps hebdomadaire des séances retenues":"Temps hebdomadaire prévu pour cette séance";$("papEnduranceWeekly").textContent=total===null?"À préciser":`${Number(total.toFixed(8)).toLocaleString("fr-FR")} min/sem.`;
     const messages=[];
     if(!e.exclu){
-      if(!s.suspendue){
+      if(!s.suspendue&&!detail&&synthEditable()){
         if(s.frequence&&papEnduranceNombre(s.frequence,9,true)===null)messages.push("Fréquence non valide.");
         else if(!s.frequence&&(s.duree||s.intensite||papEnduranceActivites(e).length))messages.push("Fréquence à renseigner pour inclure les séances.");
         if(s.duree&&papEnduranceNombre(s.duree,300)===null)messages.push("Durée non valide : non projetée.");
-        if(multi&&!b.relation)messages.push("Relation entre activités à préciser ; pas de total affiché.");
+
       }
       if(e.objectifPas&&papEnduranceNombre(e.objectifPas,50000,true)===null)messages.push("Objectif de pas non valide : non projeté.");
     }
+    if(!e.exclu&&!s.suspendue&&e.seances.length>1){const drafts=e.seances.filter(x=>!papEnduranceEstRetenue(x));if(drafts.length)messages.push(`${drafts.length} séance(s) type(s) non retenue(s) : non incluses dans les documents.`);}
     $("papEnduranceValidation").textContent=messages.join(" ");
     const button=$("papEnduranceRetain"), hasPrescription=papEnduranceProjeterPrescription(e).activites.length>0;
-    if(retainedSignature!==signature()||!hasPrescription)retainedSignature=null;
+    if(retainedSignature!==initialSignature()||!hasPrescription)retainedSignature=null;
     button.classList.toggle("pv-retained",retainedSignature!==null);
-    button.textContent=retainedSignature!==null?"✓ Prescription prise en compte":"✓ Retenir cette prescription";
+    button.textContent=progressif.isOpen()?(retainedSignature!==null?"✓ Prescription initiale prise en compte":"Retenir la prescription en Détaillée"):(retainedSignature!==null?"✓ Prescription prise en compte":"✓ Retenir cette prescription");
     button.disabled=e.exclu;
     if(summaryOpen())renderSummary();
   }
@@ -21055,31 +21665,45 @@ function initPapEnduranceSynthese() {
     for(const [id,key] of Object.entries(fields))$(id).value=(key==="relation"?b:key==="objectifPas"||key==="adaptations"?e:s)[key];
     renderActivities();renderStatus();$("papEnduranceFeedback").textContent="";
   }
-  const signature=()=>JSON.stringify(papEnduranceProjeterPrescription(lire()));
+  const signature=()=>JSON.stringify([papEnduranceProjeterPrescription(lire()),papEnduranceSignatureSortie(lire())]);
   function signaler(avant){
-    $("papEnduranceFeedback").textContent="";renderStatus();
+    papEnduranceProgressionObserver(lire());$("papEnduranceFeedback").textContent="";renderStatus();progressif.markCorrection();
     if(avant!==signature()){markPrescriptionDirty();handleFormModification();}
   }
   function onInput(event){
     // Les mises à jour programmatiques ne deviennent pas des événements cliniques.
-    if(!event.isTrusted)return;
+    if(!event.isTrusted||synchronizing)return;
     appliquerSaisie(event.target);
+    if(event.type==='change')progressif.afterCorrection();
   }
   // Appel direct exclusivement depuis le clic utilisateur du portail partagé.
-  host.papAppliquerSuggestion=appliquerSaisie;
+  host.papAppliquerSuggestion=t=>{appliquerSaisie(t);progressif.afterCorrection();};
   function appliquerSaisie(t){
-    if(!host.contains(t)||t.matches(":disabled"))return;
+    if(synchronizing||!host.contains(t)||t.matches(":disabled"))return;
+    if(progressif.isOpen()){progressif.suggestion(t);return;}
+    if(detailInput(t))return;
+    if($("papEnduranceFitt").contains(t)&&(detail||!synthEditable()))return;
     const avant=signature();
     if(t.dataset.activity){if(papEnduranceModifierSynthese(lire(),"activite",{id:t.dataset.activity,nom:t.value}))signaler(avant);}
     else if(fields[t.id]&&papEnduranceModifierSynthese(lire(),fields[t.id],t.value))signaler(avant);
   }
   host.addEventListener("input",onInput);host.addEventListener("change",onInput);
+  function fermerCreation(){const menu=$("papEnduranceCreateChoices");if(menu&&!menu.hidden){menu.hidden=true;tabs.querySelector('[data-pe-action="createMenu"]')?.setAttribute('aria-expanded','false');}}
+  document.addEventListener('pointerdown',event=>{if(!tabs.contains(event.target))fermerCreation();});
+  document.addEventListener('focusin',event=>{if(!tabs.contains(event.target))fermerCreation();});
+  tabs.addEventListener('keydown',event=>{if(event.key==='Escape'){fermerCreation();tabs.querySelector('[data-pe-action="createMenu"]')?.focus();}});
   host.addEventListener("click",event=>{
     const btn=event.target.closest("button");if(!event.isTrusted||!btn||btn.matches(":disabled")||!host.contains(btn))return;
     const e=lire(),s=e.seances[0],avant=signature();
+    if(["papEnduranceProgressionToggle","papEnduranceProgressionChevron","papEnduranceBottomProgression","papEnduranceBottomProgressionChevron"].includes(btn.id)){const action=()=>{progressif.annulerCorrection();if(progressif.isOpen()&&btn.id.includes('Chevron')){progressif.close();setDetail(false);}else progressif.open();};if(btn.id.includes('Bottom'))action();else papRenfoGarderRepere(btn,action);return;}
+    if(btn.id==="papEnduranceDetailToggle"||btn.id==="papEnduranceDetailChevron"||btn.id==="papEnduranceBottomDetail"&&progressif.isOpen()){const action=()=>{progressif.annulerCorrection();progressif.close();setDetail(btn.id==="papEnduranceDetailChevron"?!detail:true);};if(btn.id.includes('Bottom')||!progressif.isOpen())action();else papRenfoGarderRepere(btn,action);return;}
+    if(btn.id==="papEnduranceNormal"||btn.id==="papEnduranceBottomNormal"||btn.id==="papEnduranceBottomChevron"){const action=()=>{progressif.annulerCorrection();progressif.close();setDetail(false);};if(btn.id==="papEnduranceNormal"&&progressif.isOpen())papRenfoGarderRepere(btn,action);else action();if(btn.id!=="papEnduranceNormal"){$("papEnduranceNormal").focus({preventScroll:true});host.querySelector('.pv-head').scrollIntoView({block:'start'});}return;}
+    if(btn.id==="papEnduranceBottomDetail")return;
+    if(progressif.isOpen()&&$("papEnduranceProgressif").contains(btn))return;
+    if(detailClick(btn))return;
     if(btn.id==="papEnduranceExclude"){
       if(!e.exclu&&avant!==JSON.stringify({activites:[],frequenceClinique:null,intensiteClinique:null})&&!window.confirm("Exclure l’endurance de la prescription ? Les saisies sont conservées."))return;
-      papEnduranceModifierSynthese(e,"exclu",!e.exclu);
+      papEnduranceModifierSynthese(e,"exclu",!e.exclu);if(progressif.isOpen()){progressif.close();setDetail(false);}
     }else if(btn.id==="papEnduranceReset"){
       if(JSON.stringify(e)!==JSON.stringify(papEnduranceCreerEtatCanonique())&&!window.confirm("Réinitialiser l’endurance ? Les saisies seront effacées."))return;
       window.papResetEnduranceSynthese();
@@ -21094,15 +21718,39 @@ function initPapEnduranceSynthese() {
     }else if(btn.id==="papEnduranceHideSummary"){setSummary(false);$("papEnduranceShowSummary").focus();return;
     }else if(btn.id==="papEnduranceCopySummary"){
       if(!summaryOpen())return;
-      const status=$("papEnduranceCopyStatus");
-      (async()=>{try{if(!navigator.clipboard?.writeText)throw new Error();await navigator.clipboard.writeText($("papEnduranceSummaryText").innerText);if(summaryOpen())status.textContent="Synthèse copiée.";}catch{if(summaryOpen())status.textContent="Copie non disponible. Sélectionner le texte de la synthèse puis utiliser Copier.";}})();return;
+      copierSynthese($("papEnduranceSummaryText").querySelector('[data-pe-summary-main]')?.innerText||'');return;
     }else if(btn.id==="papEnduranceRetain"){
+      if(progressif.isOpen()){progressif.close();setDetail(true);return;}
+      if(!e.seances[0].suspendue&&(e.seances.length>1||e.seances.some(x=>papEnduranceCalculSeance(x).arbitrageRequis))){
+        const result=papEnduranceRetenirToutesSeances(e);
+        if(!result.ok){
+          activeId=result.seanceId||activeId;setDetail(true);renderDetail();const x=active(),c=papEnduranceCalculSeance(x);
+          correctionSeanceId=x.id;markRetentionMissing(e,x,c,true);
+          if(c.arbitrageRequis){content.querySelector('#pe-session-duree')?.setAttribute('data-pap-correction-manquante','');}
+          const message=(x.nom||'Séance '+(e.seances.indexOf(x)+1))+' : '+(c.arbitrageRequis?'Arbitrer la durée':'Compléter les champs nécessaires')+' avant de retenir la prescription globale.';
+          $("papEnduranceFeedback").textContent=message;$("papEnduranceDetailFeedback").textContent=message;
+          const node=c.arbitrageRequis?$('papEnduranceDetailDuration').querySelector('[data-pe-action="arbitrerDuree"]'):content.querySelector('[data-pap-correction-manquante]')||$('papEnduranceRetainSession');
+          papRenfoVisibiliteMinimale(node);node?.focus({preventScroll:true});return;
+        }
+        signaler(avant);
+      }
+      if(!e.seances[0].suspendue&&e.seances.some(x=>papEnduranceCalculSeance(x).arbitrageRequis)){$("papEnduranceFeedback").textContent="Arbitrer la durée de la séance en Détaillée avant de retenir la prescription.";return;}
+      if(!e.seances[0].suspendue&&e.seances.length===1&&papEnduranceNombre(e.seances[0].frequence,9,true)!==null&&!papEnduranceRetenirSeance(e,e.seances[0].id)&&(detail||!synthEditable())){$("papEnduranceFeedback").textContent="Vérifier les données détaillées avant de retenir.";return;}
       if(!papEnduranceProjeterPrescription(e).activites.length){$("papEnduranceFeedback").textContent="Aucune prescription d’endurance à ce stade.";return;}
-      setSummary(true);retainedSignature=signature();renderStatus();markPrescriptionDirty();return;
+      setSummary(true);retainedSignature=initialSignature();renderStatus();markPrescriptionDirty();return;
     }else return;
     signaler(avant);if(avant!==signature())updateOrientationHelp();
   });
-  window.papResetEnduranceSynthese=()=>{retainedSignature=null;setSummary(false);prescriptionModel.endurance=papEnduranceCreerEtatCanonique();renderAll();};
+  function trouverDepartProgressif(ref){
+    if(ref.parametre==='retenueInitiale')return [$('papEnduranceRetainSession')];
+    if(ref.parametre==='arbitrageDuree')return [...$('papEnduranceDetailDuration').querySelectorAll('.pe-arbitrage button'),...content.querySelectorAll('#pe-session-duree')];
+    if(ref.parametre==='objectifPas')return [$('papEnduranceSteps')];
+    if(ref.avant&&ref.apres){const el=[...content.querySelectorAll('[data-pe-transition]')].find(x=>x.dataset.peAvant===ref.avant&&x.dataset.peApres===ref.apres);return el?[...el.querySelectorAll('input')]:[];}
+    if(ref.blocId){const el=[...content.querySelectorAll('[data-pe-block-card]')].find(x=>x.dataset.peBlockCard===ref.blocId);const wrap=el?.querySelector(`[data-pe-wrap="${ref.parametre}"]`);return wrap?[...wrap.querySelectorAll('input,select')]:[];}
+    const node=content.querySelector('#pe-session-'+ref.parametre);return node?[node]:[];
+  }
+  const progressif=papEnduranceInstallerProgressif(host,{lireEtat:lire,lireSeance:active,changerSeance:id=>{activeId=id;},fermerDetail:()=>setDetail(false),trouverDepart:trouverDepartProgressif,ouvrirDetail:ref=>{if(ref&&ref.seanceId!==PAP_ENDURANCE_PROGRESSION_PAS)activeId=ref.seanceId;setDetail(true);renderDetail();if(ref){const node=trouverDepartProgressif(ref)[0];papRenfoVisibiliteMinimale(node);if(node?.type==='number'&&host.papOuvrirSuggestionProgressive)host.papOuvrirSuggestionProgressive(node);else node?.focus({preventScroll:true});}},signalement:()=>renderStatus(),signalementProgression:({documentModifie})=>{if(synchronizing)return;if(documentModifie){markPrescriptionDirty();handleFormModification();}if(summaryOpen())renderSummary();}});
+  window.papResetEnduranceSynthese=()=>{synchronizing=true;try{retainedSignature=null;correctionSeanceId=null;setSummary(false);prescriptionModel.endurance=papEnduranceCreerEtatCanonique();activeId=lire().seances[0].id;progressif.reset();setDetail(false);content.replaceChildren();tabs.replaceChildren();renderAll();}finally{synchronizing=false;}};
   renderAll();
 }
 

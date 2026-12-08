@@ -46,9 +46,9 @@ with sync_playwright() as pw:
         print('GEOMETRIE',w,'carte',box('#papEnduranceV1')['width'],'activités',a,b,'relation',rel,flush=True)
         if w>=740:
             check(same(a,b) and b['x']>a['x'],'Marche et Vélo sur une ligne')
-            check(same(b,rel) and rel['x']>b['x'],'relation sur la ligne des activités')
+            check(rel is None,'relation masquée')
         add=box('#papEnduranceAdd');check(same(b,add) and add['x']>b['x'],'Ajouter sur la dernière activité')
-        L('#papEnduranceRelation').focus(); L('#papEnduranceRelation').press('End');check(L('#papEnduranceWeekly').inner_text()=='40 min/sem.','volume non dupliqué')
+        check(L('#papEnduranceWeekly').inner_text()=='40 min/sem.','volume non dupliqué')
         if w==814: L('#papEnduranceV1').screenshot(path='/tmp/pap-r4-814.png')
         L('#papEnduranceSuspend').click();check(L('#papEnduranceFrequency').is_disabled(),'suspension explicite')
         fill('papEnduranceSteps','');check(L('#papEnduranceSuspend').is_visible() and L('#papEnduranceSuspend').inner_text()=='Réactiver les séances' and E('papEnduranceProjeterPrescription(prescriptionModel.endurance).activites.length===0'),'pas effacés : pas de prescription fantôme ni réactivation implicite')
