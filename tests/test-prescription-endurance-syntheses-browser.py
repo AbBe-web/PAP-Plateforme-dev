@@ -90,7 +90,7 @@ with sync_playwright() as pw:
         check(main.locator(':scope > div').count()==3,'progressif compact sans ligne par paramètre')
         if w==814:L('#papEnduranceSummary').screenshot(path='/tmp/3kb_progressif_814.png')
         click('[data-pe-summary="etapes"] > summary');check('S8 —' in d.inner_text() and '35 min/séance' in d.inner_text(),'étapes complètes jusqu’à S8 et maintien de dernière retouche')
-        click('[data-pe-copy-summary="etapes"]');page.wait_for_timeout(150);check(bool(L('#papEnduranceCopyStatus').inner_text()),'copie étapes ou repli explicite')
+        click('[data-pe-copy-summary="etapes"]');page.wait_for_timeout(150);check((L('[data-pe-copy-summary="etapes"]').inner_text()=='✓ Copié' or 'Copie non disponible' in L('#papEnduranceCopyStatus').inner_text()),'copie étapes ou repli explicite')
         click('[data-pe-summary="etapes"] > summary');click('[data-pe-summary="autre"] > summary');check('20 min/séance' in L('[data-pe-summary="autre"]').inner_text(),'synthèse initiale distincte')
         click('[data-pe-summary="autre"] > summary')
         # Test all six real destinations once, with preparedDocumentData and actual renderers.

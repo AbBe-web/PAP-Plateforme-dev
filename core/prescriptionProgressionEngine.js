@@ -88,7 +88,9 @@ function papProgressionCalculLigne({semaines,depart,choix,spec}){
 function papRenfoProgressionCalculerCalendrier(r,id,references=null){
   const p=papProgressionPlan(r),s=p&&papProgressionSeance(p,id);
   if(!s||!p.horizon||r.etat==='desactive')return {ok:false,problemes:[{code:'plan_indisponible'}]};
-  const h=papProgressionSemaines(p.horizon);
+  const source=papProgressionSourceDuree(r,id);
+  if(!source.mode&&source.motif!=='duree_initiale_absente')return {ok:false,problemes:[{code:source.motif}]};
+  const h=papRenfoProgressionSemainesSeance(r,id);
   if(!h.ok)return {ok:false,problemes:[{code:h.code}]};
   const selection=references===null?s.cibles:papProgressionSelection(s,references);
   if(!selection.length)return {ok:false,problemes:[{code:'aucune_cible'}]};

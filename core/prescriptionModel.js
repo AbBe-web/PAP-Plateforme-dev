@@ -412,11 +412,16 @@ function papRenfoSeanceRetenueValide(r,s) {
 // 5-UX1 : même frontière d'inclusion pour les sorties et la synthèse.
 function papRenfoSeancePrescriptible(r,s) {
   if(r.etat==="desactive" || (r.seances.length>1 && !papRenfoSeanceRetenueValide(r,s))) return false;
+  if(papRenfoEstCanonique(r)){const a=papRenfoArbitrageDuree(r,s.id);if((a.ecart||s.sourceDureeInitiale==='calculee')&&papRenfoDureeRetenue(r,s.id)===null&&!papRenfoDureeSouhaiteeArbitreeRetenue(r,s.id,a))return false;}
   const f=papRenfoValeurSeance(r,s.id,"frequence").valeur,n=Number(f);
   return !!f.trim() && Number.isInteger(n) && n>=1 && n<=10;
 }
 function papRenfoDureePourProjection(r,id) {
   const secondes=papRenfoDureeRetenue(r,id);
+  if(secondes===null&&papRenfoEstCanonique(r)){
+    const s=papRenfoTrouverSeance(r,id),a=papRenfoArbitrageDuree(r,id);
+    if((a.ecart||s.sourceDureeInitiale==='calculee')&&!papRenfoDureeSouhaiteeArbitreeRetenue(r,id,a))return {valeur:''};
+  }
   return secondes===null?{valeur:papRenfoValeurSeance(r,id,"duree").valeur}:{valeur:String(secondes/60),secondes};
 }
 // Helpers partagés par le bilan initial et les aperçus du Progressif.
@@ -659,6 +664,15 @@ function papRenfoModifierSeance(renforcement, id, changements) {
 // Cycle de vie commun des mutations initiales, y compris changement volontaire de variante.
 function papRenfoFinaliserModificationSeance(renforcement,seance,change) {
   if (change) {
+    // Une ancienne acceptation de durée ne doit pas redevenir active par un retour de saisie.
+    if(papRenfoEstCanonique(renforcement)){
+      const a=papRenfoArbitrageDuree(renforcement,seance.id);
+      if(seance.arbitrageDuree && seance.arbitrageDuree!==a.signature)delete seance.arbitrageDuree;
+      if(seance.arbitrageDureeSouhaitee && (!a.ecart||seance.arbitrageDureeSouhaitee!==a.signature))delete seance.arbitrageDureeSouhaitee;
+      // Une preuve historique encore valide sur le même dosage peut être conservée.
+      if(a.choix==='calculee'&&a.ecart)seance.arbitrageDuree=a.signature;
+    }
+    if(papRenfoEstCanonique(renforcement)&&seance.dureeCalculeeRetenue)seance.sourceDureeInitiale="calculee";
     seance.statut = "brouillon";
     if(papRenfoEstCanonique(renforcement)) for(const e of seance.exercices) {
       if(e.varianteAutorisee && typeof e.varianteAutorisee==='object' && papRenfoAutorisationVariante(seance,e).etat==='a_reexaminer') e.varianteAutorisee.aReexaminer=true;
@@ -725,6 +739,37 @@ function papRenfoModifierAutorisationVariante(r,seanceId,occurrenceId,idDepart,c
   return true;
 }
 
+// R2a — Lecture pure. La retenue historique exacte et encore valide reste
+// une preuve de l'ancien acte explicite ; aucun arbitrage n'est créé au rendu.
+function papRenfoArbitrageDuree(r,id,c=papRenfoCalculDuree(r,id)){
+  const s=papRenfoTrouverSeance(r,id);
+  const n=Number(c.desired), saisie=String(c.desired??'').trim()!==''&&papRenfoTempsValide(n*60)?n*60:null;
+  const exacte=c.complete&&!c.estimated&&papRenfoTempsValide(c.total);
+  const ecart=exacte&&saisie!==null&&Math.abs(c.total-saisie)>1e-7;
+  const historique=exacte&&s.statut==='retenue'&&s.dureeCalculeeRetenue?.signature===c.signature&&s.dureeCalculeeRetenue?.secondes===c.total;
+  const souhaitee=ecart&&s.arbitrageDureeSouhaitee===c.signature;
+  const calculee=exacte&&(s.arbitrageDuree===c.signature||historique);
+  // Deux preuves concurrentes ne constituent pas un arbitrage valide.
+  const choix=souhaitee===calculee?null:souhaitee?'souhaitee':'calculee';
+  return {saisie,exacte,ecart,requis:!!(ecart&&!choix),accepte:!!choix,choix,signature:c.signature};
+}
+function papRenfoDureeSouhaiteeArbitreeRetenue(r,id,a=papRenfoArbitrageDuree(r,id)){
+  const s=papRenfoTrouverSeance(r,id);
+  return a.choix==='souhaitee'&&s.statut==='retenue'&&s.sourceDureeInitiale==='souhaitee'&&!s.dureeCalculeeRetenue;
+}
+function papRenfoArbitrerDuree(r,id,choix){
+  if(!papRenfoEstCanonique(r)||r.etat==='desactive'||!['calculee','souhaitee'].includes(choix))return false;
+  const s=papRenfoTrouverSeance(r,id), a=papRenfoArbitrageDuree(r,id);
+  if(!a.ecart||a.choix===choix)return false;
+  delete s.arbitrageDuree;delete s.arbitrageDureeSouhaitee;
+  s[choix==='calculee'?'arbitrageDuree':'arbitrageDureeSouhaitee']=a.signature;
+  // L'acceptation n'est pas la retenue de séance.
+  s.statut='brouillon';s.dureeCalculeeRetenue=null;
+  if(r.progression!==undefined)papProgressionObserverSources(r);
+  return true;
+}
+function papRenfoAccepterDureeCalculee(r,id){return papRenfoArbitrerDuree(r,id,'calculee');}
+function papRenfoAccepterDureeSouhaitee(r,id){return papRenfoArbitrerDuree(r,id,'souhaitee');}
 function papRenfoVerifierSeance(renforcement, id) {
   const frequence = papRenfoValeurSeance(renforcement, id, "frequence");
   const texte = frequence.valeur.trim();
@@ -736,6 +781,7 @@ function papRenfoVerifierSeance(renforcement, id) {
   if ((!calcul.complete || calcul.estimated) && (!duree.valeur.trim() || !Number.isFinite(Number(duree.valeur)) || Number(duree.valeur) <= 0)) {
     manquants.push("duree");
   }
+  if(papRenfoEstCanonique(renforcement)&&papRenfoArbitrageDuree(renforcement,id,calcul).requis)manquants.push("arbitrage_duree");
   // Autorisation conditionnelle caduque : conserver le texte mais ne pas le retenir.
   if(papRenfoEstCanonique(renforcement)&&papRenfoTrouverSeance(renforcement,id).exercices.some(e=>papRenfoAutorisationVariante(papRenfoTrouverSeance(renforcement,id),e).etat==='a_reexaminer'))manquants.push('variante_autorisee');
   // Validation structurelle, pas de validation clinique des exercices/dosages.
@@ -749,10 +795,31 @@ function papRenfoRetenirSeance(renforcement, id) {
   if (!controle.ok) return { ...controle, retenue: false };
   const seance = papRenfoTrouverSeance(renforcement, id);
   const calcul = papRenfoCalculDuree(renforcement, id);
-  seance.dureeCalculeeRetenue = calcul.complete && !calcul.estimated ? {signature:calcul.signature,secondes:calcul.total} : null;
+  const choix=papRenfoEstCanonique(renforcement)?papRenfoArbitrageDuree(renforcement,id,calcul).choix:null;
+  if(choix==='calculee')seance.arbitrageDuree=calcul.signature;
+  seance.dureeCalculeeRetenue = choix!=='souhaitee' && calcul.complete && !calcul.estimated ? {signature:calcul.signature,secondes:calcul.total} : null;
   seance.statut = "retenue";
-  if(papRenfoEstCanonique(renforcement) && renforcement.progression!==undefined) papProgressionObserverSources(renforcement);
+  if(papRenfoEstCanonique(renforcement)){
+    seance.sourceDureeInitiale=seance.dureeCalculeeRetenue?'calculee':'souhaitee';
+    if(renforcement.progression!==undefined){
+      papProgressionSynchroniserDureeRetenue(renforcement,id);
+      papProgressionObserverSources(renforcement);
+    }
+  }
   return { ...controle, retenue: true };
+}
+
+// R3 : acte explicite global, atomique. Aucune modification si une séance échoue.
+function papRenfoRetenirToutesSeances(r){
+  if(!papRenfoEstCanonique(r)||r.etat==='desactive'||!r.seances.length)return {ok:false};
+  const copie=structuredClone(r);
+  for(const s of copie.seances){
+    const resultat=papRenfoRetenirSeance(copie,s.id);
+    if(!resultat.ok)return {ok:false,seanceId:s.id,manquants:resultat.manquants};
+  }
+  for(const s of r.seances){const x=papRenfoTrouverSeance(copie,s.id);for(const k of ['statut','dureeCalculeeRetenue','sourceDureeInitiale','arbitrageDuree'])if(Object.hasOwn(x,k))s[k]=x[k];}
+  if(Object.hasOwn(copie,'progression'))r.progression=copie.progression;
+  return {ok:true};
 }
 
 // Lorsqu'un champ général change, le futur contrôleur doit appeler cette fonction

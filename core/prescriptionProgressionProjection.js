@@ -1,8 +1,24 @@
 // 7.3b-1 : aperçus descriptifs, sans décision clinique, sans mutation du canonique.
 // Ce module réutilise les calculs existants. Les retenues sont explicites ;
 // aucun producteur documentaire n’est raccordé ici.
+// R3 : toutes les séances physiques actives, même sans cible, sont vérifiées.
+// Ne pas confondre aperçu arithmétique (lecture pure) et calendrier enregistré.
+function papRenfoCalendrierInitiales(r){
+  if(!papRenfoEstCanonique(r)||r.etat==='desactive')return [];
+  return r.seances.map(s=>{
+    const v=papRenfoVerifierSeance(r,s.id),source=papProgressionSourceDuree(r,s.id);
+    const manquants=[...v.manquants];
+    if(!source.mode&&!manquants.includes(source.motif))manquants.push(source.motif);
+    if(!manquants.length&&!papRenfoSeancePrescriptible(r,s))manquants.push('retenue_initiale_requise');
+    return {id:s.id,manquants};
+  }).filter(x=>x.manquants.length);
+}
 function papRenfoProgressionGenererCalendrier(r,id,references=null,mode) {
   if(mode==='annuler')return {ok:false,annule:true};
+  if(papRenfoProgressionMaintien(r,id))return {ok:false,problemes:[{code:'seance_maintenue'}]};
+  const initiales=papRenfoCalendrierInitiales(r);
+  if(initiales.length)return {ok:false,problemes:initiales.map(x=>({code:x.manquants[0],seanceId:x.id}))};
+  if(papRenfoProgressionHorizonsManquants(r).length)return {ok:false,problemes:[{code:'horizon_invalide'}]};
   const g=papRenfoProgressionCalculerCalendrier(r,id,references);
   if(!g.ok)return g;
   // L'appelant ne fournit pas de valeurs arbitraires au stockage de référence.
@@ -33,7 +49,12 @@ function papRenfoProgressionProjeterSemaine(r,id,semaine,options={}) {
   if(semaine>1){const h=papProgressionSemaines(p?.horizon);if(!h.ok||semaine>h.semaines)return non('semaine_hors_horizon');}
   const plan=p&&papProgressionSeance(p,id);
   const cal=plan?.calendrier;
-  const stable=semaine===1||options.initialeSeule===true||(!plan?.cibles.length&&(!cal||!!plan?.exercicesExclus?.length&&cal.base.every(l=>plan.exercicesExclus.includes(l.reference.occurrenceId))));
+  const demandee=semaine,locale=papRenfoProgressionSemainesSeance(r,id);
+  if(p?.horizonsParSeanceRenfo&&semaine>1&&!options.initialeSeule&&!papRenfoProgressionMaintien(r,id)&&plan?.cibles.length&&!locale.ok)return non('horizon_invalide');
+  if(p?.horizonsParSeanceRenfo&&locale.ok)semaine=Math.min(semaine,locale.semaines);
+  const stable=semaine===1||options.initialeSeule===true||papRenfoProgressionMaintien(r,id)||(!plan?.cibles.length&&(!cal||!!plan?.exercicesExclus?.length&&cal.base.every(l=>plan.exercicesExclus.includes(l.reference.occurrenceId))));
+  const source=papProgressionSourceDuree(r,id);
+  if(!stable&&!source.mode&&source.motif!=='duree_initiale_absente')return non(source.motif);
   const s=structuredClone(initiale);
   // Vue isolée : jamais de fausse signature de durée retenue ni de mutation.
   const vue={...r,seances:[s]};delete vue.progression;
@@ -49,7 +70,7 @@ function papRenfoProgressionProjeterSemaine(r,id,semaine,options={}) {
     const selection=options.references==null?plan.cibles:papProgressionSelection(plan,options.references);
     const actives=selection.filter(c=>['renseigne','non_renseigne'].includes(papRenfoProgressionLireSource(r,c.reference).etat));
     if(!selection.length||actives.length!==selection.length||(!options.references&&actives.length!==cal.base.length)||actives.some(c=>!cal.base.some(l=>papProgressionCle(l.reference)===papProgressionCle(c.reference))))return non('calendrier_partiel');
-    if(JSON.stringify(p.horizon)!==JSON.stringify(cal.contexte.horizon)||(plan.modeDuree??null)!==(cal.contexte.modeDuree??null)||selection.some(c=>!papProgressionParametreAutorise(r,c.reference)))return non('calendrier_a_reexaminer');
+    if(JSON.stringify(papRenfoProgressionHorizonSeance(r,id))!==JSON.stringify(cal.contexte.horizon)||(papProgressionModeDuree(r,id)??null)!==(cal.contexte.modeDuree??null)||selection.some(c=>!papProgressionParametreAutorise(r,c.reference)))return non('calendrier_a_reexaminer');
     // Ne pas reconstruire toutes les semaines pour lire une seule cellule.
     const retouches=new Map(cal.retouches.filter(t=>t.semaine===semaine&&papProgressionRetoucheCompatible(cal,t,r,id)).map(t=>[papProgressionCle(t.reference),t.valeur]));
     const cles=new Set(actives.map(c=>papProgressionCle(c.reference)));
@@ -70,7 +91,7 @@ function papRenfoProgressionProjeterSemaine(r,id,semaine,options={}) {
     retouchesHorsCalendrier=structuredClone(cal.retouches.filter(t=>!papProgressionRetoucheCompatible(cal,t,r,id)));
     s.dureeCalculeeRetenue=null;s.statut='brouillon';
   }
-  return papRenfoProgressionBilanProjection(r,initiale,vue,s,semaine,{stable,bilanAReexaminer,retouchesHorsCalendrier,valeursProjetees,dureeCalculee:options.dureeCalculee===true});
+  return papRenfoProgressionBilanProjection(r,initiale,vue,s,demandee,{stable,bilanAReexaminer,retouchesHorsCalendrier,valeursProjetees,dureeCalculee:options.dureeCalculee===true});
 }
 // Calcul partagé de l'aperçu hebdomadaire et de l'objectif final.
 function papRenfoProgressionBilanProjection(r,initiale,vue,s,semaine,{stable,bilanAReexaminer=false,retouchesHorsCalendrier=[],valeursProjetees=[],dureeCalculee=false}){
@@ -81,8 +102,9 @@ function papRenfoProgressionBilanProjection(r,initiale,vue,s,semaine,{stable,bil
   if(variantes.length)for(const e of s.exercices)if(e.varianteAutorisee!==undefined&&papRenfoAutorisationVariante(s,e).etat!=='renseignee')delete e.varianteAutorisee;
   const calcul=papRenfoCalculDuree(vue,id);
   const dureeSouhaitee=papRenfoValeurSeance(vue,id,'duree').valeur;
-  if(!stable&&dureeCalculee&&(!calcul.complete||calcul.estimated||!papRenfoTempsValide(calcul.total)))return {ok:false,code:'duree_exacte_indisponible',seanceId:id,semaine};
-  const mode=papProgressionModeDuree(r,id),derivee=!stable&&(dureeCalculee||mode==='calculee');
+  const source=papProgressionSourceDuree(r,id),mode=source.mode,derivee=!stable&&mode==='calculee';
+  if(!stable&&!mode&&source.motif!=='duree_initiale_absente')return {ok:false,code:source.motif,seanceId:id,semaine};
+  if(!stable&&dureeCalculee&&!derivee)return {ok:false,code:'source_duree_incompatible',seanceId:id,semaine};
   const exacte=calcul.complete&&!calcul.estimated&&papRenfoTempsValide(calcul.total);
   const ligne=papRenfoBilanLigne(vue,s,stable?papRenfoDureePourProjection(r,id):derivee?(exacte?{valeur:String(calcul.total/60),secondes:calcul.total}:{valeur:''}):{valeur:dureeSouhaitee});
   if(derivee&&exacte)ligne.sourceDuree='calculee_projetee';
@@ -118,14 +140,15 @@ function papProgressionSignatureCalendrier(cal){
 // Transaction : un échec ne publie ni retenue ni calendrier modifié.
 function papRenfoProgressionRetenirCalendrier(r,id,{reexaminer=false,dureeCalculee=false}={}){
   const p=papProgressionCopie(r),s=papProgressionSeance(p,id),cal=s?.calendrier;
-  if(!cal||r.etat==='desactive'||typeof reexaminer!=='boolean'||typeof dureeCalculee!=='boolean')throw new Error('Calendrier indisponible');
-  const mode=papProgressionModeDuree(r,id);if(mode)dureeCalculee=mode==='calculee';
+  if(!cal||papRenfoProgressionMaintien(r,id)||r.etat==='desactive'||typeof reexaminer!=='boolean'||typeof dureeCalculee!=='boolean')throw new Error('Calendrier indisponible');
+  if(papRenfoCalendrierInitiales(r).some(x=>x.id===id))throw Error('Séance initiale à compléter ou retenir en Détaillée.');
+  const mode=papProgressionModeDuree(r,id);if(!mode)throw Error('Source de durée à préciser en Détaillée.');if(dureeCalculee&&mode!=='calculee')throw Error('Source de durée incompatible');dureeCalculee=mode==='calculee';
   if((mode??null)!==(cal.contexte.modeDuree??null))throw Error('Source de durée modifiée : recalculer le calendrier.');
-  const h=papProgressionSemaines(p.horizon);
+  const horizon=papRenfoProgressionHorizonSeance(r,id),h=papProgressionSemaines(horizon);
   if(!h.ok||h.semaines!==cal.semaines)throw new Error('Horizon incompatible avec les cellules du calendrier');
   const refs=cal.base.map(l=>l.reference),selection=papProgressionSelection(s,refs);
   const courant=papProgressionContexteCalcul(r,id,refs);
-  for(const c of selection){const v=papProgressionVerifierObjectif(r,p.horizon,c);if(!v.ok)throw new Error(v.code);if((c.fenetre&&c.fenetre.fin>h.semaines)||(c.semaineChangement&&c.semaineChangement>h.semaines))throw new Error('fenetre_incompatible');}
+  for(const c of selection){const v=papProgressionVerifierObjectif(r,horizon,c);if(!v.ok)throw new Error(v.code);if((c.fenetre&&c.fenetre.fin>h.semaines)||(c.semaineChangement&&c.semaineChangement>h.semaines))throw new Error('fenetre_incompatible');}
   const caduc=cal.aReexaminer||cal.bilanAReexaminer||cal.dureeInitiale!==papProgressionSignatureDuree(r,id)||JSON.stringify(courant)!==JSON.stringify(cal.contexte);
   if(caduc&&!reexaminer)throw new Error('Réexamen explicite requis');
   // Une base issue du stockage brut n'est pas une preuve de calcul.
@@ -151,6 +174,7 @@ function papRenfoProgressionRetenirCalendrier(r,id,{reexaminer=false,dureeCalcul
   for(let w=2;w<=cal.semaines;w++){
     const projection=papRenfoProgressionProjeterSemaine(vue,id,w,{references:refs,dureeCalculee});
     if(!projection.ok)throw new Error(projection.code);
+    if(dureeCalculee&&projection.bilan.dureeSecondes===null)throw new Error('duree_exacte_indisponible');
     for(const v of projection.variantesProjetees??[]){
       const depart=variantesPrecedentes.get(v.occurrenceId);
       if(depart!==v.id)problemes.push({code:'changement_variante_a_examiner',reference:{seanceId:id,parametre:'exercice.variante',occurrenceId:v.occurrenceId},semaine:w,depart,valeur:v.id});
@@ -180,8 +204,9 @@ function papRenfoProgressionLireRetenue(r,id){
   const p=papProgressionPlan(r),s=p&&papProgressionSeance(p,id),initiale=r.seances.find(x=>x.id===id);
   const disponible=!!initiale&&papRenfoSeancePrescriptible(r,initiale);
   const obj=s?.retenueObjectifs,cal=s?.calendrier,ret=s?.retenueCalendrier;
-  const objectifsValides=!!obj&&r.etat!=='desactive'&&!papRenfoProgressionComparerSources(r,obj.sources).aReexaminer;
-  const calendrierValide=objectifsValides&&!s.aReexaminer&&!!ret&&!!cal&&!cal.aReexaminer&&!cal.bilanAReexaminer&&cal.dureeInitiale===papProgressionSignatureDuree(r,id)&&ret.signature===papProgressionSignatureCalendrier(cal)&&JSON.stringify(p.horizon)===JSON.stringify(cal.contexte.horizon)&&!papRenfoProgressionComparerSources(r,cal.sources).aReexaminer;
+  const mode=papProgressionModeDuree(r,id);
+  const objectifsValides=!!obj&&r.etat!=='desactive'&&(!s.modeDuree||s.modeDuree===mode)&&obj.references.every(ref=>papProgressionParametreAutorise(r,ref))&&!papRenfoProgressionComparerSources(r,obj.sources).aReexaminer;
+  const calendrierValide=objectifsValides&&!papRenfoCalendrierInitiales(r).some(x=>x.id===id)&&!!mode&&!s.aReexaminer&&!!ret&&!!cal&&mode===(cal.contexte.modeDuree??null)&&ret.dureeCalculee===(mode==='calculee')&&!cal.aReexaminer&&!cal.bilanAReexaminer&&cal.dureeInitiale===papProgressionSignatureDuree(r,id)&&ret.signature===papProgressionSignatureCalendrier(cal)&&JSON.stringify(papRenfoProgressionHorizonSeance(r,id))===JSON.stringify(cal.contexte.horizon)&&!papRenfoProgressionComparerSources(r,cal.sources).aReexaminer;
   return {initialePrescriptible:disponible,objectifsValides,calendrierValide:!!calendrierValide,
     objectifs:objectifsValides?structuredClone(obj.references):[],calendrier:calendrierValide?structuredClone(ret):null};
 }
@@ -189,7 +214,7 @@ function papRenfoProgressionLireRetenue(r,id){
 // publié, aucune retouche existante écrasée. Sans source fiable, pas de faux total.
 function papRenfoProgressionApercuFinal(r,{convertirMois=false}={}){
   const p=papProgressionPlan(r);
-  if(!p?.horizon||r.etat==='desactive')return {ok:false,code:'plan_indisponible'};
+  if(!p?.horizon||r.etat==='desactive'||papRenfoProgressionHorizonsManquants(r).length)return {ok:false,code:'plan_indisponible'};
   // Les cibles simples décrivent un état final, sans semaine de changement
   // inventée et sans conversion mois/semaines. Pas de calendrier, même caché.
   const actifs=p.seances.filter(s=>r.seances.some(x=>x.id===s.seanceId));
@@ -198,8 +223,8 @@ function papRenfoProgressionApercuFinal(r,{convertirMois=false}={}){
     const seances=r.seances.map(initiale=>{
       const id=initiale.id,plan=papProgressionSeance(p,id),s=structuredClone(initiale),vue={...r,seances:[s]};delete vue.progression;
       const valeursProjetees=[];
-      for(const c of plan?.cibles??[]){
-        const src=papRenfoProgressionLireSource(r,c.reference),controle=papProgressionVerifierObjectif(r,p.horizon,c);
+      for(const c of (papRenfoProgressionMaintien(r,id)?[]:plan?.cibles??[])){
+        const src=papRenfoProgressionLireSource(r,c.reference),controle=papProgressionVerifierObjectif(r,papRenfoProgressionHorizonSeance(r,id),c);
         if(!controle.ok||src.etat!=='renseigne')return {ok:false,code:controle.ok?'depart_indisponible':controle.code,seanceId:id,semaine:null};
         papRenfoProgressionAppliquerValeur(s,c.reference,c.cible,r);
         valeursProjetees.push({reference:structuredClone(c.reference),valeur:c.cible,personnalisee:false});
@@ -214,15 +239,16 @@ function papRenfoProgressionApercuFinal(r,{convertirMois=false}={}){
   }
   // Si le calcul a besoin de semaines et l'horizon est en mois, la conversion
   // doit être explicitement demandée (ou déjà matérialisée par un calendrier).
-  if(p.horizon.unite==='mois'&&!convertirMois&&actifs.some(s=>s.cibles.length&&!s.calendrier))return {ok:false,code:'conversion_semaines_a_confirmer'};
+  if(!convertirMois&&actifs.some(s=>s.cibles.length&&!s.calendrier&&papRenfoProgressionHorizonSeance(r,s.seanceId)?.unite==='mois'))return {ok:false,code:'conversion_semaines_a_confirmer'};
   const h=papProgressionSemaines(p.horizon);
   if(!h.ok)return {ok:false,code:h.code};
   const vue=structuredClone(r),problemes=[];let echecCalcul=false;
   for(const s of vue.seances){
     const plan=papProgressionSeance(vue.progression,s.id);
-    if(!plan?.cibles.length||plan.calendrier)continue;
-    const g=papRenfoProgressionGenererCalendrier(vue,s.id);
-    if(!g.ok)echecCalcul=true;
+    if(!plan?.cibles.length||plan.calendrier||papRenfoProgressionMaintien(vue,s.id))continue;
+    const g=papRenfoProgressionCalculerCalendrier(vue,s.id);
+    if(g.ok)papProgressionPublierCalendrier(vue,s.id,g.contexte,g.semaines,g.lignes);
+    else echecCalcul=true;
     for(const d of g.problemes??[])problemes.push({...d,seanceId:s.id});
   }
   const final=papRenfoProgressionBilanSemaine(vue,h.semaines);

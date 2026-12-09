@@ -113,7 +113,7 @@ with sync_playwright() as pw:
         click(tabs[1]);click(bottom[0]);verify_chevrons(0)
         check(page.locator('#papRenfoShowSummary').evaluate('e=>document.activeElement===e'),'repli bas focus fin Synthétique')
         check(val('JSON.stringify(papRenfoState())')==before and val('[dirty,report]')==doc,'replis et navigation basse préservent données et cibles')
-        check(page.locator('#papRenfoDeactivate').inner_text()=='Exclure de la prescription' and page.locator('#papRenfoResetTop').inner_text()=='Réinitialiser le renforcement','libellés actions explicites')
+        check(page.locator('#papRenfoDeactivate').inner_text()=='Exclure de la prescription' and page.locator('#papRenfoResetTop').inner_text()=='Réinitialiser' and page.locator('#papRenfoResetTop').get_attribute('aria-label')=='Réinitialiser le renforcement','libellés actions explicites')
         check(val('getComputedStyle(document.querySelector("#papRenfoDetailToggle"),"::before").content')=='none','ancien chevron décoratif supprimé')
         check(val('document.querySelector("#papStrengthV19").scrollWidth<=document.querySelector("#papStrengthV19").clientWidth+1'),'pas de débordement final')
         # Contrôle de visibilité et largeur dans la vue longue après changement.

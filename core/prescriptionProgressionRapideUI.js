@@ -1,12 +1,37 @@
+// Retour commun des copies de synthèse. Aucun état de prescription modifié.
+const papCopieFeedbacks=new WeakMap();
+async function papCopierAvecFeedback(b,texte,status,actif=()=>true){
+  const precedent=papCopieFeedbacks.get(b);
+  if(precedent){clearTimeout(precedent.timer);precedent.restaurer();}
+  const etat={};papCopieFeedbacks.set(b,etat);
+  const label=b.textContent,style=b.getAttribute('style'),live=b.getAttribute('aria-live');
+  etat.restaurer=()=>{b.textContent=label;b.classList.remove('pv-copy-success');if(style===null)b.removeAttribute('style');else b.setAttribute('style',style);if(live===null)b.removeAttribute('aria-live');else b.setAttribute('aria-live',live);};
+  const courant=()=>papCopieFeedbacks.get(b)===etat&&b.isConnected&&actif();
+  status.textContent='';
+  try{
+    if(!navigator.clipboard?.writeText)throw new Error('Presse-papiers indisponible');
+    const contenu=typeof texte==='function'?texte():texte;
+    await navigator.clipboard.writeText(contenu);
+    if(!courant())return;
+    const rect=b.getBoundingClientRect();
+    b.style.boxSizing='border-box';b.style.width=rect.width+'px';b.style.height=rect.height+'px';
+    b.setAttribute('aria-live','polite');b.classList.add('pv-copy-success');b.textContent='✓ Copié';
+    etat.timer=setTimeout(()=>{if(papCopieFeedbacks.get(b)===etat){etat.restaurer();papCopieFeedbacks.delete(b);}},2000);
+  }catch{
+    if(courant())status.textContent='Copie non disponible. Sélectionner le texte puis utiliser Copier.';
+  }
+}
 // 7.4b-2 : contrôleur de présentation du Progressif rapide Renforcement.
 // Aucun état métier parallèle : seules les saisies non appliquées et l'ouverture
 // de la bulle sont locales. Les mutations passent par le modèle Progressif.
 // P1c final : le bleu signale une saisie techniquement enregistrable et modifiée.
 // Aucune mutation ni validation du plan lors du contrôle visuel.
 // Réutiliser la fenêtre métier existante ; aucun état de progression parallèle.
+// Formateur commun des bilans de calendrier : secondes canoniques, affichage min/s.
+function papProgressionFormatTemps(v){if(v==null)return 'À préciser';const n=Math.round(v);return (Math.abs(v-n)>1e-7?'≈ ':'')+Math.floor(n/60)+' min'+(n%60?' '+n%60+' s':'');}
 function papRenfoDebutCible(c){return c?.semaineChangement??c?.fenetre?.debut??2;}
 function papRenfoChoixDebut(r,ref,valeur,debut,ancien){
-  const spec=PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre],qual=['choix','texte'].includes(spec.type),h=papProgressionSemaines(papProgressionPlan(r)?.horizon);
+  const spec=PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre],qual=['choix','texte'].includes(spec.type),h=papRenfoProgressionSemainesSeance(r,ref.seanceId);
   const choix={methode:'cible',cible:valeur};
   if(debut===''){if(ancien?.fenetre)choix.fenetre=ancien.fenetre;if(ancien?.semaineChangement)choix.semaineChangement=ancien.semaineChangement;else if(qual&&!ancien?.fenetre&&valeur!==papRenfoProgressionLireSource(r,ref).valeur&&valeur!==ancien?.cible)choix.semaineChangement=2;return choix;}
   const w=Number(debut||2);
@@ -15,7 +40,7 @@ function papRenfoChoixDebut(r,ref,valeur,debut,ancien){
   else if(w>2){choix.fenetre={debut:w,fin:h.semaines};}
   return choix;
 }
-function papRenfoSelectDebut(r,values){return papProgressionSelectDebut(papProgressionPlan(r)?.horizon,values);}
+function papRenfoSelectDebut(r,values,id){return papProgressionSelectDebut(id?papRenfoProgressionHorizonSeance(r,id):papProgressionPlan(r)?.horizon,values);}
 function papProgressionSelectDebut(horizon,values){
   const h=papProgressionSemaines(horizon),select=document.createElement('select');select.dataset.papProgressionDebut='';select.setAttribute('aria-label','Début de progression');
   const mixed=new Set(values).size>1;if(mixed)select.append(new Option('Divers — conserver',''));
@@ -54,28 +79,66 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   const horizon=$('papRenfoProgressionHorizon'),unite=$('papRenfoProgressionUnit'),info=$('papRenfoProgressionInfo');
   const modes=$('papRenfoProgressionModes');
   const horizonActions=$('papRenfoHorizonActions'),horizonFeedback=$('papRenfoHorizonFeedback'),horizonError=$('papRenfoProgressionHorizonError'),horizonClear=$('papRenfoHorizonClear');
-  function horizonPending(){const h=papProgressionPlan(lireEtat())?.horizon;return horizon.value!==String(h?.valeur??'')|| (!!h&&unite.value!==h.unite);}
-  function afficherHorizon(){horizon.dataset.pending=String(horizonPending());horizonClear.disabled=!papProgressionPlan(lireEtat())?.horizon&&!horizon.value;let pret=false;try{pret=!horizon.validity.badInput&&!!horizon.value.trim()&&papProgressionHorizon({...lireEtat()},{valeur:Number(horizon.value),unite:unite.value});}catch(e){}papRenfoOkSaisie($('papRenfoProgressionSetHorizon'),pret);}
+  // Portée de la commande principale : séance sélectionnée, brouillons indépendants.
+  const horizonDrafts=new Map();let horizonScope=null;
+  const localHorizon=()=>lireEtat().seances.length>1||!!papProgressionPlan(lireEtat())?.horizonsParSeanceRenfo;
+  const inputH=(id=horizonScope)=>papRenfoProgressionHorizonSeance(lireEtat(),id);
+  function horizonPending(){const h=inputH();return horizon.value!==String(h?.valeur??'')|| (!!h&&unite.value!==h.unite);}
+  function afficherHorizon(){horizon.dataset.pending=String(horizonPending());horizonClear.disabled=!inputH()&&!horizon.value;let pret=false;try{const h={valeur:Number(horizon.value),unite:unite.value};pret=!horizon.validity.badInput&&!!horizon.value.trim()&&horizonPending()&&(localHorizon()?papRenfoProgressionEnregistrerHorizonSeance({...lireEtat()},horizonScope,h):papProgressionHorizon({...lireEtat()},h));}catch(e){}papRenfoOkSaisie($('papRenfoProgressionSetHorizon'),pret);}
   function ouvrirHorizon(){horizonActions.hidden=false;afficherHorizon();}
-  function restaurerHorizon(){const h=papProgressionPlan(lireEtat())?.horizon;horizon.value=h?.valeur??'';unite.value=h?.unite??'semaines';afficherHorizon();}
-  function terminerHorizon(message){papRenfoGarderRepere(horizon,()=>{restaurerHorizon();horizonActions.hidden=true;horizonError.textContent='';refresh();horizonFeedback.textContent=message;horizonFeedback.focus({preventScroll:true});});}
+  function restaurerHorizon(){const h=inputH();horizon.value=h?.valeur??'';unite.value=h?.unite??'semaines';afficherHorizon();}
+  function feedbackHorizon(message,enregistre=false){horizonFeedback.textContent=message;horizonFeedback.dataset.enregistre=String(enregistre);}
+  function terminerHorizon(message,enregistre=false){papRenfoGarderRepere(horizon,()=>{horizonDrafts.delete(horizonScope);restaurerHorizon();horizonActions.hidden=true;horizonError.textContent='';examen=null;refresh();feedbackHorizon(message,enregistre);horizonFeedback.focus({preventScroll:true});});}
+  function syncHorizon(r,s){
+    const id=s?.id??null,changed=horizonScope!==id;for(const k of horizonDrafts.keys())if(!r.seances.some(x=>x.id===k))horizonDrafts.delete(k);
+    if(horizonScope!==id){if(horizonScope&&r.seances.some(x=>x.id===horizonScope)&&horizonPending())horizonDrafts.set(horizonScope,{valeur:horizon.value,unite:unite.value});horizonScope=id;signatureHorizon=null;}
+    const sig=JSON.stringify([id,inputH()]);
+    if(sig!==signatureHorizon){signatureHorizon=sig;restaurerHorizon();horizonActions.hidden=true;horizonError.textContent='';const d=horizonDrafts.get(id);if(d){horizonDrafts.delete(id);horizon.value=d.valeur;unite.value=d.unite;horizonActions.hidden=false;feedbackHorizon('');}else feedbackHorizon(inputH()?'✓ Durée enregistrée':'',!!inputH());}
+    horizon.previousElementSibling.textContent='Durée du plan'+(r.seances.length>1&&s?' — '+(s.nom||'Séance '+(r.seances.indexOf(s)+1)):'');
+    afficherHorizon();return changed;
+  }
 
   let ouvert=false,detaille=false,simpleComplet=false,dernierProgressif='rapide',signatureHorizon=null,sequence=0;
   const simpleChevron=$('papRenfoSimpleChevron');
   const review=$('papRenfoProgressionReview'),reviewBody=$('papRenfoProgressionReviewBody'),reviewActions=$('papRenfoProgressionReviewActions'),reviewStatus=$('papRenfoProgressionReviewStatus'),validate=$('papRenfoProgressionValidate'),discard=$('papRenfoProgressionDiscardDrafts');
   let examen=null;
   const simpleValidate=$('papRenfoValidateSimple'),simpleStatus=$('papRenfoPlanStatusSimple'),objectifsSeuls=$('papRenfoObjectifsSeuls');
-  let repliCalendrier=null, correctionCommune=null;
+  let repliCalendrier=null, correctionCommune=null, correctionInitiale=null;
+  const maintienButton=document.createElement('button');maintienButton.type='button';maintienButton.id='papRenfoRetainMaintien';maintienButton.className='pv-dose-action';maintienButton.setAttribute('data-pap-progression-preparation','');maintienButton.hidden=true;simpleValidate.before(maintienButton);
+  function prochaineSeance(){const r=lireEtat();return r.seances.find(s=>s.id!==lireSeance()?.id&&!papRenfoProgressionMaintien(r,s.id)&&!papRenfoProgressionLireRetenue(r,s.id).objectifsValides&&!papRenfoCalendrierInitiales(r).some(x=>x.id===s.id));}
+  function allerSuivante(){const n=prochaineSeance();if(!n)return false;const b=[...$('papRenfoSessionTabs').querySelectorAll('[data-pap-session-id]')].find(x=>x.dataset.papSessionId===n.id);if(!b)return false;b.click();papRenfoVisibiliteMinimale(b);return true;}
+  maintienButton.addEventListener('click',()=>{try{const pending=saisiesEnCours();if(pending.enCours||pending.horizonModifie)throw Error('Enregistrer ou abandonner les saisies en cours.');papRenfoProgressionRetenirMaintien(lireEtat(),lireSeance().id);refresh();if(!allerSuivante()){const cal=$('papRenfoAdvancedCalendar');cal.open=true;calendrier.render();}}catch(e){review.hidden=false;reviewStatus.textContent=e.message;}});
   const reviewAnchor=document.createComment('Position initiale examen Progressif');review.before(reviewAnchor);
   const champs=[],brouillons=new Map();
-  const modeDuree=$('papRenfoDurationMode'),modeNote=$('papRenfoDurationModeNote');
-  modeDuree.addEventListener('change',()=>{
-    const r=lireEtat(),s=lireSeance(),old=papProgressionModeDuree(r,s.id),mode=modeDuree.value;
-    if(!mode||saisiesEnCours().enCours){modeDuree.value=old??'';modeNote.textContent='Terminer les saisies avant de changer la source de durée.';return;}
-    const plan=papProgressionPlan(r)?.seances.find(x=>x.seanceId===s.id);
-    if((old||plan?.cibles.some(c=>!papProgressionModeAutorise(mode,c.reference.parametre))||plan?.calendrier)&&!window.confirm('Changer la source de durée de cette séance ? Les cibles et retouches incompatibles seront conservées mais non appliquées ; le calendrier devra être recalculé et examiné.')){modeDuree.value=old??'';return;}
-    try{papProgressionModifierModeDuree(r,s.id,mode);refresh();}catch(e){modeDuree.value=old??'';modeNote.textContent=e.message;}
-  });
+  const modeDuree=$('papRenfoDurationMode'),modeNote=$('papRenfoDurationModeNote'),modeCorrection=$('papRenfoDurationModeCorrection');
+  const sourceMessage=source=>({arbitrage_duree:'Arbitrer la durée en Détaillée.',retenue_initiale_requise:'Retenir la séance initiale en Détaillée.',ancienne_source_a_reexaminer:'Ancienne source à réexaminer : retenir la séance en Détaillée.',duree_initiale_absente:'Durée initiale à préciser en Détaillée.'})[source.motif]||'Séance initiale à vérifier.';
+  function motifInitial(x){
+    const m=x.manquants;
+    if(m.includes('arbitrage_duree'))return 'Arbitrer la durée en Détaillée.';
+    if(m.includes('frequence'))return 'Fréquence initiale à préciser en Détaillée.';
+    if(m.includes('duree')||m.includes('duree_initiale_absente'))return 'Durée initiale à préciser en Détaillée.';
+    if(m.includes('variante_autorisee'))return 'Autorisation de variante à réexaminer en Détaillée.';
+    return 'Retenir la séance initiale en Détaillée.';
+  }
+  function corrigerSource(id,depuisCalcul=ouvert||!!correctionInitiale?.retourProgressif){
+    const r=lireEtat(),x=papRenfoCalendrierInitiales(r).find(x=>x.id===id);
+    const source=papProgressionSourceDuree(r,id),m=x?.manquants??[source.motif];
+    const champ=m.includes('arbitrage_duree')?'papRenfoRetainSession':m.includes('frequence')?'papRenfoFrequency':m.includes('duree')||m.includes('duree_initiale_absente')?'papRenfoDuration':'papRenfoRetainSession';
+    allerChamp(id,champ,null,true);
+    correctionInitiale={seanceId:id,retourProgressif:depuisCalcul};afficherCorrection();
+    if(m.includes('arbitrage_duree')){const b=$('papRenfoDurationReport').querySelector('[data-renfo-arbitrage="accepter"]');if(b){papRenfoVisibiliteMinimale(b);b.focus({preventScroll:true});}}
+  }
+  function retourApresRetenueInitiale(){
+    if(!correctionInitiale||ouvert)return;
+    if(!correctionInitiale.retourProgressif){correctionInitiale=null;afficherCorrection();return;}
+    const manques=papRenfoCalendrierInitiales(lireEtat());
+    if(manques.length){corrigerSource(manques[0].id,true);return;}
+    correctionInitiale=null;correctionCommune=null;mode('rapide');
+    simpleValidate.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    if(!simpleValidate.disabled)simpleValidate.focus({preventScroll:true});
+    else{reviewStatus.tabIndex=-1;reviewStatus.focus({preventScroll:true});}
+  }
+  modeCorrection.addEventListener('click',()=>{const s=lireSeance();if(s)corrigerSource(s.id);});
   // Un seul éditeur de proximité au premier plan. Les autres saisies ouvertes
   // restent dans leur slot et peuvent être reprises ou appliquées ensemble.
   let champFlottant=null;
@@ -198,7 +261,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   const selectionCollective=slot=>[...slot.querySelectorAll('.pv-progression-collectif input[type=checkbox]:checked:not(:disabled)')].map(x=>x.value);
   const signatureCollective=(r,options)=>JSON.stringify(options.map(o=>[o.item.occurrenceId,o.eligibles,o.brouillons,o.protegees,o.refs.map(ref=>[papProgressionCle(ref),papRenfoProgressionLireSource(r,ref).signature,cible(r,ref)??null])]));
   const selectionModifiee=(a,b)=>JSON.stringify(a??[])!==JSON.stringify(b??[]);
-  const simple=c=>!c||c.reference.parametre!=='exercice.variante'&&c.methode==='cible'&&(!c.fenetre||c.fenetre.fin===papProgressionSemaines(papProgressionPlan(lireEtat())?.horizon).semaines);
+  const simple=c=>!c||c.reference.parametre!=='exercice.variante'&&c.methode==='cible'&&(!c.fenetre||c.fenetre.fin===papRenfoProgressionSemainesSeance(lireEtat(),c.reference.seanceId).semaines);
   // Une séance retirée conserve son historique métier, hors du plan actif.
   const plansActifs=r=>(papProgressionPlan(r)?.seances??[]).filter(p=>r.seances.some(s=>s.id===p.seanceId));
   const statut={en_preparation:'En préparation',retenu:'Retenu',a_reexaminer:'À réexaminer'};
@@ -216,6 +279,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
     if(!actif){ouvert=false;detaille=false;fermerTous();}
     const visible=ouvert&&actif;
     if(correctionCommune&&(!actif||visible||s?.id!==correctionCommune.seanceId))correctionCommune=null;
+    if(correctionInitiale&&(!actif||visible))correctionInitiale=null;
     actualiserFeedbackDosageCommun(visible);
     host.classList.toggle('pv-progression-active',visible);
     host.classList.toggle('pv-progression-simple-compact',visible&&!simpleComplet);
@@ -233,16 +297,17 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
     $('papRenfoBottomViews').hidden=!(initialOuvert||progressionOuverte);
     panel.hidden=!(visible||detaille);
     $('papRenfoProgressionAdvanced').hidden=!detaille;
-    const sig=JSON.stringify(p?.horizon??null);
-    if(sig!==signatureHorizon){signatureHorizon=sig;restaurerHorizon();horizonFeedback.textContent=p?.horizon?'Durée enregistrée':'';}
-    afficherHorizon();
+    const horizonScopeChanged=syncHorizon(r,s);
     synchroniserDynamiques(s,visible);
     const plan=s&&p?.seances.find(x=>x.seanceId===s.id);
     const state=plan&&papProgressionEtatSeance(r,s.id);
-    modeDuree.value=s?papProgressionModeDuree(r,s.id)??'':'';modeDuree.disabled=!visible||!s;modeDuree.previousElementSibling.textContent=(r.seances.length>1&&s?(s.nom||'Séance '+(r.seances.indexOf(s)+1))+' — ':'')+'Durée de séance : source de progression';
-    const suspended=plan?.ciblesSuspendues?.filter(c=>!papProgressionModeAutorise(plan.modeDuree,c.reference.parametre)).length??0;
-    modeNote.textContent=(modeDuree.value==='souhaitee'?'Temps des exercices constants dans le Progressif.':modeDuree.value==='calculee'?'Durée totale dérivée, non modifiable dans le Progressif.':'À choisir avant le calcul ou la retenue des objectifs.')+(suspended?' · '+suspended+' cible(s) conservée(s), non appliquée(s).':'');
-    info.textContent=plan?.cibles.length?`${plan.cibles.length} objectif(s) — ${statut[state.statut]}`:'';
+    const source=s?papProgressionSourceDuree(r,s.id):{mode:null};
+    modeDuree.textContent=source.mode==='calculee'?'calculée à partir des exercices':source.mode==='souhaitee'?'durée souhaitée':'source à préciser';
+    modeDuree.previousElementSibling.textContent=(r.seances.length>1&&s?(s.nom||'Séance '+(r.seances.indexOf(s)+1))+' — ':'')+'Durée de séance :';
+    const suspended=plan?.ciblesSuspendues?.filter(c=>c.sourceDureeSuspendue||!papProgressionModeAutorise(source.mode,c.reference.parametre)).length??0;
+    modeNote.textContent=(source.mode==='souhaitee'?'(temps des exercices constants).':source.mode==='calculee'?'(non modifiable directement).':sourceMessage(source))+(suspended?' · '+suspended+' cible(s) conservée(s), non appliquée(s).':'');
+    modeCorrection.hidden=!!source.mode||!s;
+    info.textContent=[...(r.seances.length>1&&p?.horizonsParSeanceRenfo?[r.seances.map((x,i)=>{const h=papRenfoProgressionHorizonSeance(r,x.id);return (x.nom||'Séance '+(i+1))+' : '+(h?h.valeur+' '+h.unite:'—');}).join(' · ')+(p.horizon?' · Calendrier commun : '+p.horizon.valeur+' semaines':'')]:[]),...(plan?.cibles.length?[`${plan.cibles.length} objectif(s) — ${statut[state.statut]}`]:[])].join(' · ');
     for(const champ of champs){
       const ref=s&&refPour(champ,s),spec=PAP_RENFO_PROGRESSION_REGISTRE[ref?.parametre||champ.parametre];
       const source=ref&&papRenfoProgressionLireSource(r,ref),c=ref&&cible(r,ref);
@@ -264,7 +329,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
       const label=`${description} — ${spec.libelle} : ${champ.depart.textContent} ${champ.affichage.textContent}${resume?.info?' — '+resume.info:''}`;
       champ.bouton.title=champ.editeur?'':resume?.info||description;champ.bouton.setAttribute('aria-label',label);
       champ.bouton.classList.toggle('pv-editor-draft',!!champ.editeur);
-      if(champ.editeur){const e=champ.editeur;const change=e.horizonSig!==JSON.stringify(p?.horizon??null)||e.signature!==source.signature||JSON.stringify(c??null)!==e.cible||e.options&&e.signatureCollective!==signatureCollective(r,choixCollectifs(r,s,ref.parametre,true));if(change){e.blocked=true;e.save.disabled=e.del.disabled=true;e.updateCollectif?.();papRenfoOkSaisie(e.save,false);e.error.textContent='Contexte modifié : fermer puis rouvrir cette cible pour la réexaminer.';}else e.updatePret?.();}
+      if(champ.editeur){const e=champ.editeur;const change=e.horizonSig!==JSON.stringify(papRenfoProgressionHorizonSeance(r,e.ref.seanceId))||e.signature!==source.signature||JSON.stringify(c??null)!==e.cible||e.options&&e.signatureCollective!==signatureCollective(r,choixCollectifs(r,s,ref.parametre,true));if(change){e.blocked=true;e.save.disabled=e.del.disabled=true;e.updateCollectif?.();papRenfoOkSaisie(e.save,false);e.error.textContent='Contexte modifié : fermer puis rouvrir cette cible pour la réexaminer.';}else e.updatePret?.();}
       if(accessible&&!champ.editeur&&brouillons.has(papProgressionCle(ref))&&!champs.some(x=>x.editeur&&papProgressionCle(x.editeur.ref)===papProgressionCle(ref)))ouvrir(champ,false);
     }
     if(!visible)fermerTous();
@@ -275,10 +340,10 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
     avance.ecarterSeancesRetirees(ids);calendrier.ecarterSeancesRetirees(ids);
     $('papRenfoAdvancedCalendar').hidden=!visible;const titreCalendrier=$('papRenfoAdvancedCalendar').querySelector('[data-calendar-title]');titreCalendrier.textContent='Calendrier proposé'+(p?.horizon?' — '+p.horizon.valeur+' '+p.horizon.unite:'');
     if(visible)calendrier.render();else {$('papRenfoAdvancedCalendar').open=false;calendrier.leave();}
-    simpleValidate.hidden=simpleStatus.hidden=objectifsSeuls.hidden=!visible;simpleValidate.textContent='Retenir le plan et calculer';
+    simpleValidate.hidden=simpleStatus.hidden=objectifsSeuls.hidden=!visible;maintienButton.hidden=!visible;simpleValidate.textContent='Retenir le plan et calculer';
     if(visible){
       const row=simpleValidate.closest('.pv-dose-temporal');if(review.previousElementSibling!==row)row.after(review);
-      if(!examen||examen.signature!==signatureExamen()||!examen.compactSimple)examiner(true,true);else verifierExamen();
+      if(horizonScopeChanged||!examen||examen.signature!==signatureExamen()||!examen.compactSimple)examiner(true,true);else verifierExamen();
     }else{
       if(review.previousSibling!==reviewAnchor)reviewAnchor.after(review);
       review.hidden=!detaille;
@@ -318,12 +383,12 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
     const actions=document.createElement('div');actions.className='pv-progression-actions';
     function action(texte,role){const b=document.createElement('button');b.type='button';b.textContent=texte;b.dataset.papProgressionAction=role;actions.append(b);return b;}
     const save=action('OK','save'),del=action('Effacer','delete'),cancel=action('Fermer','cancel');save.title='Enregistrer la cible';save.setAttribute('aria-label','Enregistrer la cible');
-    const horizonSig=JSON.stringify(papProgressionPlan(r)?.horizon??null);const compatible=!ancien||(ancien.signature===source.signature&&ancien.cible===JSON.stringify(c??null)&&ancien.horizonSig===horizonSig);
+    const horizonSig=JSON.stringify(papRenfoProgressionHorizonSeance(r,ref.seanceId));const compatible=!ancien||(ancien.signature===source.signature&&ancien.cible===JSON.stringify(c??null)&&ancien.horizonSig===horizonSig);
     const autreBrouillon=avance.hasDraft(papProgressionCle(ref));
     const editable=eligible&&simple(c)&&compatible&&!autreBrouillon;
     input.disabled=save.disabled=!editable;del.disabled=!c||autreBrouillon;del.hidden=commun;
     error.textContent=autreBrouillon?'Saisie en cours dans Avancé.':!compatible?'Contexte modifié : fermer puis rouvrir cette cible.':!eligible?'Départ ou contexte indisponible.':!simple(c)?'Cible avec modalités particulières : modifier dans le calendrier.':source.etat==='non_renseigne'?'Départ non renseigné : calcul impossible.':'';
-    const debut=papRenfoSelectDebut(r,commun?existantes.map(papRenfoDebutCible):[papRenfoDebutCible(c)]);if(ancien?.debut!==undefined)debut.value=ancien.debut;debut.disabled=!editable;
+    const debut=papRenfoSelectDebut(r,commun?existantes.map(papRenfoDebutCible):[papRenfoDebutCible(c)],ref.seanceId);if(ancien?.debut!==undefined)debut.value=ancien.debut;debut.disabled=!editable;
     const e={ref,debut,horizonSig,initialDebut:ancien?.initialDebut??debut.value,del,blocked:!compatible,signature:ancien?.signature??source.signature,cible:ancien?.cible??JSON.stringify(c??null),input,error,save,initial:ancien?.initial??input.value};champ.editeur=e;
     const line=document.createElement('div');line.className='pv-progression-edit-line';line.append(row,actions);champ.slot.replaceChildren(line,papRenfoLigneDebut(debut),error);
     if(commun){
@@ -364,11 +429,11 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
     save.addEventListener('click',()=>{
       if(save.disabled)return;const r=lireEtat(),s=lireSeance();
       if(!s||s.id!==ref.seanceId||papProgressionCle(refPour(champ,s))!==papProgressionCle(ref)||avance.hasDraft(papProgressionCle(ref))||papRenfoProgressionLireSource(r,ref).signature!==e.signature||JSON.stringify(cible(r,ref)??null)!==e.cible){error.textContent='Contexte modifié : réexaminer la cible.';save.disabled=true;return;}
-      try{if(!editable||e.blocked||input.validity.badInput||e.horizonSig!==JSON.stringify(papProgressionPlan(r)?.horizon??null)||!papProgressionParametreAutorise(r,ref))throw Error('Contexte non modifiable');
+      try{if(!editable||e.blocked||input.validity.badInput||e.horizonSig!==JSON.stringify(papRenfoProgressionHorizonSeance(r,ref.seanceId))||!papProgressionParametreAutorise(r,ref))throw Error('Contexte non modifiable');
         if(e.options&&signatureCollective(r,choixCollectifs(r,s,ref.parametre,true))!==e.signatureCollective){error.textContent='Contexte modifié : réexaminer les exercices concernés.';save.disabled=true;return;}
         const selection=e.options?new Set(selectionCollective(champ.slot)):null;
         const refs=selection?e.options.filter(o=>selection.has(o.item.occurrenceId)).flatMap(o=>o.refs):[ref];if(!refs.length)throw new Error();
-        const demandes=e.demandes(r,refs);const hw=papProgressionSemaines(papProgressionPlan(r)?.horizon);if(debut.value!==e.initialDebut&&hw.approximatif&&!window.confirm('Horizon en mois : '+hw.semaines+' semaines environ. Confirmer le début choisi ?'))return;
+        const demandes=e.demandes(r,refs);const hw=papRenfoProgressionSemainesSeance(r,ref.seanceId);if(debut.value!==e.initialDebut&&hw.approximatif&&!window.confirm('Horizon en mois : '+hw.semaines+' semaines environ. Confirmer le début choisi ?'))return;
         if(e.options&&papRenfoCiblesModifiees(r,demandes)){
           const plan=papProgressionPlan(r)?.seances.find(x=>x.seanceId===ref.seanceId);
           if((plan?.retenueObjectifs||plan?.retenueCalendrier)&&!window.confirm('Modifier les cibles sélectionnées ? Le plan progressif de cette séance devra être revalidé. La prescription initiale et les retouches sont conservées.'))return;
@@ -399,7 +464,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
           demandes.push(demande);
         }
       }
-      if(ouverts.some(c=>c.editeur.debut.value!==c.editeur.initialDebut)&&papProgressionSemaines(papProgressionPlan(r)?.horizon).approximatif&&!window.confirm('Confirmer la conversion approximative en semaines pour les débuts choisis ?'))return;
+      if(ouverts.some(c=>c.editeur.debut.value!==c.editeur.initialDebut)&&papRenfoProgressionSemainesSeance(r,lireSeance().id).approximatif&&!window.confirm('Confirmer la conversion approximative en semaines pour les débuts choisis ?'))return;
       if(!demandes.length||!papProgressionModifierCibles(r,demandes,{videsSeulement:true}))throw new Error('Aucune cible libre');
       for(const c of ouverts)fermer(c);afficherExercicesProgression(demandes.map(d=>d.reference));refresh();feedback.textContent=demandes.length+' cible(s) collective(s) enregistrée(s). Départs et cibles préexistantes conservés.';
     }catch(e){feedback.textContent=e.message==='Utiliser OK pour modifier les cibles existantes'?'Utiliser OK dans la case orange pour modifier les cibles existantes. Aucun changement effectué.':'Cibles collectives non appliquées : vérifier les valeurs et la sélection. Aucun départ modifié.';}
@@ -408,13 +473,13 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   // préparatoires ne changent pas les sorties existantes (étape 8).
   function saisiesEnCours(){
     const enCours=[...brouillons.values()].some(b=>b.raw!==b.initial||b.debut!==b.initialDebut||selectionModifiee(b.selection,b.initialSelection))||champs.some(c=>c.editeur&&(c.editeur.input.value!==c.editeur.initial||c.editeur.debut.value!==c.editeur.initialDebut||selectionModifiee(selectionCollective(c.slot),c.editeur.initialSelection)));
-    const horizonModifie=horizonPending();
+    const horizonModifie=horizonPending()||horizonDrafts.size>0;
     return {enCours:!!enCours||avance.pending()||calendrier.pending(),horizonModifie};
   }
   const signatureExamen=()=>JSON.stringify(lireEtat());
   function fermerExamen(){examen=null;$('papRenfoProgressionCloseReview').hidden=false;delete reviewBody.dataset.examen;reviewBody.hidden=true;reviewActions.hidden=true;reviewBody.replaceChildren();reviewStatus.textContent='';validate.disabled=true;discard.hidden=true;}
   function etatGlobal(){
-    const r=lireEtat(),plans=plansActifs(r).filter(s=>s.cibles.length||s.consignes);
+    const r=lireEtat(),plans=plansActifs(r).filter(s=>!papRenfoProgressionMaintien(r,s.seanceId)&&(s.cibles.length||s.consignes));
     const etats=plans.map(s=>papProgressionEtatSeance(r,s.seanceId));
     return !plans.length?'':etats.some(e=>e.statut==='a_reexaminer')?'Plan à réexaminer.':etats.every(e=>e.statut==='retenu'&&e.retenueObjectifs?.references.length===e.cibles.length)?'Plan retenu.':'Plan en préparation.';
   }
@@ -422,7 +487,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   // Le raccourci ne change pas les conditions de retenue métier : les cas
   // complexes, départs absents et calendriers conservés gardent l'examen explicite.
   function directPossible(r){
-    const actifs=plansActifs(r),plans=actifs.filter(s=>s.cibles.length||s.consignes);
+    const actifs=plansActifs(r).filter(s=>!papRenfoProgressionMaintien(r,s.seanceId)),plans=actifs.filter(s=>s.cibles.length||s.consignes);
     return r.etat!=='desactive'&&plans.length>0&&plans.every(s=>s.cibles.length>0)&&
       actifs.every(s=>!s.calendrier&&s.cibles.every(c=>simple(c)&&papRenfoProgressionLireSource(r,c.reference).etat==='renseigne'));
   }
@@ -433,7 +498,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   }
   function preparerRetenue(r,preserver=false){
     const copie=structuredClone(r);
-    for(const s of plansActifs(copie).filter(s=>s.cibles.length)){if(!s.modeDuree)throw Error('Choisir la source de durée de chaque séance progressive.');if(preserver){const ret=papRenfoProgressionLireRetenue(copie,s.seanceId),etat=papProgressionEtatSeance(copie,s.seanceId);if(ret.calendrierValide)continue;if(ret.objectifsValides&&etat.statut==='retenu'&&ret.objectifs.length===s.cibles.length&&s.cibles.every(c=>ret.objectifs.some(ref=>papProgressionCle(ref)===papProgressionCle(c.reference))))continue;}papProgressionRetenirObjectifs(copie,s.seanceId);}
+    for(const s of plansActifs(copie).filter(s=>s.cibles.length&&!papRenfoProgressionMaintien(copie,s.seanceId))){if(preserver){const ret=papRenfoProgressionLireRetenue(copie,s.seanceId),etat=papProgressionEtatSeance(copie,s.seanceId);if(ret.calendrierValide)continue;if(ret.objectifsValides&&etat.statut==='retenu'&&ret.objectifs.length===s.cibles.length&&s.cibles.every(c=>ret.objectifs.some(ref=>papProgressionCle(ref)===papProgressionCle(c.reference))))continue;}papProgressionRetenirObjectifs(copie,s.seanceId);}
     return copie;
   }
   function verifierExamen(){
@@ -443,19 +508,37 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
     validate.disabled=caduc||pending.enCours||pending.horizonModifie||!examen.ok||(!examen.explicite&&!directPossible(lireEtat()));
     reviewStatus.textContent=caduc?'Plan modifié : examiner à nouveau.':pending.enCours?'Enregistrer ou fermer les cibles modifiées avant validation.':pending.horizonModifie?'Appliquer la durée du plan avant validation.':examen.ok?(examen.explicite?'Aperçu à examiner.':etatGlobal()==='Plan retenu.'?'Objectifs retenus.':'Vérifier les objectifs avant retenue.'):'Points à vérifier avant validation.';
     if(ouvert&&examen.compactSimple){
-      const etat=etatGlobal(),retained=etat==='Plan retenu.'&&!pending.enCours&&!pending.horizonModifie&&!caduc;
+      const r=lireEtat(),id=lireSeance()?.id,maintenue=papRenfoProgressionMaintien(r,id),maintenable=!papRenfoProgressionEvolue(r,id),etat=etatGlobal(),initialesOk=!papRenfoCalendrierInitiales(r).length,retained=etat==='Plan retenu.'&&initialesOk&&!pending.enCours&&!pending.horizonModifie&&!caduc;
       simpleStatus.dataset.retained=String(retained);
-      simpleStatus.textContent=retained?'✓ Plan progressif retenu':etat==='Plan à réexaminer.'?'Plan progressif à réexaminer':etat?'Plan progressif en préparation':'Aucun objectif progressif retenu';
+      simpleStatus.textContent=retained?'✓ Plan progressif retenu':etat==='Plan retenu.'&&!initialesOk?'Objectifs retenus — séance initiale à vérifier':etat==='Plan à réexaminer.'?'Plan progressif à réexaminer':etat?'Plan progressif en préparation':'Aucun objectif progressif retenu';
       // Les objectifs seuls peuvent être préparés sans départ, mais le clic
       // combiné ne doit pas présenter une projection incomplète comme complète.
       objectifsSeuls.disabled=validate.disabled;
-      simpleValidate.disabled=validate.disabled||examen.departsManquants>0;
+      simpleValidate.disabled=validate.disabled||examen.departsManquants>0||!initialesOk;
+      maintienButton.hidden=!maintenable;
+      maintienButton.textContent=maintenue?'✓ Séance maintenue':'Retenir l’absence de progression';
+      maintienButton.classList.toggle('pv-retained',maintenue);
+      maintienButton.disabled=maintenue||!initialesOk||!papProgressionSemaines(papProgressionPlan(r)?.horizon).ok||pending.enCours||pending.horizonModifie||caduc;
+      const calcules=plansActifs(r).filter(q=>q.cibles.length&&!papRenfoProgressionMaintien(r,q.seanceId));
+      const toutesDecidees=r.seances.every(s=>papRenfoProgressionMaintien(r,s.id)||papRenfoProgressionLireRetenue(r,s.id).objectifsValides);
+      const planRetenu=retained&&toutesDecidees&&calcules.length>0&&calcules.every(q=>{const c=papProgressionLireCalendrier(r,q.seanceId);return !!c&&!c.aReexaminer&&!c.bilanAReexaminer&&q.cibles.every(t=>c.lignes.some(l=>papProgressionCle(l.reference)===papProgressionCle(t.reference)));});
+      simpleValidate.textContent=planRetenu?'✓ Plan progressif retenu':'Retenir le plan et calculer';
+      simpleValidate.classList.toggle('pv-retained',planRetenu);
+      if(planRetenu)simpleValidate.disabled=true;
+      if(maintenue){simpleStatus.textContent='✓ Séance maintenue';simpleStatus.dataset.retained='true';}
+      else if(retained&&!planRetenu){simpleStatus.textContent='Objectifs retenus — calendrier à calculer';simpleStatus.dataset.retained='false';}
+      // Ne pas masquer le calcul global lorsque la séance active est sans cible mais une autre évolue.
+      if(maintenable&&!calcules.length){simpleValidate.hidden=true;objectifsSeuls.hidden=true;}
+      else{simpleValidate.hidden=false;objectifsSeuls.hidden=false;}
+      for(const tab of $('papRenfoSessionTabs').querySelectorAll('[data-pap-session-id]')){const kept=papRenfoProgressionMaintien(r,tab.dataset.papSessionId);tab.classList.toggle('pv-maintained-tab',kept);tab.title=kept?'Séance maintenue':'';}
+
       const blocker=caduc||pending.enCours||pending.horizonModifie||!examen.ok;
       if(!blocker)reviewStatus.textContent=examen.departsManquants?'Compléter les départs et données nécessaires signalés avant de calculer le plan. Objectifs seuls reste possible.':'';
       // No permanent target recap in Simple; warnings and actual blocking states only.
       reviewBody.hidden=!reviewBody.childElementCount;
       reviewActions.hidden=discard.hidden;
       review.hidden=!blocker&&reviewBody.hidden;
+      if(maintenable&&!calcules.length&&initialesOk&&papProgressionSemaines(papProgressionPlan(r)?.horizon).ok&&!pending.enCours&&!pending.horizonModifie&&!caduc)review.hidden=true;
     }
   }
   const texte=(parent,tag,value)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;};
@@ -479,7 +562,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   // Une liste de manques issue des sources effectives et du calculateur existant,
   // commune au blocage, à l'alerte et au parcours de correction. Pas de règle de dose parallèle.
   function manquesDureeInitiale(r,plan){
-    if(plan?.modeDuree!=='calculee'||!plan.cibles.length)return [];
+    if(!plan||papProgressionModeDuree(r,plan.seanceId)!=='calculee'||!plan.cibles.length)return [];
     const details=[];papRenfoCalculDuree(r,plan.seanceId,details);
     const uniques=new Map();for(const d of details)uniques.set(d.reference?papProgressionCle(d.reference):d.champ||d.label,d);
     return [...uniques.values()];
@@ -507,7 +590,16 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   function afficherCorrection(){
     host.querySelectorAll('[data-pap-correction-manquante]').forEach(el=>el.removeAttribute('data-pap-correction-manquante'));
     const note=$('papRenfoCorrectionNote');note.hidden=true;
-    const ctx=correctionCommune,s=lireSeance();if(!ctx||ouvert||s?.id!==ctx.seanceId)return;
+    const s=lireSeance();
+    if(correctionInitiale&&!ouvert&&s){
+      const x=papRenfoCalendrierInitiales(lireEtat()).find(x=>x.id===s.id),m=x?.manquants??[];
+      note.hidden=false;note.textContent=x?motifInitial(x):correctionInitiale.retourProgressif?'Retenir cette séance type pour revenir au Progressif.':'Retenir cette séance type ou la prescription globale.';
+      const ids=m.includes('arbitrage_duree')?['papRenfoDuration']:m.includes('frequence')?['papRenfoFrequency']:m.includes('duree')||m.includes('duree_initiale_absente')?['papRenfoDuration']:['papRenfoRetainSession'];
+      for(const id of ids)$(id).setAttribute('data-pap-correction-manquante','');
+      if(m.includes('arbitrage_duree'))for(const b of $('papRenfoDurationReport').querySelectorAll('[data-renfo-arbitrage]'))b.setAttribute('data-pap-correction-manquante','');
+      return;
+    }
+    const ctx=correctionCommune;if(!ctx||ouvert||s?.id!==ctx.seanceId)return;
     const manques=manquesSeance(lireEtat(),s.id);note.hidden=false;note.textContent=manques.length?'Champs orange : à compléter pour le calcul du plan. Appliquer le dosage commun si nécessaire.':'Données nécessaires complétées.';
     for(const d of manques){
       const t=d.reference?cibleDepart(s,d.reference,communPourDepart(s,d.reference)):d.champ?$(d.champ):null;
@@ -544,7 +636,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   // Retour après enregistrement de la dernière donnée nécessaire, et non à chaque champ.
   function retourApresDosageCommun(seanceId){
     const ctx=correctionCommune;
-    if(!ctx||ouvert||ctx.seanceId!==seanceId||lireSeance()?.id!==seanceId)return;
+    if(correctionInitiale||!ctx||ouvert||ctx.seanceId!==seanceId||lireSeance()?.id!==seanceId)return;
     afficherCorrection();if(manquesSeance(lireEtat(),seanceId).length)return;
     correctionCommune=null;mode('rapide');
     if(!ouvert)return;
@@ -572,11 +664,12 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
     let ok=true,departsManquants=0;const alertes=[];
     const avertir=(parent,tag,value)=>{const e=texte(parent,tag,value);alertes.push(e);return e;};
     texte(reviewBody,'strong',(explicite?'Objectifs du plan — ':'Récapitulatif des objectifs — ')+(p?.horizon?`${p.horizon.valeur} ${p.horizon.unite}`:'durée à préciser'));
-    const actifs=plansActifs(r),plans=actifs.filter(s=>s.cibles.length||s.consignes);
+    const actifs=plansActifs(r).filter(s=>!papRenfoProgressionMaintien(r,s.seanceId)),plans=actifs.filter(s=>s.cibles.length||s.consignes);
     const retirees=(p?.seances??[]).filter(s=>!r.seances.some(x=>x.id===s.seanceId));
     if(retirees.length)avertir(reviewBody,'p',`${retirees.length} séance(s) retirée(s) : anciennes données conservées, hors du plan actif.`);
-    if(!plans.length){avertir(reviewBody,'p','Aucune cible enregistrée.');ok=false;}
+    if(!plans.length){if(!papRenfoProgressionMaintien(r,lireSeance()?.id))avertir(reviewBody,'p','Aucune cible enregistrée.');ok=false;}
     if(!p?.horizon){const line=avertir(reviewBody,'p','À compléter pour retenir le plan : durée du plan (puis OK).');raccourci(line,()=>allerChamp(null,'papRenfoProgressionHorizon'));ok=false;}
+    for(const id of new Set([...papRenfoProgressionHorizonsManquants(r),...horizonDrafts.keys()])){const s=r.seances.find(x=>x.id===id);if(!s)continue;const line=avertir(reviewBody,'p',(s.nom||'Séance '+(r.seances.indexOf(s)+1))+' : enregistrer la durée du plan (OK).');raccourci(line,()=>allerChamp(id,'papRenfoProgressionHorizon'),'Durée du plan');ok=false;}
     const avancePresent=actifs.some(s=>s.calendrier||s.cibles.some(c=>!simple(c)));
     if(actifs.some(s=>s.calendrier))avertir(reviewBody,'p','Objectifs seuls : annule la retenue du calendrier sans l’effacer. La retenue des étapes reste distincte.');
     if(avancePresent&&actifs.some(s=>s.cibles.some(c=>c.methode==='increment')))avertir(reviewBody,'p','Anciennes cibles incrémentales conservées : vérifier dans le calendrier avant retenue.');
@@ -586,14 +679,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
       if(state.consignes)texte(reviewBody,'p','Consignes de progression : '+state.consignes);
       if(!state.cibles.length){avertir(reviewBody,'p','Consignes seules : préciser les objectifs avant validation.');ok=false;}
       const nomSeance=r.seances.length>1?(s?.nom||'Séance '+(r.seances.indexOf(s)+1))+' — ':'';
-      const manqueFrequence=state.cibles.some(c=>c.reference.parametre==='seance.frequence'&&c.source.etat==='non_renseigne');
-      if(!state.initialePrescriptible&&(!compactSimple||!manqueFrequence||r.seances.length>1)){
-        const manquants=papRenfoVerifierSeance(r,plan.seanceId).manquants;
-        if(manquants.includes('frequence')&&!manqueFrequence){const line=avertir(reviewBody,'p',nomSeance+'Fréquence initiale à préciser pour utiliser la séance dans la prescription.');raccourci(line,()=>allerChamp(plan.seanceId,'papRenfoFrequency',null,true));}
-        else if(manquants.includes('duree')&&!manqueFrequence){const line=avertir(reviewBody,'p',nomSeance+'Durée initiale à préciser pour retenir la séance.');raccourci(line,()=>allerChamp(plan.seanceId,'papRenfoDuration',null,true));}
-        else if(!manqueFrequence||r.seances.length>1){const line=avertir(reviewBody,'p',nomSeance+'Séance initiale à vérifier en Détaillée : retenir le plan ne retient pas cette séance.');raccourci(line,()=>allerChamp(plan.seanceId,'papRenfoSessionCard',null,true),'Voir la séance');}
-      }
-      if(!plan.modeDuree){const line=avertir(reviewBody,'p',nomSeance+'À compléter pour retenir le plan : source de durée.');raccourci(line,()=>allerChamp(plan.seanceId,'papRenfoDurationMode'));ok=false;}
+      if(!papProgressionModeDuree(r,plan.seanceId))departsManquants++;
       if(!state.cibles.length)continue;
       const table=texte(reviewBody,'table','');table.className='pv-objectifs-review-table';table.setAttribute('aria-label','Objectifs de '+(s?.nom||'la séance'));
       const head=texte(texte(table,'thead',''),'tr','');
@@ -623,7 +709,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
             raccourci(line,()=>allerChamp(ref.seanceId,null,ref,false,commun));
           }
         }
-        if(p?.horizon&&['renseigne','non_renseigne'].includes(src.etat)){const v=papProgressionVerifierObjectif(r,p.horizon,c);if(!v.ok){ok=false;texte(avertissement(),'span',' '+msg(v.code)+'.');}}
+        const hLocal=papRenfoProgressionHorizonSeance(r,plan.seanceId);if(hLocal&&['renseigne','non_renseigne'].includes(src.etat)){const v=papProgressionVerifierObjectif(r,hLocal,c);if(!v.ok){ok=false;texte(avertissement(),'span',' '+msg(v.code)+'.');}}
       }
       for(const d of manquesDureeInitiale(r,plan)){
         const ref=d.reference;if(ref&&dejaSignales.has(papProgressionCle(ref)))continue;
@@ -641,6 +727,12 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
         line.className='pv-objectifs-review-warning';
         raccourci(line,()=>allerChamp(plan.seanceId,null,refs[0],false,commun));
       }
+    }
+    // Inclure les initiales sans cible et celles dont le calendrier n'est pas demandé.
+    if(plans.length||actifs.some(p=>p.calendrier)||!papRenfoProgressionEvolue(r,lireSeance()?.id))for(const x of papRenfoCalendrierInitiales(r)){
+      const s=r.seances.find(s=>s.id===x.id),nom=s.nom||'Séance '+(r.seances.indexOf(s)+1);
+      const line=avertir(reviewBody,'p',nom+' : '+motifInitial(x));line.className='pv-objectifs-review-warning';
+      raccourci(line,()=>corrigerSource(x.id),'Voir la séance');
     }
     if(explicite&&retirees.some(s=>s.cibles.length)){
       const historique=texte(reviewBody,'details','');texte(historique,'summary','Cibles des séances retirées (hors plan actif)');
@@ -673,13 +765,14 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   $('papRenfoProgressionCloseReview').addEventListener('click',()=>{fermerExamen();afficherRecapDirect();});
   discard.addEventListener('click',()=>{for(const c of champs)fermer(c);brouillons.clear();avance.discard();calendrier.discard();verifierExamen();});
   function retenirObjectifs(calculer=false){
-    verifierExamen();if(validate.disabled||!examen?.ok||(calculer&&examen.departsManquants>0))return;
+    verifierExamen();if(validate.disabled||!examen?.ok||(calculer&&(examen.departsManquants>0||papRenfoCalendrierInitiales(lireEtat()).length)))return;
     const r=lireEtat();
     try{const copie=preparerRetenue(r,calculer);
       // Publication atomique : aucune séance n'est retenue si une autre échoue.
       r.progression=copie.progression;fermerExamen();if(!ouvert)syntheseProgressive.ouvrir();refresh();
-      if(ouvert&&calculer){const cal=$('papRenfoAdvancedCalendar');repliCalendrier=null;cal.open=true;calendrier.render();calendrier.request(true);calendrier.reveal();cal.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
+      if(ouvert&&calculer){const cal=$('papRenfoAdvancedCalendar');repliCalendrier=null;cal.open=true;calendrier.render();calendrier.request(true);calendrier.reveal();if(!allerSuivante())cal.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});}
       else if(ouvert){
+        if(!papRenfoCalendrierInitiales(r).length&&allerSuivante())return;
         // Ancrer sur les commandes finales après mise à jour de la synthèse.
         $('papRenfoBottomViews').scrollIntoView({block:'end',inline:'nearest',behavior:'instant'});
         const rect=simpleStatus.getBoundingClientRect(),vv=window.visualViewport,haut=vv?.offsetTop??0,bas=haut+(vv?.height??window.innerHeight);
@@ -693,7 +786,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   host.addEventListener('input',verifierExamen);host.addEventListener('change',verifierExamen);
   toggle.addEventListener('click',()=>{if(!ouvert&&!detaille)papRenfoGarderRepere(toggle,()=>mode(dernierProgressif));});
   const avance=papRenfoInstallerObjectifsDetailles($('papRenfoProgressionAdvanced'),{lireEtat,lireSeance,lireNomExercice,suggestionsParametre,fermerMenus,refresh,verifierExamen,choixCollectifs,signatureCollective});
-  const calendrier=papRenfoInstallerCalendrier($('papRenfoAdvancedCalendar'),{lireEtat,lireSeance,lireNomExercice,fermerMenus,refresh,saisiesEnCours,suggestionsParametre,ouvrirMenu,verifierExamen,apresRetenue:()=>syntheseProgressive.ouvrir()});
+  const calendrier=papRenfoInstallerCalendrier($('papRenfoAdvancedCalendar'),{lireEtat,lireSeance,lireNomExercice,fermerMenus,refresh,saisiesEnCours,suggestionsParametre,ouvrirMenu,verifierExamen,sourceMessage,corrigerSource,motifInitial,apresRetenue:()=>syntheseProgressive.ouvrir()});
   $('papRenfoAdvancedCalendar').addEventListener('toggle',()=>{const open=ouvert&&$('papRenfoAdvancedCalendar').open;for(const id of ['papRenfoProgressionChevron','papRenfoBottomProgressionChevron']){const b=$(id);b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',(open?'Replier ':'Déplier ')+'le calendrier hebdomadaire');b.textContent=open?'▾':'▸';}});
   const syntheseProgressive=papRenfoInstallerSyntheseProgressive($('papRenfoProgressionSummary'),{lireEtat,lireNomExercice});
   const autreBouton=$('papRenfoOtherSummary'),noticeSynthese=$('papRenfoSummaryContextNotice'),initialePanel=$('papRenfoSummary'),progressivePanel=$('papRenfoProgressionSummary'),summaryToggle=$('papRenfoShowSummary');
@@ -717,7 +810,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
       // Primary initial; optional progressive beneath it.
       if(initialePanel.nextElementSibling!==progressivePanel)initialePanel.after(progressivePanel);
       const primary=syntheseInitiale.ouverte();if(!primary)autreSynthese=false;
-      const hasPlan=plansActifs(r).some(p=>p.cibles.length||p.calendrier||p.consignes);
+      const hasPlan=plansActifs(r).some(p=>p.cibles.length||p.calendrier||p.consignes||papRenfoProgressionMaintien(r,p.seanceId));
       syntheseProgressive.render(primary&&autreSynthese&&hasPlan,false,true);
       if(primary&&hasPlan){autreBouton.hidden=false;autreBouton.textContent=(autreSynthese?'Masquer':'Afficher aussi')+' la synthèse progressive';}
       if(primary&&autreSynthese&&hasPlan){if(progressivePanel.hidden){noticeSynthese.hidden=false;noticeSynthese.textContent='Aucun plan progressif retenu.';}else if(!progressivePanel.open)progressivePanel.open=true;}
@@ -741,7 +834,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   });
   $('papRenfoHideSummary').addEventListener('click',()=>{if(ouvert)actualiserSyntheses();});
   function mode(mode){
-    correctionCommune=null;
+    correctionCommune=null;correctionInitiale=null;
     if(lireEtat().etat==='desactive')return;
     if((mode==='rapide'&&ouvert)||(mode==='detaille'&&detaille))return;
     fermerMenus();fermerExamen();
@@ -764,10 +857,7 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   function navigation(destination,declencheur,depuisBas=false){
     // Accès bas au Progressif : retrouver volontairement le titre et les onglets hauts.
     // Les autres changements de vue et les éditeurs gardent leur repère historique.
-    if(depuisBas&&destination==='progressif'){
-      mode(dernierProgressif);toggle.focus({preventScroll:true});
-      host.querySelector('.pv-head').scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});return;
-    }
+    // Le bouton bas reste le repère visuel, comme le bouton haut.
     const id=destination==='synthetique'?'papRenfoShowSummary':destination==='initialDetaille'?'papRenfoBottomDetail':'papRenfoBottomProgression';
     papRenfoGarderRepere(declencheur,()=>mode(destination==='progressif'?dernierProgressif:destination),()=>depuisBas?$(id):declencheur,depuisBas);
   }
@@ -778,21 +868,22 @@ function papRenfoInstallerProgressifRapide(host, {lireEtat,lireSeance,definirDet
   });
   $('papRenfoProgressionBackRapid').addEventListener('click',()=>mode('rapide'));
   $('papRenfoProgressionBackSource').addEventListener('click',()=>mode('initialDetaille'));
+  horizon.addEventListener('pointerdown',ouvrirHorizon);
   for(const field of [horizon,unite]){
     field.addEventListener('focus',ouvrirHorizon);
-    for(const type of ['input','change'])field.addEventListener(type,()=>{ouvrirHorizon();horizonFeedback.textContent='';horizonError.textContent='';verifierExamen();});
+    for(const type of ['input','change'])field.addEventListener(type,()=>{ouvrirHorizon();feedbackHorizon('');horizonError.textContent='';verifierExamen();});
   }
   function enregistrerHorizon(){
-    try{if(!horizon.value.trim())throw new Error();papProgressionHorizon(lireEtat(),{valeur:Number(horizon.value),unite:unite.value});terminerHorizon('✓ Durée enregistrée');}
-    catch(e){horizonError.textContent='Préciser un nombre entier positif de semaines ou de mois.';}
+    try{if(!horizon.value.trim()||horizon.validity.badInput||horizonScope!==lireSeance()?.id)throw new Error();const h={valeur:Number(horizon.value),unite:unite.value};if(localHorizon()){const conversion=papProgressionSemaines(h);if(conversion.ok&&conversion.approximatif&&horizonPending()&&!window.confirm(`${h.valeur} mois ≈ ${conversion.semaines} semaines. Confirmer cette échéance ?`))return;papRenfoProgressionEnregistrerHorizonSeance(lireEtat(),horizonScope,conversion.ok&&conversion.approximatif?{valeur:conversion.semaines,unite:'semaines'}:h);}else papProgressionHorizon(lireEtat(),h);terminerHorizon('✓ Durée enregistrée',true);}
+    catch(e){horizonError.textContent=e.message||'Préciser un nombre entier positif de semaines ou de mois.';}
   }
   $('papRenfoProgressionSetHorizon').addEventListener('click',enregistrerHorizon);
-  horizonClear.addEventListener('click',()=>{const modifie=papProgressionEffacerHorizon(lireEtat());terminerHorizon(modifie?'Durée effacée — objectifs conservés, plan à réexaminer':'Durée non renseignée');});
+  horizonClear.addEventListener('click',()=>{const modifie=localHorizon()?papRenfoProgressionEnregistrerHorizonSeance(lireEtat(),horizonScope,null):papProgressionEffacerHorizon(lireEtat());terminerHorizon(modifie?'Durée effacée — objectifs conservés, plan à réexaminer':'Durée non renseignée');});
   $('papRenfoHorizonCancel').addEventListener('click',()=>terminerHorizon('Modification abandonnée'));
   horizon.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();enregistrerHorizon();}});
   horizon.closest('.pv-progression-horizon').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();terminerHorizon('Modification abandonnée');}});
   host.addEventListener('keydown',event=>{if(event.key==='Escape'){if(host.querySelector('.pv-progression-slot [data-pv-help][aria-expanded="true"]'))return;const c=champs.find(x=>x.slot.contains(event.target));if(c?.editeur){event.preventDefault();fermer(c,true);}}});
-  return {refresh,appliquerCollectifs,retourApresDosageCommun,retourApresSaisie,basculerSynthese,actualiserSyntheses,avantRenduExercices:nettoyerDynamiques,reset(){correctionCommune=null;fermerTous();brouillons.clear();avance.reset();calendrier.reset();repliCalendrier=null;syntheseProgressive.reset();syntheseSimpleOuverte=false;autreSynthese=false;ouvert=false;detaille=false;simpleComplet=false;dernierProgressif='rapide';modes.hidden=true;signatureHorizon=null;horizonActions.hidden=true;horizonFeedback.textContent='';horizonError.textContent='';refresh();}};
+  return {refresh,appliquerCollectifs,retourApresDosageCommun,retourApresSaisie,retourApresRetenueInitiale,corrigerSource,basculerSynthese,actualiserSyntheses,avantRenduExercices:nettoyerDynamiques,reset(){correctionCommune=null;correctionInitiale=null;fermerTous();brouillons.clear();avance.reset();calendrier.reset();repliCalendrier=null;syntheseProgressive.reset();syntheseSimpleOuverte=false;autreSynthese=false;ouvert=false;detaille=false;simpleComplet=false;dernierProgressif='rapide';modes.hidden=true;signatureHorizon=null;horizonScope=null;horizonDrafts.clear();horizonActions.hidden=true;horizonFeedback.textContent='';horizonError.textContent='';refresh();}};
 }
 
 // 7.5c-2a : édition détaillée des objectifs, même plan que le Rapide.
@@ -939,7 +1030,7 @@ function papRenfoInstallerObjectifsDetailles(panel,{lireEtat,lireSeance,lireNomE
     const input=node('input');input.type='number';input.step='1';input.min=String(PAP_RENFO_PROGRESSION_REGISTRE[d.param].min);input.value=d.raw;input.dataset.collectiveValue='';input.dataset.papProgressionSuggestions=JSON.stringify(suggestionsParametre(d.param)||[]);
     const vLabel=node('label',undefined,'pv-advanced-field');vLabel.append(node('span','Cible commune'),input);fields.append(pLabel,vLabel);
     const opts=choixCollectifs(r,s,d.param),group=node('div',undefined,'pv-progression-collectif');group.setAttribute('role','group');group.setAttribute('aria-label','Exercices concernés par le dosage commun');
-    const context=()=>JSON.stringify([s.id,papProgressionPlan(lireEtat())?.horizon??null,signatureCollective(lireEtat(),choixCollectifs(lireEtat(),lireSeance(),d.param))]);
+    const context=()=>JSON.stringify([s.id,papRenfoProgressionHorizonSeance(lireEtat(),s.id),signatureCollective(lireEtat(),choixCollectifs(lireEtat(),lireSeance(),d.param))]);
     const err=node('div',undefined,'pv-progression-error');err.setAttribute('role','status');
     const save=button('Appliquer aux cibles vides',()=>{
       if(lireSeance()?.id!==s.id||context()!==d.signature){err.textContent='Contexte modifié : fermer puis rouvrir le dosage commun.';save.disabled=true;return;}
@@ -953,7 +1044,7 @@ function papRenfoInstallerObjectifsDetailles(panel,{lireEtat,lireSeance,lireNomE
     });save.dataset.collectiveApply='';
     const cancel=button('Fermer',()=>{collectifs.delete(s.id);reRender();});
     const update=()=>{const caduc=context()!==d.signature;save.disabled=caduc||!d.selection.length||!d.raw.trim()||d.invalid;papRenfoOkSaisie(save,!save.disabled&&papRenfoCiblesModifiees(lireEtat(),opts.filter(o=>d.selection.includes(o.item.occurrenceId)).flatMap(o=>o.refs).map(reference=>({reference,choix:{methode:'cible',cible:Number(d.raw)}})),{videsSeulement:true}));param.disabled=!!(d.raw!==''||d.selection.length||d.invalid);if(caduc)err.textContent='Contexte modifié : fermer puis rouvrir le dosage commun.';notify();};
-    param.addEventListener('change',()=>{if(param.disabled)return;d.param=param.value;d.signature=JSON.stringify([s.id,papProgressionPlan(lireEtat())?.horizon??null,signatureCollective(lireEtat(),choixCollectifs(lireEtat(),s,d.param))]);reRender();});
+    param.addEventListener('change',()=>{if(param.disabled)return;d.param=param.value;d.signature=JSON.stringify([s.id,papRenfoProgressionHorizonSeance(lireEtat(),s.id),signatureCollective(lireEtat(),choixCollectifs(lireEtat(),s,d.param))]);reRender();});
     input.addEventListener('input',()=>{d.raw=input.value;d.invalid=input.validity.badInput;update();});
     for(const o of opts){const l=node('label'),check=node('input');check.type='checkbox';check.value=o.item.occurrenceId;check.disabled=!o.refs.length;check.checked=!check.disabled&&d.selection.includes(check.value);const txt=node('span',(lireNomExercice(o.item)||o.item.id)+(!o.refs.length?' — cibles ou saisies protégées':o.refs.length<o.eligibles?' — côté restant uniquement':''));l.append(check,txt);group.append(l);check.addEventListener('change',()=>{d.selection=[...group.querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value);update();});}
     if(!opts.length)group.append(node('span','Aucun exercice compatible.'));
@@ -965,7 +1056,7 @@ function papRenfoInstallerObjectifsDetailles(panel,{lireEtat,lireSeance,lireNomE
     const matches=(x,col)=>col[1].includes(x.spec.champ);
     const cols=columns.filter((col,i)=>i<3||!compactColumns||all.some(a=>a.rows.some(x=>matches(x,col)&&(x.c||drafts.has(key(x.ref))||active===key(x.ref)))));
     const controls=node('div',undefined,'pv-table-controls');controls.append(node('strong','Valeurs visées par exercice'));
-    const toggle=button(compactColumns?'Afficher durée et repos':'Réduire durée et repos',()=>{compactColumns=!compactColumns;reRender();});toggle.setAttribute('aria-pressed',String(compactColumns));controls.append(toggle);const common=button('Dosage commun',()=>{fermerMenus();if(collectifs.has(s.id))return;const param=s.organisation?.format===PAP_RENFO_CIRCUIT_ENCHAINE?'commun.reps':'commun.series';collectifs.set(s.id,{param,raw:'',invalid:false,selection:[],signature:JSON.stringify([s.id,papProgressionPlan(r)?.horizon??null,signatureCollective(r,choixCollectifs(r,s,param))])});reRender();});common.dataset.advancedCollectiveToggle='';common.setAttribute('aria-expanded',String(collectifs.has(s.id)));common.disabled=collectifs.has(s.id);controls.append(common);corps.append(controls);collectif(r,s);
+    const toggle=button(compactColumns?'Afficher durée et repos':'Réduire durée et repos',()=>{compactColumns=!compactColumns;reRender();});toggle.setAttribute('aria-pressed',String(compactColumns));controls.append(toggle);const common=button('Dosage commun',()=>{fermerMenus();if(collectifs.has(s.id))return;const param=s.organisation?.format===PAP_RENFO_CIRCUIT_ENCHAINE?'commun.reps':'commun.series';collectifs.set(s.id,{param,raw:'',invalid:false,selection:[],signature:JSON.stringify([s.id,papRenfoProgressionHorizonSeance(r,s.id),signatureCollective(r,choixCollectifs(r,s,param))])});reRender();});common.dataset.advancedCollectiveToggle='';common.setAttribute('aria-expanded',String(collectifs.has(s.id)));common.disabled=collectifs.has(s.id);controls.append(common);corps.append(controls);collectif(r,s);
     const table=node('table',undefined,'pv-advanced-table');table.setAttribute('aria-label','Cibles par exercice');const head=node('thead'),hr=node('tr');
     for(const label of ['Exercice',...cols.map(c=>c[0]),'Options']){const th=node('th',label);th.scope='col';hr.append(th);}head.append(hr);table.append(head);const body=node('tbody');
     for(const a of all){
@@ -1023,20 +1114,21 @@ function papRenfoInstallerObjectifsDetailles(panel,{lireEtat,lireSeance,lireNomE
 
 // 7.5c-2b-1 : sélection et lecture du calendrier. Les calculs et mutations
 // restent ceux des modules métier ; sélection et pagination sont des états UI.
-function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,fermerMenus,refresh,saisiesEnCours,suggestionsParametre,ouvrirMenu,verifierExamen,apresRetenue}){
+function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,fermerMenus,refresh,saisiesEnCours,suggestionsParametre,ouvrirMenu,verifierExamen,sourceMessage,corrigerSource,motifInitial,apresRetenue}){
   const $=id=>panel.querySelector('#'+id),choices=$('papRenfoCalendarChoices'),body=$('papRenfoCalendarBody'),status=$('papRenfoCalendarStatus'),confirm=$('papRenfoCalendarConfirm');
-  const selected=new Map(),pages=new Map();let signature=null,draft=null,firstWeek=1,extraDirty=false,ignoreExtra=false;
+  const selected=new Map(),pages=new Map();let signature=null,draft=null,extraDirty=false,ignoreExtra=false,maintienApercu=null;
+  const confirmAnchor=document.createComment('Position confirmation calcul');confirm.before(confirmAnchor);
   const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
   const btn=(text,fn)=>{const b=make('button',text);b.type='button';b.addEventListener('click',fn);return b;};
   const key=ref=>papProgressionCle(ref),stateSig=()=>JSON.stringify(lireEtat());
   const planFor=(r,s)=>papProgressionPlan(r)?.seances.find(x=>x.seanceId===s.id);
   const nom=(s,ref)=>{const x=s.exercices.find(e=>e.occurrenceId===ref.occurrenceId);return x?(lireNomExercice(x)||x.id):ref.occurrenceId?'Exercice retiré ('+ref.occurrenceId+')':'Séance';};
   const label=(s,ref)=>{const spec=PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre];return nom(s,ref)+' — '+spec.libelle+(spec.unite?' ('+spec.unite+')':'');};
-  const formatMinutes=n=>n==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n/60)+' min';
+  const formatMinutes=n=>n==null?'—':papProgressionFormatTemps(n);
   const formatTotal=b=>`${b?.frequence==null?'Nombre de séances non déterminé':b.frequence+' séance(s)'} · ${b?.volumeSecondes==null?'volume non déterminé':formatMinutes(b.volumeSecondes)+'/sem.'}`;
-  function cancel(){confirm.hidden=true;confirm.replaceChildren();closeReview();}
-  function activeRefs(r,s){return (planFor(r,s)?.cibles??[]).filter(c=>papRenfoProgressionLireSource(r,c.reference).etat==='renseigne').map(c=>c.reference);}
-  const explain=code=>({collision_variantes:'Conflit : deux occurrences auraient la même variante',variante_indisponible:'Variante devenue indisponible : réexaminer la cible ou la retouche',plan_indisponible:'Plan indisponible',limite_technique_calendrier:'Durée hors limite technique du calendrier',horizon_invalide:'Durée invalide',depart_absent:'Départ non renseigné',depart_invalide:'Départ invalide',source_indisponible:'Source indisponible',non_eligible:'Paramètre non applicable',exercice_absent:'Exercice retiré',cible_invalide:'Cible invalide',fenetre_incompatible:'Fenêtre incompatible avec la durée du plan',increment_invalide:'Incrément ou rythme invalide',limite_cible_incompatible:'Limite incompatible avec l’incrément',horizon_sans_transition:'S1 est le départ : prévoir une durée compatible avec le changement',semaine_changement_requise:'Préciser la semaine de changement du paramètre qualitatif',semaine_changement_incompatible:'Semaine de changement incompatible',valeur_hors_limites:'Une valeur calculée dépasse les limites de saisie',arrondi_non_representable:'Précision numérique non représentable',cible_non_atteinte_par_increment:'Cible non atteinte avec l’incrément choisi',calendrier_a_reexaminer:'calendrier à réexaminer',calendrier_partiel:'calendrier partiel',semaine_hors_horizon:'semaine hors durée actuelle',semaine_hors_calendrier:'semaine non calculée',calendrier_absent:'calendrier absent',depart_indisponible:'départ indisponible'})[code]||'Paramètres à vérifier';
+  function cancel(){confirm.hidden=true;confirm.replaceChildren();if(confirmAnchor.nextSibling!==confirm)confirmAnchor.after(confirm);closeReview();}
+  function activeRefs(r,s){if(papRenfoProgressionMaintien(r,s.id))return [];return (planFor(r,s)?.cibles??[]).filter(c=>papRenfoProgressionLireSource(r,c.reference).etat==='renseigne').map(c=>c.reference);}
+  const explain=code=>({arbitrage_duree:'Arbitrer la durée en Détaillée',retenue_initiale_requise:'Retenir la séance initiale en Détaillée',ancienne_source_a_reexaminer:'Ancienne source à réexaminer en Détaillée',duree_initiale_absente:'Durée initiale à préciser',source_duree_incompatible:'Source de durée incompatible',collision_variantes:'Conflit : deux occurrences auraient la même variante',variante_indisponible:'Variante devenue indisponible : réexaminer la cible ou la retouche',plan_indisponible:'Plan indisponible',limite_technique_calendrier:'Durée hors limite technique du calendrier',horizon_invalide:'Durée invalide',depart_absent:'Départ non renseigné',depart_invalide:'Départ invalide',source_indisponible:'Source indisponible',non_eligible:'Paramètre non applicable',exercice_absent:'Exercice retiré',cible_invalide:'Cible invalide',fenetre_incompatible:'Fenêtre incompatible avec la durée du plan',increment_invalide:'Incrément ou rythme invalide',limite_cible_incompatible:'Limite incompatible avec l’incrément',horizon_sans_transition:'S1 est le départ : prévoir une durée compatible avec le changement',semaine_changement_requise:'Préciser la semaine de changement du paramètre qualitatif',semaine_changement_incompatible:'Semaine de changement incompatible',valeur_hors_limites:'Une valeur calculée dépasse les limites de saisie',arrondi_non_representable:'Précision numérique non représentable',cible_non_atteinte_par_increment:'Cible non atteinte avec l’incrément choisi',calendrier_a_reexaminer:'calendrier à réexaminer',calendrier_partiel:'calendrier partiel',semaine_hors_horizon:'semaine hors durée actuelle',semaine_hors_calendrier:'semaine non calculée',calendrier_absent:'calendrier absent',depart_indisponible:'départ indisponible'})[code]||'Paramètres à vérifier';
   function guard(savingExtra=false){ignoreExtra=savingExtra;const p=saisiesEnCours();ignoreExtra=false;if(p.enCours||p.horizonModifie){status.textContent='Enregistrer ou abandonner les saisies en cours et appliquer la durée du plan avant le calcul.';return false;}return true;}
   // Toutes les séances dans le même calendrier, publication atomique du calcul.
   function execute(c,mode){
@@ -1049,22 +1141,29 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
         if(!result.ok)throw Error((live.seances.find(s=>s.id===id)?.nom||'Séance '+(live.seances.findIndex(s=>s.id===id)+1))+' : '+(result.problemes??[]).map(x=>explain(x.code)).join(' ; '));
         for(const p of result.problemes??[])messages.push(explain(p.code));
       }
-      live.progression=copie.progression;tableOpen=true;firstWeek=1;signature=null;refresh();status.textContent='Calendriers calculés, non retenus.'+(messages.length?' Points à examiner : '+messages.join(' ; '):'');
+      live.progression=copie.progression;tableOpen=true;signature=null;refresh();status.textContent='Calendrier à valider.'+(messages.length?' Points à examiner : '+messages.join(' ; '):'');
     }catch(e){status.textContent='Aucun calendrier publié : '+e.message;}
   }
   function request(necessaire=false){
     fermerMenus();cancel();if(!guard())return;
     const r=lireEtat(),h=papProgressionSemaines(papProgressionPlan(r)?.horizon);
+    const initiales=papRenfoCalendrierInitiales(r);if(initiales.length){status.replaceChildren();for(const x of initiales){const s=r.seances.find(s=>s.id===x.id),line=make('div',(s.nom||'Séance '+(r.seances.indexOf(s)+1))+' : '+motifInitial(x)+' ');line.append(btn('Voir la séance',()=>corrigerSource(x.id)));status.append(line);}return;}
     if(!h.ok){status.textContent='Durée du plan absente ou non convertible en calendrier.';return;}
     const tous=r.seances.map(s=>({id:s.id,refs:activeRefs(r,s)})).filter(d=>d.refs.length);
-    const demandes=necessaire?tous.filter(d=>{const cal=papProgressionLireCalendrier(r,d.id);return !cal||cal.aReexaminer||cal.bilanAReexaminer||cal.semaines!==h.semaines||JSON.stringify(cal.contexte.horizon)!==JSON.stringify(papProgressionPlan(r).horizon)||cal.lignes.length!==d.refs.length||d.refs.some(ref=>!cal.lignes.some(l=>key(l.reference)===key(ref)));}):tous;
+    const manqueH=papRenfoProgressionHorizonsManquants(r);if(manqueH.length){status.textContent='Enregistrer la durée du plan des séances à faire progresser (OK).';return;}
+    const demandes=necessaire?tous.filter(d=>{const cal=papProgressionLireCalendrier(r,d.id),local=papRenfoProgressionHorizonSeance(r,d.id);return !cal||cal.aReexaminer||cal.bilanAReexaminer||cal.semaines!==papProgressionSemaines(local).semaines||JSON.stringify(cal.contexte.horizon)!==JSON.stringify(local)||cal.lignes.length!==d.refs.length||d.refs.some(ref=>!cal.lignes.some(l=>key(l.reference)===key(ref)));}):tous;
+    if(!demandes.length&&r.seances.length&&r.seances.every(s=>papRenfoProgressionMaintien(r,s.id))){
+      if(h.approximatif&&!window.confirm('Confirmer la conversion approximative en semaines pour l’aperçu du maintien ?'))return;
+      maintienApercu=stateSig();tableOpen=true;renderBody(r);status.textContent='Séances maintenues : aperçu des semaines, sans progression ni nouvelle validation des doses.';return;
+    }
     if(!demandes.length){status.textContent=tous.length?'Calendrier actuel conservé, aucun recalcul nécessaire. Les objectifs hors calendrier restent distincts.':'Objectifs retenus si valides ; aucune cible calculable. Préciser les départs en Détaillée.';return;}
-    if(demandes.some(d=>!papProgressionModeDuree(r,d.id))){status.textContent='Choisir la source de durée de chaque séance progressive (en haut du Progressif).';return;}
+    const manqueSource=demandes.find(d=>!papProgressionModeDuree(r,d.id));if(manqueSource){status.textContent=sourceMessage(papProgressionSourceDuree(r,manqueSource.id));status.append(btn('Voir la séance',()=>corrigerSource(manqueSource.id)));return;}
     const hasRetouches=demandes.some(d=>papProgressionLireCalendrier(r,d.id)?.retouches.length);
     const c={demandes,signature:stateSig()};
-    if(!h.approximatif&&!hasRetouches){execute(c);return;}
+    const conversions=demandes.map(d=>papRenfoProgressionHorizonSeance(r,d.id)).filter(h=>h?.unite==='mois');
+    if(!conversions.length&&!hasRetouches){execute(c);return;}
     confirm.hidden=false;
-    if(h.approximatif)confirm.append(make('p',`${papProgressionPlan(r).horizon.valeur} mois ≈ ${h.semaines} semaines. Conversion approximative pour le calendrier seulement.`));
+    for(const local of conversions)confirm.append(make('p',`${local.valeur} mois ≈ ${papProgressionSemaines(local).semaines} semaines. Conversion approximative pour le calendrier seulement.`));
     if(hasRetouches)confirm.append(make('p','Retouches existantes : choisir leur devenir pour les séances recalculées.'),btn('Recalculer en conservant les retouches',()=>execute(c,'conserver')),btn('Recalculer en remplaçant les retouches',()=>execute(c,'remplacer')));
     else confirm.append(btn('Confirmer la conversion et calculer',()=>execute(c)));
     confirm.append(btn('Annuler',()=>{cancel();status.textContent='Calcul annulé ; calendriers conservés.';}));
@@ -1104,12 +1203,12 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
     inputRepere=input;});
     positionEdit();if(inputRepere.type==='text'||inputRepere.tagName==='SELECT')inputRepere.focus({preventScroll:true});else ouvrirMenu(inputRepere);
   }
-  function requestClear(s){
-    if(!guard())return;cancel();const sig=stateSig();confirm.hidden=false;confirm.append(make('p','Effacer le calendrier de cette séance et ses retouches ? Les objectifs et la prescription initiale sont conservés.'),btn('Confirmer l’effacement du calendrier',()=>{cancel();if(!guard())return;if(sig!==stateSig()||!lireEtat().seances.some(x=>x.id===s.id)){status.textContent='Contexte modifié : relancer la demande.';return;}papProgressionEffacerCalendrier(lireEtat(),s.id);signature=null;refresh();status.textContent='Calendrier effacé ; objectifs conservés.';}),btn('Annuler',cancel));
+  function requestClear(s,trigger){
+    if(!guard()){papRenfoVisibiliteMinimale(status);return;}cancel();const sig=stateSig();footer.before(confirm);confirm.hidden=false;confirm.append(make('p','Effacer le calendrier de cette séance et ses retouches ? Les objectifs et la prescription initiale sont conservés.'),btn('Confirmer l’effacement du calendrier',()=>{cancel();if(!guard())return;if(sig!==stateSig()||!lireEtat().seances.some(x=>x.id===s.id)){status.textContent='Contexte modifié : relancer la demande.';return;}papProgressionEffacerCalendrier(lireEtat(),s.id);signature=null;refresh();status.textContent='Calendrier effacé ; objectifs conservés.';}),btn('Annuler',()=>{cancel();trigger?.focus({preventScroll:true});}));
   }
   // Examen local à la séance : même moteur et même contrat que la retenue.
-  const review=make('div',undefined,'pv-calendar-review');review.id='papRenfoCalendarReview';review.hidden=true;body.before(review);
-  function closeReview(){review.hidden=true;review.replaceChildren();}
+  const footer=panel.querySelector('.pv-calendar-footer'),footerActions=make('div',undefined,'pv-progression-actions pv-renfo-calendar-actions');footer.prepend(footerActions);
+  function closeReview(){for(const c of body.querySelectorAll('[data-renfo-review-reexam]:checked')){c.checked=false;c.dispatchEvent(new Event('change'));}}
   function describeIssue(s,x,semaines){
     const week=x.semaine??(x.code==='cible_finale_differente'?semaines:null);
     const where=(week?`S${week} — `:'')+(x.reference?label(s,x.reference)+' : ':'');
@@ -1118,42 +1217,36 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
     return where+({retouche_hors_calendrier_conservee:'Retouche hors calendrier conservée, non retenue',retouche_hors_fenetre:'Retouche hors fenêtre de progression',jours_indicatifs_incoherents:'Jours indicatifs à réexaminer',cible_finale_differente:`Valeur finale ${display(x.valeur)} différente de la cible ${display(x.cible)}`}[x.code]||explain(x.code));
   }
   function describeLine(p){return p?.ok?`${p.bilan.frequence??'—'} séance(s) × ${formatMinutes(p.bilan.dureeSecondes)} · ${p.bilan.volumeSecondes==null?'volume non déterminé':formatMinutes(p.bilan.volumeSecondes)+'/sem.'}`:'Bilan non déterminé';}
-  function requestReview(s){
-    fermerMenus();cancel();if(!guard())return;
+  function renderReview(s,review,actions){
     const r=lireEtat(),cal=papProgressionLireCalendrier(r,s.id);if(!cal||!lireEtat().seances.some(x=>x.id===s.id))return;
     const sig=stateSig(),refs=cal.lignes.map(l=>l.reference);
-    review.hidden=false;review.append(make('strong','Examen du calendrier — '+(s.nom||'Séance '+(r.seances.indexOf(s)+1))));
-    review.append(make('p',`S1–S${cal.semaines} · ${refs.length} paramètre(s).`));
+    const name=s.nom||'Séance '+(r.seances.indexOf(s)+1);
+    review.append(make('strong',name+' — avant validation · S1–S'+cal.semaines));
     const opts=make('div',undefined,'pv-calendar-choices');
     const checkbox=(text)=>{const l=make('label'),c=make('input');c.type='checkbox';l.append(c,make('span',text));opts.append(l);return c;};
-    const reexam=checkbox('Réexaminer et conserver les paliers existants sans recalcul');
-    const prior=papRenfoProgressionLireRetenue(r,s.id);
+    const reexam=checkbox('Réexaminer et conserver les paliers existants sans recalcul');reexam.dataset.renfoReviewReexam='';
     const mode=papProgressionModeDuree(r,s.id);
     const duration={checked:mode==='calculee'};
-    if(!mode){review.append(make('p','Choisir la source de durée puis recalculer avant de retenir.'));review.append(btn('Fermer l’examen',closeReview));return;}
-    review.append(make('p',mode==='calculee'?'Durée issue des exercices (S2+).':'Durée totale souhaitée (S2+).'));
+    if(!mode){review.append(make('p','Vérifier la durée en Détaillée puis recalculer avant de retenir.'));return;}
+    review.append(make('span',' · '+(mode==='calculee'?'Durée issue des exercices (S2+).':'Durée totale souhaitée (S2+).')));
     reexam.parentElement.hidden=!(cal.aReexaminer||cal.bilanAReexaminer);
-    const details=make('div');const actions=make('div',undefined,'pv-progression-actions');
-    const close=btn('Fermer l’examen',closeReview);
-    const save=btn('Retenir ce calendrier',()=>{
-      if(!guard())return;
-      if(sig!==stateSig()||!lireEtat().seances.some(x=>x.id===s.id)){save.disabled=true;details.textContent='Contexte modifié : fermer puis examiner à nouveau.';return;}
+    const details=make('div');
+    const save=btn('Valider le calendrier',()=>{
+      if(!guard()){papRenfoVisibiliteMinimale(status);return;}
+      if(sig!==stateSig()||!lireEtat().seances.some(x=>x.id===s.id)){save.disabled=true;details.textContent='Contexte modifié : actualiser le calendrier avant validation.';return;}
       if(save.disabled)return;
-      try{papRenfoProgressionRetenirCalendrier(lireEtat(),s.id,{reexaminer:reexam.checked,dureeCalculee:duration.checked});closeReview();signature=null;apresRetenue();refresh();status.textContent='Calendrier retenu pour cette séance ; prescription initiale et autres séances inchangées.';}
+      try{papRenfoGarderRepere(save,()=>{papRenfoProgressionRetenirCalendrier(lireEtat(),s.id,{reexaminer:reexam.checked,dureeCalculee:duration.checked});signature=null;apresRetenue();refresh();status.textContent='Calendrier validé pour cette séance ; prescription initiale et autres séances inchangées.';},()=>[...footerActions.querySelectorAll('[data-renfo-calendar-session]')].find(x=>x.dataset.renfoCalendarSession===s.id)?.querySelector('button:not(:disabled)'),true);}
       catch(e){save.disabled=true;details.textContent='Calendrier non retenu : '+e.message;}
     });save.className='pv-calendar-retain';
     function examine(){
       save.disabled=true;details.replaceChildren();
       if(sig!==stateSig()||!lireEtat().seances.some(x=>x.id===s.id)){details.textContent='Contexte modifié : examiner à nouveau.';return;}
-      if(!guard()){details.textContent='Saisies en cours : terminer avant de retenir.';return;}
       const options={reexaminer:reexam.checked,dureeCalculee:duration.checked};
       try{
-        const result=papRenfoProgressionExaminerCalendrier(r,s.id,options);
-        // Simulation éphémère uniquement pour présenter le bilan qui serait retenu.
-        const vue=structuredClone(r);papRenfoProgressionRetenirCalendrier(vue,s.id,options);
+        // Simulation éphémère uniquement : aucune retenue de l’état vivant au rendu.
+        const vue=structuredClone(r);const result=papRenfoProgressionRetenirCalendrier(vue,s.id,options);
         const initial=papRenfoProgressionProjeterSemaine(vue,s.id,1),fin=papRenfoProgressionProjeterSemaine(vue,s.id,cal.semaines,{references:refs,dureeCalculee:options.dureeCalculee});
-        details.append(make('p','Départ : '+describeLine(initial)+' ; échéance : '+describeLine(fin)));
-        details.append(make('p',options.dureeCalculee?'Durées S2+ calculées des éléments renseignés ; S1 inchangée.':'Durées souhaitées conservées pour S2+ ; S1 inchangée.'));
+        details.append(make('p','Départ : '+describeLine(initial)+' ; échéance : '+describeLine(fin)+'. S1 inchangée.'));
         if(options.reexaminer)details.append(make('p','Paliers existants conservés, sans recalcul : vérifier leur cohérence avec le départ actuel.','pv-calendar-warning'));
         if(result.partiel)details.append(make('p','Retenue partielle : seules les cibles du calendrier seront retenues ; les autres restent en préparation.','pv-calendar-warning'));
         if(!papRenfoProgressionLireRetenue(vue,s.id).initialePrescriptible)details.append(make('p','Séance initiale non prescriptible : cette retenue ne rend pas la séance initiale prescriptible.','pv-calendar-warning'));
@@ -1161,15 +1254,15 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
         let nonInclus=false;for(let w=1;w<=cal.semaines;w++){const x=papRenfoProgressionProjeterSemaine(vue,s.id,w,{references:refs,dureeCalculee:options.dureeCalculee});if(x.ok&&x.calcul.nonInclus?.length)nonInclus=true;}
         if(nonInclus)details.append(make('p','Repos/rép. non renseignés : non inclus dans certaines durées calculées.','pv-calendar-warning'));
         for(const x of result.problemes)details.append(make('p',describeIssue(s,x,cal.semaines),'pv-calendar-warning'));
-        if(r.seances.length>1)details.append(make('p','Toutes séances prescriptibles à l’échéance après cette retenue : '+formatTotal(papRenfoProgressionBilanSemaine(vue,cal.semaines).retenues)));
-        details.append(make('p','Cette séance uniquement. Prescription initiale inchangée.'));
+        if(r.seances.length>1){const total=papRenfoProgressionBilanSemaine(vue,cal.semaines).retenues;if(total.volumeSecondes!=null)details.append(make('p','Toutes séances prescriptibles à l’échéance après cette retenue : '+formatTotal(total)));}
+        if(r.seances.length>1)details.append(make('p','Validation de cette séance uniquement.'));
         save.disabled=false;
-      }catch(e){if(e.message==='Réexamen explicite requis'||e.message.startsWith('Base de calcul non confirmée'))reexam.parentElement.hidden=false;details.append(make('p','Calendrier non retenable avec ces choix : '+(e.message==='duree_exacte_indisponible'?'durée calculée complète non estimée indisponible pour au moins une semaine. Compléter les données initiales ou choisir explicitement une autre source puis recalculer.':e.message),'pv-calendar-warning'));}
+      }catch(e){if(e.message==='Réexamen explicite requis'||e.message.startsWith('Base de calcul non confirmée'))reexam.parentElement.hidden=false;details.append(make('p','Calendrier non retenable avec ces choix : '+(e.message==='duree_exacte_indisponible'?'durée calculée complète non estimée indisponible pour au moins une semaine. Compléter les données initiales puis retenir la séance et recalculer.':e.message),'pv-calendar-warning'));}
     }
     reexam.addEventListener('change',examine);
-    actions.append(save,close);review.append(opts,details,actions);examine();
+    actions.append(save);review.append(opts,details);examine();
   }
-  const courts={'exercice.variante':'Variante effective','seance.frequence':'Séances/sem.','seance.duree':'Durée souhaitée (min)','seance.intensite':'Intensité','organisation.rounds':'Tours','organisation.series':'Séries / tour','organisation.restSeries':'Repos séries / tour (s)','exercice.series':'Sér.','exercice.reps':'Rép.','exercice.hold':'Tenue (s)','exercice.rightReps':'Rép. D','exercice.leftReps':'Rép. G','exercice.rightHold':'Tenue D (s)','exercice.leftHold':'Tenue G (s)','exercice.restReps':'Repos/rép. (s)','exercice.timedDuration':'Durée/sér. (s)','exercice.repDuration':'Durée/rép. (s)','exercice.rest':'Repos/sér. (s)','exercice.restAfter':'Transition spécifique (s)','organisation.restEx':'Transition (s)','organisation.restRounds':'Repos/tour (s)','organisation.warmup':'Échauff. (min)','organisation.cooldown':'Retour au calme (min)','exercice.load':'Résistance','exercice.loadDetail':'Précision résistance'};
+  const courts={'exercice.variante':'Variante effective','seance.frequence':'Séances/sem.','seance.duree':'Durée/séance','seance.intensite':'Intensité','organisation.rounds':'Tours','organisation.series':'Séries / tour','organisation.restSeries':'Repos séries / tour (s)','exercice.series':'Sér.','exercice.reps':'Rép.','exercice.hold':'Tenue (s)','exercice.rightReps':'Rép. D','exercice.leftReps':'Rép. G','exercice.rightHold':'Tenue D (s)','exercice.leftHold':'Tenue G (s)','exercice.restReps':'Repos/rép. (s)','exercice.timedDuration':'Durée/sér. (s)','exercice.repDuration':'Durée/rép. (s)','exercice.rest':'Repos/sér. (s)','exercice.restAfter':'Transition spécifique (s)','organisation.restEx':'Transition (s)','organisation.restRounds':'Repos/tour (s)','organisation.warmup':'Échauff. (min)','organisation.cooldown':'Retour au calme (min)','exercice.load':'Résistance','exercice.loadDetail':'Précision résistance'};
   // Un seul tableau, ordonné semaine > séance > exercice. Aucune mutation au rendu.
   const sessionParams=['seance.frequence','seance.duree','seance.intensite','organisation.rounds','organisation.series','organisation.restSeries','organisation.restEx','organisation.restRounds','organisation.warmup','organisation.cooldown'];
   const exerciseParams=['exercice.series','exercice.reps','exercice.rightReps','exercice.leftReps','exercice.hold','exercice.rightHold','exercice.leftHold','exercice.timedDuration','exercice.repDuration','exercice.restReps','exercice.restAfter','exercice.rest','exercice.variante','exercice.load','exercice.loadDetail'];
@@ -1185,7 +1278,7 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
   function syncChoices(r){
     choices.replaceChildren();
     const constants=make('label'),constantToggle=make('input');constantToggle.type='checkbox';constantToggle.checked=constantsOpen;constants.append(constantToggle,make('span','Afficher les paramètres constants (et les personnaliser si autorisés)'));constantToggle.addEventListener('change',()=>{if(draft){constantToggle.checked=constantsOpen;status.textContent='Terminer la retouche avant de modifier la vue.';return;}constantsOpen=constantToggle.checked;renderBody(lireEtat());});constants.hidden=!r.seances.some(s=>planFor(r,s)?.calendrier);constants.id="papRenfoCalendarConstants";$("papRenfoCalendarCommands").querySelector("#papRenfoCalendarConstants")?.remove();$("papRenfoCalendarCommands").append(constants);
-    const all=r.seances.flatMap(s=>s.exercices.filter(e=>exerciseParams.some(p=>actual(r,refFor(s,p,e)).etat==='renseigne')).map(e=>({s,e})));
+    const all=r.seances.filter(s=>!papRenfoProgressionMaintien(r,s.id)).flatMap(s=>s.exercices.filter(e=>exerciseParams.some(p=>actual(r,refFor(s,p,e)).etat==='renseigne')).map(e=>({s,e})));
     function changeInclusion(entries,include){
       if(!guard()){signature=null;render();return;}
       try{const copy=structuredClone(lireEtat());for(const {s,e} of entries)papProgressionModifierInclusion(copy,s.id,e.occurrenceId,include);lireEtat().progression=copy.progression;signature=null;refresh();status.textContent='Inclusion enregistrée ; objectifs et calendriers concernés à réexaminer. Départ inchangé.';}
@@ -1207,7 +1300,7 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
       const field=make(spec.type==='choix'?'select':'input');field.setAttribute('aria-label','Cible complémentaire');
       if(spec.type==='choix'){field.append(new Option('—',''));for(const x of papRenfoProgressionChoix(spec.id,r,ref))field.append(new Option(papRenfoProgressionValeurAffichee(ref,x,lireNomExercice),x));}else{field.type=qual?'text':'number';if(!qual)field.step=spec.type==='entier'?'1':'any';}
       field.value=String(c?.cible??'');field.addEventListener('input',markExtra);field.addEventListener('change',markExtra);const hint=make('p','Départ : '+(src.etat==='renseigne'?papRenfoProgressionValeurAffichee(ref,src.valeur,lireNomExercice):'non renseigné')+(c?.methode==='increment'?' · ancienne cible incrémentale : OK la remplace par une cible à échéance.':''));
-      const begin=papRenfoSelectDebut(r,[papRenfoDebutCible(c)]),initialBegin=begin.value;begin.addEventListener('change',markExtra);const snap=stateSig();const save=btn('OK',()=>{if(!guard(true)||snap!==stateSig()){status.textContent='Contexte modifié : rouvrir le paramètre.';return;}try{if(!field.value.trim())throw Error('Cible à renseigner');if(begin.value!==initialBegin&&papProgressionSemaines(papProgressionPlan(r)?.horizon).approximatif&&!window.confirm('Confirmer la conversion approximative en semaines ?'))return;if(begin.value!==initialBegin&&c?.fenetre&&c.fenetre.fin!==papProgressionSemaines(papProgressionPlan(r)?.horizon).semaines&&!window.confirm('Remplacer explicitement la fenêtre historique par un début choisi et une fin à l’échéance actuelle ?'))return;const choix=papRenfoChoixDebut(r,ref,qual?field.value:Number(field.value),begin.value===initialBegin&&c?'':begin.value,c);if(c?.methode==='increment'&&!window.confirm('Remplacer explicitement l’ancienne méthode incrémentale par une cible à échéance ?'))return;papProgressionModifierCibles(lireEtat(),[{reference:ref,choix}]);discardExtra();refresh();status.textContent='Cible enregistrée.';}catch(e){status.textContent='Cible non enregistrée : '+e.message;}});
+      const begin=papRenfoSelectDebut(r,[papRenfoDebutCible(c)],ref.seanceId),initialBegin=begin.value;begin.addEventListener('change',markExtra);const snap=stateSig();const save=btn('OK',()=>{if(!guard(true)||snap!==stateSig()){status.textContent='Contexte modifié : rouvrir le paramètre.';return;}try{if(!field.value.trim())throw Error('Cible à renseigner');if(begin.value!==initialBegin&&papRenfoProgressionSemainesSeance(r,ref.seanceId).approximatif&&!window.confirm('Confirmer la conversion approximative en semaines ?'))return;if(begin.value!==initialBegin&&c?.fenetre&&c.fenetre.fin!==papRenfoProgressionSemainesSeance(r,ref.seanceId).semaines&&!window.confirm('Remplacer explicitement la fenêtre historique par un début choisi et une fin à l’échéance actuelle ?'))return;const choix=papRenfoChoixDebut(r,ref,qual?field.value:Number(field.value),begin.value===initialBegin&&c?'':begin.value,c);if(c?.methode==='increment'&&!window.confirm('Remplacer explicitement l’ancienne méthode incrémentale par une cible à échéance ?'))return;papProgressionModifierCibles(lireEtat(),[{reference:ref,choix}]);discardExtra();refresh();status.textContent='Cible enregistrée.';}catch(e){status.textContent='Cible non enregistrée : '+e.message;}});
       const remove=btn('Effacer la cible',()=>{if(!guard(true)||snap!==stateSig()||!window.confirm('Effacer cette cible ? Les retouches existantes restent conservées.'))return;papProgressionSupprimerCible(lireEtat(),ref);discardExtra();refresh();});remove.disabled=!c;
       editorTarget.append(hint,field,papRenfoLigneDebut(begin),save,remove,btn('Annuler la saisie',()=>{discardExtra();render();verifierExamen();}));
     });
@@ -1218,6 +1311,7 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
   }
   function cellValue(r,id,ref,w,lecture=undefined){
     const cal=lecture===undefined?papProgressionLireCalendrier(r,id):lecture,line=cal?.lignes.find(l=>key(l.reference)===key(ref));
+    const locale=papRenfoProgressionSemainesSeance(r,id);if(papProgressionPlan(r)?.horizonsParSeanceRenfo&&locale.ok&&cal?.semaines===locale.semaines){w=Math.min(w,locale.semaines);if(w===1&&line&&!cal.aReexaminer){const src=actual(r,ref);return src.etat==='renseigne'?{semaine:1,valeur:src.valeur,personnalisee:false}:null;}}
     const active=cal?.retouches.find(t=>t.semaine===w&&key(t.reference)===key(ref)&&papProgressionRetoucheCompatible(cal,t,r,id));
     if(active)return {semaine:w,valeur:active.valeur,personnalisee:true};
     if(line?.valeurs[w-2])return line.valeurs[w-2];
@@ -1225,18 +1319,20 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
     return null;
   }
   let tableOpen=true;const tableToggle=$('papRenfoCalendarTableToggle');
-  function syncTableVisibility(){const has=!!body.querySelector('table');body.hidden=!tableOpen;tableToggle.disabled=!has;tableToggle.textContent=tableOpen?'▾':'▸';tableToggle.setAttribute('aria-expanded',String(tableOpen&&has));tableToggle.setAttribute('aria-label',(tableOpen?'Masquer':'Afficher')+' le tableau calculé');}
+  function syncTableVisibility(){const has=!!body.querySelector('table');body.hidden=!tableOpen;footerActions.hidden=!has||!tableOpen;tableToggle.disabled=!has;tableToggle.textContent=tableOpen?'▾':'▸';tableToggle.setAttribute('aria-expanded',String(tableOpen&&has));tableToggle.setAttribute('aria-label',(tableOpen?'Masquer':'Afficher')+' le tableau calculé');}
   tableToggle.addEventListener('click',()=>{if(tableToggle.disabled)return;if(draft){status.textContent='Terminer ou fermer la retouche avant de replier le tableau.';return;}tableOpen=!tableOpen;syncTableVisibility();});
   function renderBody(r){
-    body.replaceChildren();const h=papProgressionPlan(r)?.horizon,hw=papProgressionSemaines(h),data=r.seances.map((s,i)=>({s,name:s.nom||'Séance '+(i+1),cal:papProgressionLireCalendrier(r,s.id),plan:planFor(r,s),ret:papRenfoProgressionLireRetenue(r,s.id)}));
-    const total=hw.ok&&data.some(x=>x.cal&&x.cal.semaines===hw.semaines&&JSON.stringify(x.cal.contexte.horizon)===JSON.stringify(h))?hw.semaines:1;
+    body.replaceChildren();footerActions.replaceChildren();const h=papProgressionPlan(r)?.horizon,hw=papProgressionSemaines(h),data=r.seances.map((s,i)=>({s,name:s.nom||'Séance '+(i+1),cal:papRenfoProgressionMaintien(r,s.id)?null:papProgressionLireCalendrier(r,s.id),plan:planFor(r,s),ret:papRenfoProgressionLireRetenue(r,s.id)}));
+    const apercuMaintien=maintienApercu===stateSig()&&data.every(x=>papRenfoProgressionMaintien(r,x.s.id));
+    const total=hw.ok&&(apercuMaintien||data.some(x=>x.cal&&x.cal.semaines===papRenfoProgressionSemainesSeance(r,x.s.id).semaines&&JSON.stringify(x.cal.contexte.horizon)===JSON.stringify(papRenfoProgressionHorizonSeance(r,x.s.id))))?hw.semaines:1;
     const summary=panel.querySelector('[data-calendar-title]');summary.textContent='Calendrier proposé'+(h?' — '+h.valeur+' '+h.unite:'');
     const needsRecalc=data.some(({s,cal,plan})=>cal&&activeRefs(r,s).length&&(cal.aReexaminer||cal.bilanAReexaminer||plan.cibles.some(c=>!cal.lignes.some(l=>key(l.reference)===key(c.reference))&&actual(r,c.reference).etat==='renseigne')));
-    $('papRenfoCalendarGenerate').textContent=needsRecalc?'Recalculer le calendrier':'Calculer le calendrier';
+    $('papRenfoCalendarGenerate').textContent=data.length&&data.every(x=>papRenfoProgressionMaintien(r,x.s.id))?'Afficher le calendrier de maintien':needsRecalc?'Recalculer le calendrier':'Calculer le calendrier';
+    const initiales=papRenfoCalendrierInitiales(r);if(initiales.length){body.append(make('p','Séance(s) initiale(s) à vérifier avant calcul. Calendriers et retouches conservés.','pv-calendar-warning'));syncTableVisibility();return;}
     body.append(make('p','S1 : départ protégé. — : non renseigné ou non projeté. Orange et gras : paramètre évolutif. * : retouche manuelle ; † : à réexaminer. Calcul sur action explicite.'));
-    for(const {s,name,cal,plan,ret} of data){if(!cal)continue;
-      const actions=make('div',undefined,'pv-progression-actions');actions.append(make('strong',name+' — '+(ret.calendrierValide?'Retenu':'Travail, non retenu')));
-      const ex=btn('Examiner le calendrier',()=>{papRenfoGarderRepere(ex,()=>requestReview(s));if(!review.hidden)papRenfoVisibiliteMinimale(review.firstElementChild);});actions.append(ex,btn('Effacer le calendrier',()=>requestClear(s)));body.append(actions);
+    const recap=new Map();
+    for(const {s,name,cal,plan,ret} of data){if(papRenfoProgressionMaintien(r,s.id)){body.append(make('p','✓ '+name+' maintenue'+(plan?.calendrier?.retouches.length?' — anciennes retouches conservées, non appliquées':''),'pv-calendar-constants'));continue;}if(!cal)continue;
+      const ligne=make('p',name+' — ','pv-calendar-constants');ligne.append(make('span',ret.calendrierValide?'✓ Calendrier validé':'Calendrier à valider',ret.calendrierValide?'pv-renfo-calendar-kept':''));body.append(ligne);recap.set(s.id,ligne);
       const missing=plan.cibles.filter(c=>!cal.lignes.some(l=>key(l.reference)===key(c.reference))),calculables=missing.filter(c=>actual(r,c.reference).etat==='renseigne');
       if(cal.aReexaminer||cal.bilanAReexaminer||calculables.length){
         const notice=make('p',name+' : calendrier à réexaminer. Les semaines doivent être actualisées pour ces objectifs. '+(calculables.length?calculables.length+' cible(s) avec départ renseigné non encore calculée(s). ':'')+(activeRefs(r,s).length?'Utiliser « Recalculer le calendrier ». ':'Aucune cible calculable pour cette séance actuellement. ')+'Anciennes valeurs conservées (†).','pv-calendar-recalculate');notice.setAttribute('role','status');body.append(notice);
@@ -1245,51 +1341,74 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
       const orphan=cal.retouches.filter(t=>[...cal.retouchesHorsCalendrier,...cal.retouchesSansCibleDisponible,...cal.retouchesHorsFenetre].some(x=>x.semaine===t.semaine&&key(x.reference)===key(t.reference)));
       if(orphan.length){const d=make('details',undefined,'pv-calendar-warning');d.append(make('summary',name+' : '+orphan.length+' retouche(s) à réexaminer'));for(const t of orphan){const snap=stateSig();d.append(make('p',`S${t.semaine} — ${label(s,t.reference)} : ${papRenfoProgressionValeurAffichee(t.reference,t.valeur,lireNomExercice)}${excluded(r,t.reference)?' (exercice exclu, non appliquée)':!papProgressionParametreAutorise(r,t.reference)?' (source de durée incompatible, non appliquée)':''}`),btn('Supprimer cette retouche',()=>{if(!guard()||snap!==stateSig()||!window.confirm('Supprimer cette retouche ?'))return;papProgressionSupprimerRetouche(lireEtat(),s.id,t.reference,t.semaine);signature=null;refresh();}));}body.append(d);}
     }
-    if(!data.some(x=>x.cal)){body.append(make('p','Aucun calendrier calculé. Les objectifs seuls restent possibles.'));tableOpen=true;syncTableVisibility();return;}
-    const count=6;firstWeek=Math.min(firstWeek,Math.floor((total-1)/count)*count+1);const last=Math.min(firstWeek+count-1,total);
-    if(total>count){const paging=make('div',undefined,'pv-progression-actions pv-calendar-page'),prev=btn('← Précédentes',()=>{if(draft)return;firstWeek-=count;closeReview();renderBody(r);}),next=btn('Suivantes →',()=>{if(draft)return;firstWeek=last+1;closeReview();renderBody(r);});prev.disabled=firstWeek===1;next.disabled=last===total;paging.append(prev,make('span',`S${firstWeek}–S${last} / ${total}`),next);body.append(paging);}
+    if(!apercuMaintien&&!data.some(x=>x.cal)){body.append(make('p',data.every(x=>papRenfoProgressionMaintien(r,x.s.id))?'Maintien retenu. Afficher les semaines si nécessaire.':'Aucun calendrier calculé. Les objectifs seuls restent possibles.'));tableOpen=true;syncTableVisibility();return;}
+    const last=total;
     // Colonnes communes aux exercices, uniquement si réellement renseignées ou ciblées.
-    const evolves=(s,cal,plan,ref)=>{if(!papProgressionParametreAutorise(r,ref)||excluded(r,ref))return false;const src=actual(r,ref),k=key(ref);return !!(plan?.cibles.some(c=>key(c.reference)===k&&(c.methode!=='cible'||c.cible!==src.valeur))||cal?.lignes.some(l=>key(l.reference)===k&&l.valeurs.some(v=>v.valeur!==src.valeur||v.personnalisee))||cal?.retouches.some(t=>key(t.reference)===k&&!excluded(r,ref)));};
+    const evolves=(s,cal,plan,ref)=>{if(papRenfoProgressionMaintien(r,s.id))return false;if(!papProgressionParametreAutorise(r,ref)||excluded(r,ref))return false;const src=actual(r,ref),k=key(ref);return !!(plan?.cibles.some(c=>key(c.reference)===k&&(c.methode!=='cible'||c.cible!==src.valeur))||cal?.lignes.some(l=>key(l.reference)===k&&l.valeurs.some(v=>v.valeur!==src.valeur||v.personnalisee))||cal?.retouches.some(t=>key(t.reference)===k&&!excluded(r,ref)));};
     const showRef=(s,cal,plan,ref)=>eligible(r,ref)&&(evolves(s,cal,plan,ref)||constantsOpen&&!(ref.parametre==='seance.duree'&&papProgressionModeDuree(r,s.id)==='calculee'));
     // Les constantes communes sont affichées une fois par séance, jamais répétées dans chaque semaine.
-    if(!constantsOpen)for(const {s,name,cal,plan} of data){const items=[];for(const p of sessionParams){const ref=refFor(s,p),src=actual(r,ref);if(src.etat==='renseigne'&&!evolves(s,cal,plan,ref))items.push(courts[p]+' : '+papRenfoProgressionValeurAffichee(ref,src.valeur,lireNomExercice));}for(const p of exerciseParams){if(['exercice.variante','exercice.loadDetail'].includes(p))continue;const refs=s.exercices.map(e=>refFor(s,p,e)).filter(ref=>eligible(r,ref));if(!refs.length||refs.some(ref=>evolves(s,cal,plan,ref)))continue;const values=refs.map(ref=>actual(r,ref));if(values.every(v=>v.etat==='renseigne'&&v.valeur===values[0].valeur))items.push(courts[p]+' : '+papRenfoProgressionValeurAffichee(refs[0],values[0].valeur,lireNomExercice)+(refs.length<s.exercices.length?' ('+refs.length+' ex. concernés)':''));}if(items.length)body.append(make('p',name+' — constantes : '+items.join(' · '),'pv-calendar-constants'));}
-    const exCols=exerciseParams.filter(p=>data.some(({s,cal,plan})=>s.exercices.some(e=>showRef(s,cal,plan,refFor(s,p,e)))));
+    if(!constantsOpen)for(const {s,name,cal,plan} of data){if(papRenfoProgressionMaintien(r,s.id))continue;const items=[];for(const p of sessionParams){const ref=refFor(s,p),src=actual(r,ref);if(src.etat==='renseigne'&&!evolves(s,cal,plan,ref))items.push(courts[p]+' : '+(p==='seance.duree'?formatMinutes(Number(src.valeur)*60)+' (souhaitée)':papRenfoProgressionValeurAffichee(ref,src.valeur,lireNomExercice)));}for(const p of exerciseParams){if(['exercice.variante','exercice.loadDetail'].includes(p))continue;const refs=s.exercices.map(e=>refFor(s,p,e)).filter(ref=>eligible(r,ref));if(!refs.length||refs.some(ref=>evolves(s,cal,plan,ref)))continue;const values=refs.map(ref=>actual(r,ref));if(values.every(v=>v.etat==='renseigne'&&v.valeur===values[0].valeur))items.push(courts[p]+' : '+papRenfoProgressionValeurAffichee(refs[0],values[0].valeur,lireNomExercice)+(refs.length<s.exercices.length?' ('+refs.length+' ex. concernés)':''));}if(items.length){const ligne=recap.get(s.id);if(ligne)ligne.append(document.createTextNode(' · Constantes : '+items.join(' · ')));else body.append(make('p',name+' — Constantes : '+items.join(' · '),'pv-calendar-constants'));}}
+    const exCols=exerciseParams.filter(p=>data.some(({s,cal,plan})=>!papRenfoProgressionMaintien(r,s.id)&&s.exercices.some(e=>showRef(s,cal,plan,refFor(s,p,e)))));
     const wrap=make('div',undefined,'pv-calendar-scroll'),table=make('table',undefined,'pv-calendar-table pv-unified-calendar-table'),head=make('thead'),hr=make('tr'),tb=make('tbody');table.setAttribute('aria-label','Calendrier unique : semaines, séances, exercices');const cols=make('colgroup'),first=make('col');first.style.width=exCols.length?Math.max(20,Math.min(42,100/(exCols.length+1)*1.8))+'%':'100%';cols.append(first);for(const p of exCols)cols.append(make('col'));table.append(cols,tb);table.style.minWidth=String(Math.max(0,112+exCols.length*43))+'px';
     const wide=(cls,text)=>{const tr=make('tr',undefined,cls),td=make('td');td.colSpan=exCols.length+1;if(text)td.append(make('strong',text));tr.append(td);tb.append(tr);return td;};
     function cell(r,s,cal,plan,ref,w,projection){
-      const src=actual(r,ref),l=cal?.lignes.find(l=>key(l.reference)===key(ref)),c=plan?.cibles.find(c=>key(c.reference)===key(ref)),v=w>1?cellValue(r,s.id,ref,w,cal):null,off=excluded(r,ref)||!papProgressionParametreAutorise(r,ref),display=x=>x==null?'—':papRenfoProgressionValeurAffichee(ref,x,lireNomExercice);
+      const src=actual(r,ref),l=cal?.lignes.find(l=>key(l.reference)===key(ref)),c=plan?.cibles.find(c=>key(c.reference)===key(ref)),v=w>1?cellValue(r,s.id,ref,w,cal):null,off=excluded(r,ref)||!papProgressionParametreAutorise(r,ref),display=x=>x==null?'—':ref.parametre==='seance.duree'?formatMinutes(Number(x)*60)+' (souhaitée)':papRenfoProgressionValeurAffichee(ref,x,lireNomExercice);
       const old=!!(cal&&(cal.aReexaminer||cal.bilanAReexaminer||!c&&l));
       const val=w===1||off?src.etat==='renseigne'?src.valeur:null:v?v.valeur:!c&&!l&&projection?.ok&&src.etat==='renseigne'?src.valeur:null;
       const missing=w>1&&!off&&!!c&&!l&&!v;
       const td=make('td',missing?(src.etat==='renseigne'?'À calculer':'Départ à préciser'):val==null?'—':display(val)+(w>1&&!off&&v?.personnalisee?' *':'')+(w>1&&!off&&v&&old?' †':''));if(missing)td.classList.add('pv-calendar-not-computed');td.dataset.label=courts[ref.parametre]||PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre].libelle;
       if(evolves(s,cal,plan,ref))td.classList.add('pv-calendar-evolves');if(!eligible(r,ref))td.classList.add('pv-calendar-na');if(!off&&v?.personnalisee)td.classList.add('pv-calendar-retouched');
-      if(w>1&&v&&!off&&!old&&(c&&l||papProgressionRetouchePonctuellePossible(r,s.id,ref,w,cal))&&['renseigne','non_renseigne'].includes(src.etat)){const edit=btn(display(v.valeur)+(v.personnalisee?' *':'')+(old?' †':''),()=>editCell(s,ref,w,v,edit));edit.className='pv-calendar-cell-edit';edit.dataset.calendarEdit=ref.parametre;edit.dataset.calendarOccurrence=ref.occurrenceId??'';edit.dataset.calendarSession=s.id;edit.setAttribute('aria-label',`Modifier S${w} — ${label(s,ref)} : ${display(v.valeur)}`);td.replaceChildren(edit);}
+      if(w>1&&w<=(papRenfoProgressionSemainesSeance(r,s.id).semaines??0)&&v&&!off&&!old&&(c&&l||papProgressionRetouchePonctuellePossible(r,s.id,ref,w,cal))&&['renseigne','non_renseigne'].includes(src.etat)){const edit=btn(display(v.valeur)+(v.personnalisee?' *':'')+(old?' †':''),()=>editCell(s,ref,w,v,edit));edit.className='pv-calendar-cell-edit';edit.dataset.calendarEdit=ref.parametre;edit.dataset.calendarOccurrence=ref.occurrenceId??'';edit.dataset.calendarSession=s.id;edit.setAttribute('aria-label',`Modifier S${w} — ${label(s,ref)} : ${display(v.valeur)}`);td.replaceChildren(edit);}
       return td;
     }
-    for(let w=firstWeek;w<=last;w++){
+    for(let w=1;w<=last;w++){
+      const g=data.length>1?papRenfoProgressionBilanSemaine(r,w):null;
+      const same=g&&g.ok&&g.travail.frequence!=null&&g.travail.volumeSecondes!=null&&g.travail.frequence===g.retenues.frequence&&g.travail.volumeSecondes===g.retenues.volumeSecondes;
       const week=wide('pv-calendar-bilan pv-calendar-week-row','S'+w+(w===1?' — départ protégé':''));week.parentElement.dataset.calendarWeek=String(w);
+      if(g)week.append(make('span',' · '+(same?'': 'Travail : ')+formatTotal(g.travail)+(!g.ok?' (partiel ou indisponible)':''),'pv-renfo-week-total'));
+      if(g&&!same&&data.some(x=>x.ret.objectifsValides))week.append(make('span',' · Retenues : '+(g.retenues.frequence==null&&g.retenues.volumeSecondes==null?'non déterminées':formatTotal(g.retenues)),'pv-renfo-week-total'));
       for(const {s,name,cal,plan,ret} of data){
         let pr;try{pr=papRenfoProgressionProjeterSemaine(r,s.id,w,w>1&&cal?.lignes.length?{references:cal.lignes.map(l=>l.reference)}:{});}catch(e){pr={ok:false,code:'calendrier_a_reexaminer'};}
-        const session=wide('pv-calendar-bilan pv-unified-session',name);session.parentElement.dataset.calendarSession=s.id;session.parentElement.dataset.calendarWeek=String(w);
-        const fields=make('div',undefined,'pv-unified-session-fields'),prep=make('div',undefined,'pv-unified-prep-pair');for(const p of sessionParams){const ref=refFor(s,p);if(!showRef(s,cal,plan,ref))continue;
-          const box=make('div');box.append(make('small',courts[p]||PAP_RENFO_PROGRESSION_REGISTRE[p].libelle));const content=cell(r,s,cal,plan,ref,w,pr);if(content.classList.contains('pv-calendar-evolves'))box.classList.add('pv-calendar-evolves');box.append(...content.childNodes);(['organisation.warmup','organisation.cooldown'].includes(p)?prep:fields).append(box);}
-        if(prep.childElementCount)fields.append(prep);session.append(fields);
+        const local=papRenfoProgressionSemainesSeance(r,s.id),maintien=!!papProgressionPlan(r)?.horizonsParSeanceRenfo&&local.ok&&w>local.semaines;
+        const org=papRenfoOrganisationEffective(s.organisation),orgLabel=!s.exercices.length?'':org==='classique'?' · successif':org===PAP_RENFO_CIRCUIT_ENCHAINE?' · circuit enchaîné':papRenfoEstCircuit(org)?' · circuit':'';
+        const session=wide('pv-calendar-bilan pv-unified-session');session.parentElement.dataset.calendarSession=s.id;session.parentElement.dataset.calendarWeek=String(w);
+        const line=make('div',undefined,'pv-renfo-session-line');line.append(make('strong',name+orgLabel+(papRenfoProgressionMaintien(r,s.id)?' — séance maintenue':maintien?' — maintien après S'+local.semaines:'')));session.append(line);
+        if(papRenfoProgressionMaintien(r,s.id)){line.append(make('span',describeLine(pr),'pv-renfo-session-volume'));continue;}
+        let visibleDuration=false;const fields=make('div',undefined,'pv-unified-session-fields'),prep=make('div',undefined,'pv-unified-prep-pair');for(const p of sessionParams){const ref=refFor(s,p);if(!showRef(s,cal,plan,ref))continue;
+          const box=make('div');box.append(make('small',courts[p]||PAP_RENFO_PROGRESSION_REGISTRE[p].libelle));const content=cell(r,s,cal,plan,ref,w,pr);if(p==='seance.duree'&&pr?.ok&&pr.bilan.sourceDuree==='souhaitee'&&pr.bilan.dureeSecondes!=null)visibleDuration=content.textContent.replace(/(?: [*†])+$/,'')===formatMinutes(pr.bilan.dureeSecondes)+' (souhaitée)';if(content.classList.contains('pv-calendar-evolves'))box.classList.add('pv-calendar-evolves');box.append(...content.childNodes);(['organisation.warmup','organisation.cooldown'].includes(p)?prep:fields).append(box);}
+        if(prep.childElementCount)fields.append(prep);if(fields.childElementCount)line.append(fields);
         if(pr?.ok){const a=pr.calcul,mode=papProgressionModeDuree(r,s.id),derived=w>1&&mode==='calculee';
-          const estimate=a.complete?(a.estimated?'≈ ':'')+formatMinutes(a.total):a.total>0?formatMinutes(a.total)+' (partielle)':'à préciser';
+          const totalTexte=formatMinutes(a.total),estimate=a.complete?(a.estimated&&!totalTexte.startsWith('≈ ')?'≈ ':'')+totalTexte:a.total>0?totalTexte+' (partielle)':'à préciser';
           const wanted=pr.bilan.dureeSecondes==null?'à préciser':formatMinutes(pr.bilan.dureeSecondes);
           const duration=derived?'Durée/séance issue des exercices : '+estimate:'Durée/séance : '+wanted+' ('+(pr.bilan.sourceDuree==='calculee_retenue'?'calculée retenue':pr.bilan.sourceDuree==='souhaitee'?'souhaitée':'source à préciser')+')';
-          session.append(make('div',duration));
+          line.append(make('span',(visibleDuration?'':duration+' · ')+(pr.bilan.frequence!=null?pr.bilan.frequence+' séance(s) · ':'')+(pr.bilan.volumeSecondes==null?'volume non déterminé':formatMinutes(pr.bilan.volumeSecondes)+'/sem.'),'pv-renfo-session-volume'));
           if(pr.ecartSecondes!=null&&pr.ecartSecondes!==0)session.append(make('div',(a.estimated?'Écart estimé':'Écart')+' calcul / durée souhaitée : '+(pr.ecartSecondes>0?'+':'−')+formatMinutes(Math.abs(pr.ecartSecondes)),'pv-calendar-warning'));
-          if(!a.complete&&mode==='souhaitee')session.append(make('div','Calcul des exercices partiel : '+estimate));
+          if(!a.complete&&mode==='souhaitee'&&s.exercices.length)session.append(make('div','Calcul des exercices partiel : '+estimate));
           if(pr.coherenceJours.depassement)session.append(make('div','Jours indicatifs à réexaminer.','pv-calendar-warning'));if(a.nonInclus?.length)session.append(make('div','Repos/rép. non renseignés : non inclus.'));}
         else session.append(make('div','Bilan de séance non déterminé : '+explain(pr?.code)));
-        if(ret.calendrierValide){const kept=papRenfoProgressionProjeterSemaine(r,s.id,w,{references:ret.calendrier.references,dureeCalculee:ret.calendrier.dureeCalculee});session.append(make('div','Retenue : '+describeLine(kept)+(ret.initialePrescriptible?'':' · séance initiale non prescriptible')));}
+        if(ret.calendrierValide){const kept=papRenfoProgressionProjeterSemaine(r,s.id,w,{references:ret.calendrier.references,dureeCalculee:ret.calendrier.dureeCalculee});const identical=pr?.ok&&kept?.ok&&pr.bilan.frequence===kept.bilan.frequence&&pr.bilan.dureeSecondes===kept.bilan.dureeSecondes&&pr.bilan.volumeSecondes===kept.bilan.volumeSecondes;if(!identical||!ret.initialePrescriptible)line.append(make('span','Retenue : '+describeLine(kept)+(ret.initialePrescriptible?'':' · séance initiale non prescriptible'),'pv-renfo-session-volume'));}
+        if(!s.exercices.length)continue;
+        if(!constantsOpen&&s.exercices.length===1&&exCols.length){
+          const e=s.exercices[0];session.parentElement.dataset.calendarOccurrence=e.occurrenceId;
+          const single=make('div',undefined,'pv-renfo-session-line pv-renfo-single-exercise');single.append(make('span',(lireNomExercice(e)||e.id)+(papProgressionExerciceInclus(r,s.id,e.occurrenceId)?'':' · maintien')));
+          const values=make('div',undefined,'pv-unified-session-fields');for(const p of exCols){const ref=refFor(s,p,e);if(!showRef(s,cal,plan,ref))continue;const content=cell(r,s,cal,plan,ref,w,pr),box=make('div',undefined,content.className);box.append(make('small',courts[p]||PAP_RENFO_PROGRESSION_REGISTRE[p].libelle),...content.childNodes);values.append(box);}if(values.childElementCount)single.append(values);line.append(single);continue;
+        }
+        if(!exCols.length){line.append(make('span',s.exercices.map(e=>(lireNomExercice(e)||e.id)+(papProgressionExerciceInclus(r,s.id,e.occurrenceId)?'':' · maintien')).join(' · ')));continue;}
         const header=make('tr',undefined,'pv-calendar-column-head');header.append(make('th','Exercice'));for(const p of exCols)header.append(make('th',courts[p]||PAP_RENFO_PROGRESSION_REGISTRE[p].libelle));tb.append(header);
         for(const e of s.exercices){const row=make('tr',undefined,'pv-calendar-row');row.dataset.calendarWeek=String(w);row.dataset.calendarSession=s.id;row.dataset.calendarOccurrence=e.occurrenceId;row.append(make('th',(lireNomExercice(e)||e.id)+(papProgressionExerciceInclus(r,s.id,e.occurrenceId)?'':' · maintien'),'pv-calendar-exercise'));for(const p of exCols)row.append(cell(r,s,cal,plan,refFor(s,p,e),w,pr));tb.append(row);}
       }
-      if(data.length>1){const g=papRenfoProgressionBilanSemaine(r,w);wide('pv-calendar-bilan','Toutes séances — travail : '+formatTotal(g.travail)+(!g.ok?' (partiel ou indisponible)':''));if(data.some(x=>x.ret.objectifsValides))wide('pv-calendar-bilan','Toutes séances prescriptibles — retenues : '+formatTotal(g.retenues));}
+
     }
-    wrap.append(table);body.append(wrap);syncTableVisibility();positionEdit();
+    wrap.append(table);body.append(wrap);
+    const reviews=make('div');reviews.id='papRenfoCalendarReview';body.append(reviews);
+    for(const {s,name,cal,ret} of data){if(!cal)continue;
+      const actions=make('div',undefined,'pv-progression-actions pv-renfo-calendar-session-actions');actions.dataset.renfoCalendarSession=s.id;
+      if(data.filter(x=>x.cal).length>1)actions.append(make('strong',name));
+      if(ret.calendrierValide){const kept=btn('✓ Calendrier validé',()=>{});kept.disabled=true;kept.className='pv-retained';actions.append(kept);}
+      else{const review=make('div',undefined,'pv-calendar-review');review.dataset.renfoCalendarReview=s.id;reviews.append(review);renderReview(s,review,actions);}
+      const clear=btn('Effacer le calendrier',()=>{requestClear(s,clear);if(!confirm.hidden)papRenfoVisibiliteMinimale(confirm);});actions.append(clear);footerActions.append(actions);
+    }
+    reviews.hidden=!reviews.childElementCount;syncTableVisibility();positionEdit();
   }
   function render(){
     if(!panel.open)return;
@@ -1297,7 +1416,7 @@ function papRenfoInstallerCalendrier(panel,{lireEtat,lireSeance,lireNomExercice,
   }
   panel.addEventListener('toggle',()=>{if(panel.open)render();else cancel();});
   $('papRenfoCalendarGenerate').addEventListener('click',()=>request(false));
-  return {render,request,reveal(){tableOpen=true;syncTableVisibility();},leave:cancel,pending:()=>!!draft||(!ignoreExtra&&extraDirty),discard(){discardExtra();discardEdit();render();},ecarterSeancesRetirees(ids){if(draft&&!ids.has(draft.id))discardEdit();for(const m of [selected,pages])for(const id of m.keys())if(!ids.has(id))m.delete(id);},reset(){discardExtra();discardEdit();panel.open=false;tableOpen=true;targetsOpen=false;constantsOpen=false;selected.clear();pages.clear();firstWeek=1;signature=null;cancel();status.textContent='';$('papRenfoCalendarGenerate').textContent='Calculer le calendrier';body.replaceChildren();choices.replaceChildren();$('papRenfoCalendarConstants')?.remove();syncTableVisibility();}};
+  return {render,request,reveal(){tableOpen=true;syncTableVisibility();},leave:cancel,pending:()=>!!draft||(!ignoreExtra&&extraDirty),discard(){discardExtra();discardEdit();render();},ecarterSeancesRetirees(ids){if(draft&&!ids.has(draft.id))discardEdit();for(const m of [selected,pages])for(const id of m.keys())if(!ids.has(id))m.delete(id);},reset(){discardExtra();discardEdit();panel.open=false;tableOpen=true;targetsOpen=false;constantsOpen=false;selected.clear();pages.clear();signature=null;maintienApercu=null;cancel();status.textContent='';$('papRenfoCalendarGenerate').textContent='Calculer le calendrier';body.replaceChildren();footerActions.replaceChildren();choices.replaceChildren();$('papRenfoCalendarConstants')?.remove();syncTableVisibility();}};
 }
 
 // P1b-2 : lecture transversale, sans calcul/publication d'un calendrier ni retenue.
@@ -1341,9 +1460,11 @@ function papRenfoInstallerCalendrierGlobal(panel,{lireEtat,lireNomExercice,ouvri
     function group(text){const tr=make('tr',undefined,'pv-global-calendar-group'),th=make('th',text);th.colSpan=weeks.length+1;tr.append(th);rows.append(tr);}
     function value(text,mark='',title=''){return {text:text+(text==='—'?'':mark),cls:mark?'pv-global-calendar-mark':'',title};}
     for(const {s,nom,plan,cal,ret} of data){
+      const maintenue=papRenfoProgressionMaintien(r,s.id);
+      if(maintenue){group(nom+' — Séance maintenue');row('Volume de travail (min/sem.)',bilans.map(b=>{const q=b.seances.find(x=>x.seanceId===s.id);return value(mins(q?.ok?q.bilan.volumeSecondes:null));}),'pv-global-calendar-volume',s.id+'|volume');continue;}
       const cibles=plan?.cibles??[],keys=new Set(cibles.map(c=>key(c.reference)));
       const lines=new Map((cal?.lignes??[]).map(l=>[key(l.reference),l]));
-      const stale=!!cal&&(cal.aReexaminer||JSON.stringify(cal.contexte.horizon)!==JSON.stringify(h));
+      const stale=!!cal&&(cal.aReexaminer||JSON.stringify(cal.contexte.horizon)!==JSON.stringify(papRenfoProgressionHorizonSeance(r,s.id)));
       const partial=!!cal&&(lines.size!==keys.size||[...keys].some(k=>!lines.has(k)));
       const state=papProgressionEtatSeance(r,s.id);
       const etat=stale?'Calendrier à réexaminer':cal?(partial?'Calendrier partiel'+(ret.calendrierValide?', retenu':', non retenu'):ret.calendrierValide?'Calendrier retenu':'Calendrier calculé, non retenu'):cibles.length?'Objectifs sans calendrier':'Sans cible de progression';
@@ -1360,7 +1481,7 @@ function papRenfoInstallerCalendrierGlobal(panel,{lireEtat,lireNomExercice,ouvri
         row(label,weeks.map((w,i)=>{
           if(w===1)return value(src.etat==='renseigne'?display(src.valeur):'—');
           const proj=bilans[i].seances.find(x=>x.seanceId===s.id);
-          const v=l?.valeurs[w-2];
+          const locale=papRenfoProgressionSemainesSeance(r,s.id),ww=locale.ok?Math.min(w,locale.semaines):w,v=l?.valeurs[ww-2];if(ww===1&&proj?.ok&&!stale)return value(src.etat==='renseigne'?display(src.valeur):'—');
           if(v){const invalid=stale||!target||!proj?.ok&&proj?.code!=='calendrier_partiel';return value(display(v.valeur),(v.personnalisee?' *':'')+(invalid?' †':''),invalid?'Ancienne valeur ou projection à réexaminer':v.personnalisee?'Retouche manuelle':'Valeur de calendrier enregistré');}
           if(target||l||!proj?.ok)return value('—');
           return value(src.etat==='renseigne'?display(src.valeur):'—');
@@ -1396,10 +1517,47 @@ function papRenfoInstallerSyntheseProgressive(panel,{lireEtat,lireNomExercice}){
   let signature=null,vuRetenu=false;
   const make=(parent,tag,text='',cls='')=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;};
   const fmt=n=>n==null?'non déterminé':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n);
-  const volume=b=>b?.volumeSecondes==null?'non déterminé':fmt(b.volumeSecondes/60)+' min/sem.';
-  const bilan=b=>`${fmt(b?.frequence)} séance(s)/sem. · ${volume(b)}`;
+  const volume=b=>b?.volumeSecondes==null?'non déterminé':papProgressionFormatTemps(b.volumeSecondes)+'/sem.';
+  const frequence=b=>b?.frequence==null?'Fréquence non déterminée':fmt(b.frequence)+' séance'+(b.frequence===1?'':'s')+'/sem.';
+  const bilan=b=>`${frequence(b)} · ${volume(b)}`;
   const vide=()=>({frequence:null,volumeSecondes:null});
   const cle=ref=>papProgressionCle(ref);
+  const valeur=(ref,v)=>{
+    const spec=PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre];
+    if(v==null)return 'non renseigné';
+    if(spec?.unite==='min')return papProgressionFormatTemps(Number(v)*60);
+    if(spec?.unite==='s')return Number(v)<60?String(v)+' s':papProgressionFormatTemps(Number(v));
+    return papRenfoProgressionValeurAffichee(ref,v,lireNomExercice)+(spec?.unite?' '+spec.unite:'');
+  };
+  const resumeCible=c=>c.methode!=='cible'?papRenfoProgressionResumeCible(c,PAP_RENFO_PROGRESSION_REGISTRE[c.reference.parametre]?.unite?' '+PAP_RENFO_PROGRESSION_REGISTRE[c.reference.parametre].unite:'',lireNomExercice):valeur(c.reference,c.cible)+(c.fenetre?' · S'+c.fenetre.debut+'–S'+c.fenetre.fin:'')+(c.semaineChangement?' · changement S'+c.semaineChangement:'');
+  // Lecture des étapes retenues, via le projecteur existant, sans mutation.
+  function etapesRetenues(r,rows,p){
+    if(!rows.some(x=>x.ret.initialePrescriptible&&x.ret.calendrierValide))return [];
+    const inclus=rows.filter(x=>x.ret.initialePrescriptible&&(x.ret.calendrierValide||papRenfoProgressionMaintien(r,x.s.id)));
+    const complet=inclus.length===rows.length&&inclus.every(x=>papRenfoProgressionMaintien(r,x.s.id)||x.ret.calendrier.references.length===(x.plan?.cibles.length??0));
+    const h=papProgressionSemaines(p?.horizon);if(!h.ok)return [];
+    const lines=['Étapes hebdomadaires — paramètres évolutifs et doses ; les autres paramètres restent ceux de la prescription initiale.'];
+    if(!complet)lines.push('Étapes retenues uniquement : séances ou objectifs non validés exclus ; aucun total global complet.');
+    for(let w=1;w<=h.semaines;w++){
+      const projections=inclus.map(x=>({x,p:papRenfoProgressionProjeterSemaine(r,x.s.id,w,papRenfoProgressionMaintien(r,x.s.id)?{initialeSeule:true}:{references:x.ret.calendrier.references,dureeCalculee:x.ret.calendrier.dureeCalculee})}));
+      const total=complet&&projections.every(z=>z.p.ok&&!z.p.bilanAReexaminer)?papRenfoBilanTotal(projections.map(z=>z.p.bilan)):null;
+      lines.push('S'+w+(total?' — '+bilan(total):''));
+      for(const {x,p:projection} of projections){
+        const name=(x.s.nom||'Séance '+(r.seances.indexOf(x.s)+1))+(x.ret.calendrierValide&&x.ret.calendrier.references.length!==(x.plan?.cibles.length??0)?' (retenue partielle)':''),local=papRenfoProgressionSemainesSeance(r,x.s.id);
+        if(!projection.ok||projection.bilanAReexaminer){lines.push(name+' : étape non déterminée');continue;}
+        const dose=projection.bilan,maintien=papRenfoProgressionMaintien(r,x.s.id),suffix=maintien?' (maintien)':local.ok&&w>local.semaines?' (maintien après S'+local.semaines+')':'';
+        const parts=[frequence(dose),dose.dureeSecondes==null?'Durée non déterminée':papProgressionFormatTemps(dose.dureeSecondes)+'/séance',volume(dose)];
+        const values=w===1&&!maintien?x.ret.calendrier.references.map(reference=>({reference,valeur:papRenfoProgressionLireSource(r,reference).valeur})):projection.valeursProjetees;
+        for(const v of values){const ref=v.reference;if(['seance.frequence','seance.duree'].includes(ref.parametre)){if(v.personnalisee)parts.push((ref.parametre==='seance.duree'?'Durée':'Fréquence')+' retouchée');continue;}
+          const e=x.s.exercices.find(e=>e.occurrenceId===ref.occurrenceId);
+          parts.push((e?(lireNomExercice(e)||e.id)+' : ':'')+PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre].libelle+' '+valeur(ref,v.valeur)+(v.personnalisee?' (retouche)':''));}
+        lines.push(name+suffix+' : '+parts.join(' · '));
+      }
+    }
+    return lines;
+  }
+  function boutonCopie(parent,label,texte,status){const b=make(parent,'button',label);b.type='button';b.addEventListener('click',()=>papCopierAvecFeedback(b,texte,status));return b;}
+
   const simple=c=>c.methode==='cible'&&!c.fenetre&&!c.semaineChangement&&c.reference.parametre!=='exercice.variante';
   // L'aperçu direct existant sait lire des objectifs simples sans calendrier.
   // Isoler une séance et les références choisies sur une copie de lecture
@@ -1420,19 +1578,20 @@ function papRenfoInstallerSyntheseProgressive(panel,{lireEtat,lireNomExercice}){
     const r=lireEtat(),p=papProgressionPlan(r);
     if(!active||r.etat==='desactive'){panel.hidden=true;return;}
     const rows=r.seances.map(s=>({s,plan:p?.seances.find(x=>x.seanceId===s.id),state:papProgressionEtatSeance(r,s.id),ret:papRenfoProgressionLireRetenue(r,s.id)}));
-    const pertinent=rows.some(x=>x.ret.objectifsValides||x.state?.statut==='a_reexaminer'||x.plan?.retenueObjectifs||x.plan?.retenueCalendrier);
+    const pertinent=rows.some(x=>papRenfoProgressionMaintien(r,x.s.id)||x.ret.objectifsValides||x.state?.statut==='a_reexaminer'||x.plan?.retenueObjectifs||x.plan?.retenueCalendrier);
     panel.hidden=!pertinent;
     if(!pertinent){panel.open=false;vuRetenu=false;signature=null;body.replaceChildren();return;}
-    const retained=rows.some(x=>x.ret.objectifsValides||x.ret.calendrierValide);
+    const retained=rows.some(x=>papRenfoProgressionMaintien(r,x.s.id)||x.ret.objectifsValides||x.ret.calendrierValide);
     if(autoOpen&&retained&&!vuRetenu)panel.open=true;
     vuRetenu=retained;
     const sig=JSON.stringify([r,retenuesSeulement]);if(sig===signature)return;
+    const etapesOuvertes=!!body.querySelector('[data-renfo-summary-etapes][open]');
     body.replaceChildren();
     const aRevoir=rows.some(x=>x.state?.statut==='a_reexaminer'||(x.plan?.retenueObjectifs&&!x.ret.objectifsValides)||(x.plan?.retenueCalendrier&&!x.ret.calendrierValide));
-    const calendrierARevoir=rows.some(x=>x.state?.calendrier?.aReexaminer||x.state?.calendrier?.bilanAReexaminer);
-    const calendrierRetenu=rows.some(x=>x.ret.calendrierValide);
-    const complet=rows.every(x=>!x.plan?.cibles.length&&!x.plan?.consignes||x.ret.objectifsValides&&x.ret.objectifs.length===x.plan.cibles.length);
-    heading.textContent='Synthèse progressive — '+(aRevoir?'à réexaminer':complet&&retained?(calendrierRetenu?'objectifs / calendrier retenus':'objectifs retenus'):'retenue partielle / en préparation')+(!aRevoir&&calendrierARevoir?' · calendrier de travail à réexaminer':'');
+    const calendrierARevoir=rows.some(x=>!papRenfoProgressionMaintien(r,x.s.id)&&(x.state?.calendrier?.aReexaminer||x.state?.calendrier?.bilanAReexaminer));
+    const calendrierRetenu=rows.some(x=>x.ret.calendrierValide),calendriersComplets=rows.every(x=>papRenfoProgressionMaintien(r,x.s.id)||!x.plan?.cibles.length&&!x.plan?.calendrier||x.ret.calendrierValide&&x.ret.calendrier.references.length===x.plan.cibles.length);
+    const complet=rows.every(x=>papRenfoProgressionMaintien(r,x.s.id)||!x.plan?.cibles.length&&!x.plan?.consignes||x.ret.objectifsValides&&x.ret.objectifs.length===x.plan.cibles.length);
+    heading.textContent='Synthèse progressive — '+(rows.every(x=>papRenfoProgressionMaintien(r,x.s.id))?'maintien retenu':aRevoir?'à réexaminer':complet&&retained?(calendrierRetenu?(calendriersComplets?'objectifs / calendrier retenus':'objectifs retenus / calendrier partiellement retenu'):'objectifs retenus'):'retenue partielle / en préparation')+(!aRevoir&&calendrierARevoir?' · calendrier de travail à réexaminer':'');
     heading.textContent+=p?.horizon?` · ${p.horizon.valeur} ${p.horizon.unite}`:' · Durée non renseignée';
     const travail=[],retenues=[],departs=[],departsRetenus=[];
     const identiques=(a,b)=>a?.frequence!=null&&a?.volumeSecondes!=null&&a.frequence===b?.frequence&&a.volumeSecondes===b?.volumeSecondes;
@@ -1444,8 +1603,10 @@ function papRenfoInstallerSyntheseProgressive(panel,{lireEtat,lireNomExercice}){
       const stale=state?.statut==='a_reexaminer'||!!(plan?.retenueObjectifs&&!ret.objectifsValides)||!!(plan?.retenueCalendrier&&!ret.calendrierValide);
       const section=make(body,'section','','pv-progression-summary-session');
       const main=make(section,'p');make(main,'strong',(s.nom||'Séance '+(r.seances.indexOf(s)+1))+' : ');
+      const hl=papRenfoProgressionHorizonSeance(r,s.id),hLocal=papRenfoProgressionSemainesSeance(r,s.id);const echeance=p?.horizonsParSeanceRenfo&&hl?'Échéance : '+hl.valeur+' '+hl.unite+(hLocal.ok&&hLocal.semaines<papProgressionSemaines(p.horizon).semaines?' · maintien après S'+hLocal.semaines:''):'';
+      if(papRenfoProgressionMaintien(r,s.id)){main.append(document.createTextNode('Séance maintenue — '+bilan(depart)+(echeance?' · '+echeance:'')));if(state?.consignes)make(section,'p','Consignes : '+state.consignes);if(plan?.calendrier?.retouches.length)make(section,'p','Anciennes retouches conservées, non appliquées.');departs.push(depart);travail.push(depart);if(ret.initialePrescriptible){departsRetenus.push(depart);retenues.push(depart);}else concordants=false;continue;}
       const obj=ret.objectifsValides?`Objectifs retenus (${selection.length}/${cibles.length})`:cibles.length?(stale?'Objectifs à réexaminer':'Objectifs non retenus'):'Sans cible de progression';
-      const calStale=!!cal&&(cal.aReexaminer||cal.bilanAReexaminer||JSON.stringify(cal.contexte.horizon)!==JSON.stringify(p?.horizon));
+      const calStale=!!cal&&(cal.aReexaminer||cal.bilanAReexaminer||JSON.stringify(cal.contexte.horizon)!==JSON.stringify(papRenfoProgressionHorizonSeance(r,s.id)));
       const calPartiel=!!cal&&(cal.lignes.length!==cibles.length||cibles.some(c=>!cal.lignes.some(l=>cle(l.reference)===cle(c.reference))));
       const calLabel=ret.calendrierValide?'Calendrier retenu'+(calPartiel?' (partiel)':''):calStale?'Calendrier à réexaminer':cal?'Calendrier de travail calculé, non retenu'+(calPartiel?' (partiel)':''):'Calendrier non calculé';
       const groupes=new Map();
@@ -1460,41 +1621,40 @@ function papRenfoInstallerSyntheseProgressive(panel,{lireEtat,lireNomExercice}){
         group.cibles.forEach((c,index)=>{
           const ref=c.reference,spec=PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre],u=spec.unite?' '+spec.unite:'';
           if(index)line.append(document.createTextNode(' · '));
-          const depart=c.source.etat==='renseigne'?papRenfoProgressionValeurAffichee(ref,c.source.valeur,lireNomExercice)+u:'non renseigné';
+          const depart=c.source.etat==='renseigne'?valeur(ref,c.source.valeur):'non renseigné';
           line.append(document.createTextNode(spec.libelle+' : '+depart+' → '));
-          make(line,'span',papRenfoProgressionResumeCible(c,u,lireNomExercice),'pv-objectifs-review-target');
+          make(line,'span',resumeCible(c),'pv-objectifs-review-target');
           const retenu=cles.has(cle(ref));
           if(!retenu||stale)line.append(document.createTextNode(' ('+(retenu?'objectif retenu — plan à réexaminer':stale?'à réexaminer':'non retenu')+')'));
           if(ret.calendrierValide&&ret.calendrier.references.some(x=>cle(x)===cle(ref))){
             const l=cal.lignes.find(x=>cle(x.reference)===cle(ref)),last=l?.valeurs.at(-1);
             const fin=cal.semaines===1?l?.depart?.valeur:last?.valeur;
-            if(fin!=null&&(last?.personnalisee||fin!==c.cible))line.append(document.createTextNode(' ; S'+cal.semaines+' retenue : '+papRenfoProgressionValeurAffichee(ref,fin,lireNomExercice)+u+(last?.personnalisee?' (retouche)':'')));
+            if(fin!=null&&(last?.personnalisee||fin!==c.cible))line.append(document.createTextNode(' ; S'+cal.semaines+' retenue : '+valeur(ref,fin)+(last?.personnalisee?' (retouche)':'')));
           }
         });
       }
       if(groupes.has(null))afficherGroupe(main,groupes.get(null));else main.firstChild.textContent=main.firstChild.textContent.replace(/ : $/,'');
       if(s.organisation?.format===PAP_RENFO_CIRCUIT_ENCHAINE)make(section,'p','Circuit ; séries communes par tour.','pv-progression-summary-status');
       for(const [key,group] of groupes)if(key!==null){const line=make(section,'p','','pv-progression-summary-exercise');make(line,'strong','• '+group.nom+' : ');afficherGroupe(line,group);}
-      make(section,'p',obj+' · '+calLabel+(stale?' · Plan à réexaminer':'')+(cal?` · S1–S${cal.semaines}`:''),'pv-progression-summary-status'+(stale||calStale?' pv-calendar-warning':''));
+      const mode=papProgressionModeDuree(r,s.id);make(section,'p',[obj,calLabel,stale?'Plan à réexaminer':'',echeance||(cal?`S1–S${cal.semaines}`:''),mode?'Durée '+(mode==='calculee'?'issue des exercices':'souhaitée'):''].filter(Boolean).join(' · '),'pv-progression-summary-status'+(stale||calStale?' pv-calendar-warning':''));
       if(!ret.initialePrescriptible)make(section,'p','Séance initiale non prescriptible : exclue du bilan des retenues.','pv-calendar-warning');
-      if(plan?.modeDuree)make(section,'p','Source de durée : '+(plan.modeDuree==='calculee'?'issue des exercices':'souhaitée')+'.');
-      if(cal?.retouches.length){make(section,'p',`${cal.retouches.length} retouche(s) manuelle(s) conservée(s) — voir le tableau hebdomadaire.`);if(ret.calendrierValide){for(const t of cal.retouches.filter(t=>t.ponctuelle&&papProgressionRetoucheCompatible(cal,t,r,s.id)&&(!plan.cibles.some(c=>cle(c.reference)===cle(t.reference))||ret.calendrier.references.some(ref=>cle(ref)===cle(t.reference))))){const e=s.exercices.find(e=>e.occurrenceId===t.reference.occurrenceId),spec=PAP_RENFO_PROGRESSION_REGISTRE[t.reference.parametre];make(section,'p','S'+t.semaine+' · '+(e?(lireNomExercice(e)||e.id)+' : ':'')+spec.libelle+' '+papRenfoProgressionValeurAffichee(t.reference,t.valeur,lireNomExercice)+(spec.unite?' '+spec.unite:'')+' (retouche ponctuelle retenue).');}}}
+      if(cal?.retouches.length){make(section,'p',`${cal.retouches.length} retouche(s) manuelle(s) conservée(s) — voir le tableau hebdomadaire.`);if(ret.calendrierValide){for(const t of cal.retouches.filter(t=>t.ponctuelle&&papProgressionRetoucheCompatible(cal,t,r,s.id)&&(!plan.cibles.some(c=>cle(c.reference)===cle(t.reference))||ret.calendrier.references.some(ref=>cle(ref)===cle(t.reference))))){const e=s.exercices.find(e=>e.occurrenceId===t.reference.occurrenceId),spec=PAP_RENFO_PROGRESSION_REGISTRE[t.reference.parametre];make(section,'p','S'+t.semaine+' · '+(e?(lireNomExercice(e)||e.id)+' : ':'')+spec.libelle+' '+valeur(t.reference,t.valeur)+' (retouche ponctuelle retenue).');}}}
       if(plan?.ciblesSuspendues?.length&&!retenuesSeulement)make(section,'p',plan.ciblesSuspendues.length+' cible(s) suspendue(s), non appliquée(s).');
       if(state?.consignes)make(section,'p','Consignes '+(ret.objectifsValides&&!stale?'du plan':'de travail')+' : '+state.consignes);
       // Ne pas convertir un horizon en mois ni calculer un calendrier transitoire.
       const sansPlan=!cibles.length&&!cal&&!state?.consignes;
       const work=sansPlan?depart:cal?(!calPartiel?finCalendrier(r,s,cal):null):finObjectifs(r,s,plan,plan?.cibles??[]);
+      const dose=b=>b?.dureeSecondes==null||b?.frequence==null?'non déterminée':fmt(b.frequence)+' × '+papProgressionFormatTemps(b.dureeSecondes);
       // Une retenue partielle ne permet pas d'annoncer un bilan complet.
       const validFull=ret.objectifsValides&&!stale&&selection.length===cibles.length;
       const kept=sansPlan?depart:validFull?(ret.calendrierValide?finCalendrier(r,s,cal,{references:ret.calendrier.references,dureeCalculee:ret.calendrier.dureeCalculee}):finObjectifs(r,s,plan,selection)):null;
       const concorde=ret.initialePrescriptible&&identiques(depart,depart)&&identiques(work,kept);
       concordants=concordants&&concorde;
-      if(rows.length>1){
-        if(concorde)make(section,'p','Volume hebdomadaire (travail et retenue) : '+volume(depart)+' → '+volume(work));
-        else{
-          make(section,'p','Volume hebdomadaire de travail : '+volume(depart)+' → '+volume(work));
-          if(ret.initialePrescriptible)make(section,'p','Volume hebdomadaire selon retenue : '+volume(depart)+' → '+volume(kept)+(ret.calendrierValide?' (calendrier)':validFull?' (objectifs seuls)':''));
-        }
+      const localBilan=b=>dose(b)+(b?.dureeSecondes!=null&&b?.frequence!=null?(rows.length>1?' = '+volume(b):'/sem.'):'');
+      if(concorde)make(section,'p','Dose hebdomadaire (travail et retenue) : '+localBilan(depart)+' → '+localBilan(work));
+      else{
+        make(section,'p','Dose hebdomadaire de travail : '+localBilan(depart)+' → '+localBilan(work));
+        if(ret.initialePrescriptible)make(section,'p','Dose hebdomadaire selon retenue : '+localBilan(depart)+' → '+localBilan(kept)+(ret.calendrierValide?' (calendrier)':validFull?' (objectifs seuls)':''));
       }
       departs.push(depart);travail.push(work??vide());
       if(ret.initialePrescriptible){departsRetenus.push(depart);retenues.push(kept??vide());}
@@ -1503,7 +1663,7 @@ function papRenfoInstallerSyntheseProgressive(panel,{lireEtat,lireNomExercice}){
     body.prepend(total);
     const totalTravail=bilan(papRenfoBilanTotal(departs))+' → '+bilan(papRenfoBilanTotal(travail));
     const totalRetenu=bilan(papRenfoBilanTotal(departsRetenus))+' → '+bilan(papRenfoBilanTotal(retenues));
-    function bilanLigne(label,texte){const p=make(total,'p');make(p,'strong',label+' : ');p.append(document.createTextNode(texte));}
+    function bilanLigne(label,texte){const p=make(total,'p');make(p,'strong',label+' : '+texte);}
     if(concordants&&rows.length&&retenues.length===rows.length)bilanLigne('Bilan hebdomadaire (travail et retenue)',totalTravail);
     else{
       bilanLigne('Bilan hebdomadaire — travail (toutes séances actives)',totalTravail);
@@ -1511,6 +1671,17 @@ function papRenfoInstallerSyntheseProgressive(panel,{lireEtat,lireNomExercice}){
     }
     if(rows.some(x=>!x.ret.initialePrescriptible))make(total,'p','Les séances initiales non prescriptibles ne sont pas incluses dans ce second bilan.');
     if([...travail,...retenues].some(x=>x.volumeSecondes==null||x.frequence==null)||!retenues.length)make(total,'p','Un bilan non déterminé signifie que les données ou retenues ne permettent pas un total complet.');
+    const main=make(body,'div');main.dataset.renfoSummaryMain='';for(const el of [...body.children])if(el!==main)main.append(el);
+    const actions=make(body,'div','','pv-summary-actions'),copyStatus=make(body,'div');copyStatus.setAttribute('role','status');
+    boutonCopie(actions,'Copier la synthèse progressive',()=>{if(JSON.stringify([lireEtat(),retenuesSeulement])!==sig)throw new Error('Synthèse à actualiser');return main.innerText;},copyStatus);
+    if(rows.some(x=>x.ret.initialePrescriptible&&x.ret.calendrierValide)){
+      const d=make(body,'details');d.dataset.renfoSummaryEtapes='';
+      make(d,'summary','Afficher les étapes hebdomadaires retenues');const content=make(d,'div');content.dataset.renfoEtapesText='';
+      let lignes=null;const charger=()=>{if(JSON.stringify([lireEtat(),retenuesSeulement])!==sig){content.replaceChildren();lignes=null;make(content,'div','Synthèse à actualiser.');return false;}if(lignes===null){lignes=etapesRetenues(r,rows,p);for(const l of lignes){const line=make(content,'div');if(/^S[0-9]+(?: —|$)/.test(l))make(line,'strong',l);else line.textContent=l;}}return true;};
+      d.addEventListener('toggle',()=>{if(d.open)charger();});
+      const cmd=make(d,'div','','pv-summary-actions');boutonCopie(cmd,'Copier les étapes',()=>{if(!charger())throw new Error('Synthèse à actualiser');return lignes.join('\n');},copyStatus);
+      if(etapesOuvertes){d.open=true;charger();}
+    }
     signature=sig;
   }
   return {render(active,autoOpen=true,retenuesSeulement=false){try{render(active,autoOpen,retenuesSeulement);}catch(e){signature=null;body.replaceChildren();make(body,'p','Synthèse indisponible : vérifier le plan. Aucun changement appliqué.');heading.textContent='Synthèse progressive — à vérifier';console.error('Guide PAP — synthèse progressive',e);}},ouvrir(){panel.open=true;},reset(){signature=null;vuRetenu=false;panel.open=false;panel.hidden=true;body.replaceChildren();}};
@@ -1745,7 +1916,7 @@ function papEnduranceInstallerCalendrier(panel,{host,lireEtat,format,label,refLa
   commands.append(split,constantLabel);const editor=mk('div',undefined,'pv-progression-actions pv-calendar-editor');editor.id='papEnduranceCalendarEdit';editor.hidden=true;editor.setAttribute('role','group');
   const footerActions=mk('div',undefined,'pv-progression-actions pe-calendar-footer-actions');footerActions.hidden=true;foot.append(footerActions,btn('▴ Masquer',()=>{if(draft){notice.textContent='Fermer ou enregistrer la retouche avant de replier.';return;}root.open=false;papRenfoVisibiliteMinimale(head);head.focus({preventScroll:true});},'pv-disclosure-mark pv-hide-bottom'));
   root.append(choices,commands,confirm,notice,body,editor,foot);panel.append(root);
-  const mins=v=>{if(v==null)return 'À préciser';const n=Math.round(v);return (Math.abs(v-n)>1e-7?'≈ ':'')+Math.floor(n/60)+' min'+(n%60?' '+n%60+' s':'');};
+  const mins=papProgressionFormatTemps;
   const seanceName=(e,id)=>id===PAP_ENDURANCE_PROGRESSION_PAS?'Objectif pas/jour':papEnduranceSeance(e,id)?.nom||'Séance '+(e.seances.findIndex(s=>s.id===id)+1);
   function visibility(){body.hidden=!tableOpen;footerActions.hidden=!tableOpen||!body.querySelector('table');tableToggle.disabled=!body.querySelector('table');tableToggle.textContent=tableOpen?'▾':'▸';tableToggle.setAttribute('aria-expanded',String(tableOpen&&!tableToggle.disabled));tableToggle.setAttribute('aria-label',(tableOpen?'Masquer':'Afficher')+' le tableau calculé');}
   function closeConfirm(){confirm.hidden=true;confirm.replaceChildren();}

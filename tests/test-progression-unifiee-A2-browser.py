@@ -28,7 +28,7 @@ with sync_playwright() as pw:
             el.fill(v);el.blur()
         check(not errs,'initialisation sans erreur')
         # Modèle canonique réel ; initialisation fictive avant les événements d'interface.
-        val("""(()=>{const r=papRenfoState(),a=r.seances[0],b=papRenfoCreerSeance(r),v=x=>({source:'seance',valeur:String(x)}),ex=(id,reps)=>({id,dosage:{mode:'dyn',series:'2',reps:String(reps),repDuration:'3',rest:'0',restReps:'0'}});papRenfoModifierSeance(r,a.id,{nom:'Haut',frequence:v(2),duree:v(20),organisation:{format:'classique'},exercices:[ex('RM-01',8),ex('RM-04',10)]});papRenfoModifierSeance(r,b.id,{nom:'Bas',frequence:v(1),duree:v(10),organisation:{format:'classique'},exercices:[ex('RM-06',6)]});papProgressionHorizon(r,{valeur:6,unite:'semaines'});const d=(s,p,c,e)=>({reference:{seanceId:s.id,parametre:p,...(e?{occurrenceId:e.occurrenceId}:{})},choix:{methode:'cible',cible:c}});papProgressionModifierCibles(r,[d(a,'seance.frequence',4),d(a,'exercice.reps',12,a.exercices[0]),d(a,'exercice.reps',14,a.exercices[1]),d(b,'seance.frequence',2),d(b,'exercice.reps',10,b.exercices[0])]);})()""")
+        val("""(()=>{const r=papRenfoState(),a=r.seances[0],b=papRenfoCreerSeance(r),v=x=>({source:'seance',valeur:String(x)}),ex=(id,reps)=>({id,dosage:{mode:'dyn',series:'2',reps:String(reps),repDuration:'3',rest:'0',restReps:'0',timeSides:'total'}});papRenfoModifierSeance(r,a.id,{nom:'Haut',frequence:v(2),duree:v(20),organisation:{format:'classique',restEx:'0'},exercices:[ex('RM-01',8),ex('RM-04',10)]});papRenfoModifierSeance(r,b.id,{nom:'Bas',frequence:v(1),duree:v(10),organisation:{format:'classique'},exercices:[ex('RM-06',6)]});papProgressionHorizon(r,{valeur:6,unite:'semaines'});const d=(s,p,c,e)=>({reference:{seanceId:s.id,parametre:p,...(e?{occurrenceId:e.occurrenceId}:{})},choix:{methode:'cible',cible:c}});papProgressionModifierCibles(r,[d(a,'seance.frequence',4),d(a,'exercice.reps',12,a.exercices[0]),d(a,'exercice.reps',14,a.exercices[1]),d(b,'seance.frequence',2),d(b,'exercice.reps',10,b.exercices[0])]);})()""")
         click('#papRenfoDetailToggle');check(L('#papRenfoToggleExerciseChoice').is_visible(),'titre choix visible en Détaillée')
         check(L('#papRenfoDoseWarmup').evaluate('e=>Math.abs(e.getBoundingClientRect().top-document.querySelector("#papRenfoDoseCooldown").getBoundingClientRect().top)<2'),'échauffement et RAC même ligne')
         check(L('#papRenfoToggleSelected').evaluate('e=>e.getBoundingClientRect().width<e.parentElement.getBoundingClientRect().width-10'),'bouton dosage compact et distinct du titre')
@@ -41,10 +41,11 @@ with sync_playwright() as pw:
         click('#papRenfoProgressionChevron');check(cal.evaluate('e=>e.open') and val('JSON.stringify(papRenfoState())')==before,'chevron ouvre sans mutation')
         check(body.locator('table').count()==0,'pas de tableau avant calcul')
         check(body.locator('tr[data-calendar-week="2"]').count()==0,'aucune semaine projetée avant calcul')
-        check(L('#papRenfoDurationMode').is_visible(),'choix durée visible avant calcul')
-        click('#papRenfoCalendarGenerate');check('Choisir la source' in cal.locator('#papRenfoCalendarStatus').inner_text(),'calcul bloqué sans choix de durée')
-        L('#papRenfoDurationMode').select_option('calculee')
-        val('(()=>{const r=papRenfoState();papProgressionModifierModeDuree(r,r.seances[1].id,"calculee")})()')
+        check(L('#papRenfoDurationMode').is_visible() and L('#papRenfoDurationMode').evaluate('e=>e.tagName!=="SELECT"'),'rappel source visible avant calcul')
+        click('#papRenfoCalendarGenerate');check('Arbitrer' in cal.locator('#papRenfoCalendarStatus').inner_text(),'calcul bloqué avant arbitrage initial')
+        # Préparation des deux initiales : acte explicite désormais nécessaire.
+        val('(()=>{const r=papRenfoState();for(const s of r.seances){if(papRenfoArbitrageDuree(r,s.id).requis)papRenfoAccepterDureeCalculee(r,s.id);if(!papRenfoRetenirSeance(r,s.id).retenue)throw Error("initiale non retenue")}})()')
+        source=val('JSON.stringify(papRenfoState().seances)')
         click('#papRenfoProgressionChevron');click('#papRenfoProgressionChevron')
         check(body.locator('[data-calendar-week="1"] [data-calendar-edit]').count()==0,'S1 protégée')
         # Régler le début collectif sans écraser les deux cibles différentes (12 et 14).
@@ -70,7 +71,7 @@ with sync_playwright() as pw:
         check(body.locator('table').count()==1 and body.locator('tr[data-calendar-week="6"][data-calendar-occurrence]').count()==3,'S6 : trois exercices sur deux séances')
         check(body.locator('tr[data-calendar-week="1"] [data-calendar-edit]').count()==0 and body.locator('tr[data-calendar-week="2"] [data-calendar-edit]').count()==5,'S1 protégée, paramètres communs une fois')
         check('Durée/séance' in body.inner_text(),'durées visibles')
-        check(body.locator('.pv-calendar-column-head').count()==12,'en-tête répété par semaine et séance')
+        check(body.locator('.pv-calendar-column-head').count()==6 and body.locator('.pv-renfo-single-exercise').count()==6,'en-tête pour séance multi-exercices, exercice unique compact')
         check(body.locator('.pv-calendar-column-head th').first.evaluate('e=>getComputedStyle(e).fontSize')=='11px','tableau compact 11px')
         snap=val('JSON.stringify(papRenfoState())');click('#papRenfoCalendarTableToggle');check(not body.is_visible() and cal.locator('#papRenfoCalendarChoices').is_visible(),'chevron replie tableau seul');click('#papRenfoCalendarTableToggle');check(body.is_visible() and val('JSON.stringify(papRenfoState())')==snap,'repli sans mutation ni recalcul')
         check(cal.locator('#papRenfoCalendarConstants').evaluate('e=>e.parentElement.id')=='papRenfoCalendarCommands','constantes près du calcul')

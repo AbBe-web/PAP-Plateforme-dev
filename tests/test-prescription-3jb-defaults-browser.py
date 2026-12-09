@@ -74,6 +74,7 @@ with sync_playwright() as pw:
         check(E('!prescriptionModel.renforcement.seances[0].organisation.format'),'Renforcement sans mutation implicite')
         c=E('papRenfoCalculDuree(prescriptionModel.renforcement,prescriptionModel.renforcement.seances[0].id)')
         check(c['complete'] and not c['estimated'] and c['total']==78,'Renforcement exact 78 s sans organisation explicite')
+        click('[data-renfo-arbitrage="accepter"]')
         click('#papRenfoRetainSession')
         check('retenue' in L('#papRenfoRetainSession').inner_text(),'Renforcement retenue')
         check_horizon('Renfo')
