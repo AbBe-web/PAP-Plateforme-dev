@@ -27,6 +27,7 @@ with sync_playwright() as pw:
         E('mode=>displayGeneratedDocument(mode,prepareDocumentData())',mode);page.wait_for_timeout(180)
         return L('#outputContainer').inner_text(),E('renderedOutput.text')
     check(E('prescriptionModel.activites.length===0') and E('buildClinicalModel().prescription.aerobie.frequence') is None,'init DOM complet : pas de prescription fictive')
+    click('papEnduranceNotesToggle')
     for id,v in [('papEnduranceActivity1','Marche'),('papEnduranceFrequency','3'),('papEnduranceDuration','30'),('papEnduranceSteps','6000'),('papEnduranceNotes','TEST UNIQUE')]:fill(id,v)
     L('#papEnduranceIntensity').focus(); L('#papEnduranceIntensity').press('Home');L('#papEnduranceIntensity').press('ArrowDown');L('#papEnduranceIntensity').press('ArrowDown')
     check(E('buildClinicalModel().prescription.aerobie')=={'frequence':'3','intensite':'moderee'},'modèle clinique réel FITT')

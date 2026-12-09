@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         def sid(i):return E(f'prescriptionModel.endurance.seances[{i}].id')
         def selected(i):return L(f'[data-pe-progress-session="{sid(i)}"]').get_attribute('aria-pressed')=='true'
         # First use the actual Synthétique, then build two retained initial sessions.
-        fill('#papEnduranceActivity1','Marche');fill('#papEnduranceFrequency',3);fill('#papEnduranceDuration',20);fill('#papEnduranceSteps',6000);fill('#papEnduranceNotes','Adaptation commune fictive');
+        fill('#papEnduranceActivity1','Marche');fill('#papEnduranceFrequency',3);fill('#papEnduranceDuration',20);fill('#papEnduranceSteps',6000);click('#papEnduranceNotesToggle');fill('#papEnduranceNotes','Adaptation commune fictive');
         click('#papEnduranceShowSummary')
         main=L('#papEnduranceSummaryText [data-pe-summary-main]')
         text=lambda:main.inner_text()

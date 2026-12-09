@@ -31,6 +31,7 @@ with sync_playwright() as pw:
         en=gap('#papEnduranceV1 .pv-head','label[for=papEnduranceActivity1]')
         rn=gap('#papStrengthV19 .pv-head','label[for=papRenfoFrequency]')
         check(abs(en-rn)<1, f'espacement bandeau / titre égal: {en:g}/{rn:g}px')
+        L('#papEnduranceNotesToggle').click(); L('#papRenfoDetailToggle').click()
         en=gap('label[for=papEnduranceNotes]','#papEnduranceNotes')
         rn=gap('label[for=papRenfoNotes]','#papRenfoNotes')
         check(abs(en-rn)<1 and abs(rn-4)<1, f'espacement adaptations égal: {en:g}/{rn:g}px')
