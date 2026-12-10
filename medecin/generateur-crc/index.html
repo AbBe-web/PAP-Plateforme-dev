@@ -970,6 +970,10 @@ label:has(input[type="radio"]) .info-icon{
 #papEnduranceV1 :is(#papEnduranceAdd,#papEnduranceSuspend,[data-remove-activity]){border:1px solid #b4cfe8;border-radius:7px;background:#fff;color:#245585;font-size:12px;font-weight:650;min-height:32px;padding:5px 8px;margin:0;line-height:1.25}
 #papEnduranceV1 button:disabled{opacity:.55;cursor:not-allowed}
 #papEnduranceV1 .pe-status{font-size:12px;color:#355b80}
+#papEnduranceV1 .pe-suspended-meta.pe-inline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#papEnduranceV1 .pe-suspended-meta.pe-inline .pe-status{font-size:11px;color:#527292;flex:1 1 240px;min-width:0;margin:0}
+#papEnduranceV1 .pe-suspended-meta.pe-inline .pv-volume{flex:1 1 245px;min-width:0;margin:0;gap:12px}
+#papEnduranceV1.pe-progress-active .pe-suspended-meta{display:none!important}
 #papEnduranceV1 fieldset{margin:0;padding:0;border:0;min-width:0}
 #papEnduranceV1 [hidden]{display:none!important}
 #papEnduranceV1 .pv-field :is(input,select,textarea),#papStrengthV19 #papRenfoNotes{margin-top:0}
@@ -2392,6 +2396,11 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) #papRenfoSelectedPanel .pv-selected-commandbar #papRenfoApplyCommonNear{flex:0 1 auto;margin-left:auto!important}
 #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) #papRenfoSelectedPanel #papRenfoSelectedTools{flex:1 1 100%}
 #papStrengthV19 #papRenfoSessionCard .pv-dose-apply-cell>button#papRenfoApplyCommon,#papStrengthV19 #papRenfoSelectedPanel #papRenfoApplyCommonNear{font-size:11px;font-weight:400}
+
+/* UX-S4 : harmoniser l'espace avant les actions en Synthétique uniquement. */
+#papEnduranceV1:not(.pe-progress-active) #papEndurancePasHome + .pe-pas-row .pv-volume{margin-bottom:0}
+#papEnduranceV1:not(.pe-progress-active) #papEnduranceSuspendedMeta.pe-inline{margin-top:4px}
+#papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) #papRenfoSessionCard.pv-compact-session .pv-volume{margin-bottom:0}
 
 /* UX-S : compaction de la seule vue Synthétique. */
 #papRenfoZonesCompact{display:none!important}
@@ -6638,7 +6647,7 @@ Aucune
       </fieldset>
       <span id="papEndurancePasHome" hidden></span><div class="pe-row pe-pas-row"><div class="pv-field pe-pas"><label for="papEnduranceSteps">Objectif pas/jour</label><div class="pv-suggest-wrap"><input id="papEnduranceSteps" name="objectif_pas" type="number" min="1" max="50000" step="1" placeholder="À préciser"></div></div><div class="pe-suspend-wrap" id="papEnduranceSuspendWrap" hidden><button type="button" id="papEnduranceSuspend" hidden>Suspendre les séances</button><button type="button" class="pv-assist" id="papEnduranceSuspendInfo" data-pv-help="papEnduranceHelpSuspend" aria-label="Aide sur la suspension des séances">i</button></div><button type="button" id="papEnduranceNotesToggle" aria-controls="papEnduranceNotesWrap" aria-expanded="false">Adaptations <span aria-hidden="true">▸</span></button><div class="pv-volume" aria-live="polite"><span>Temps hebdomadaire prévu pour cette séance</span><strong id="papEnduranceWeekly">À préciser</strong></div></div>
       <div class="pv-help" id="papEnduranceHelpSuspend">Permet de conserver un objectif de pas/jour sans prescrire de séances structurées d’endurance. Les saisies des séances sont conservées et pourront être réactivées. Effacer l’objectif de pas ne réactive pas les séances automatiquement.</div>
-      <div class="pe-status" id="papEnduranceSuspended" hidden>Séances suspendues : saisies conservées.</div>
+      <div class="pe-suspended-meta" id="papEnduranceSuspendedMeta" hidden><div class="pe-status" id="papEnduranceSuspended" hidden>Séances suspendues : saisies conservées.</div></div>
       <div class="pv-field" id="papEnduranceNotesWrap" style="margin-top:8px" hidden><label for="papEnduranceNotes">Adaptations complémentaires</label><textarea id="papEnduranceNotes" name="consignes_pas" rows="2" placeholder="Précisions ou adaptations choisies par le médecin (facultatif)…"></textarea></div>
       <div id="papEnduranceDetailAfterNotes" hidden><section class="pv-detail-card pe-duration-report" aria-live="polite" id="papEnduranceDetailDuration"></section><div id="papEnduranceDetailVolume"></div><div class="pv-session-retain"><button type="button" id="papEnduranceRetainSession" data-pe-action="retenir">Retenir cette séance type</button></div><div class="pe-status" id="papEnduranceDetailFeedback" role="status"></div></div>
       <div class="pe-status" id="papEnduranceValidation" role="status"></div>
@@ -21792,6 +21801,10 @@ function initPapEnduranceSynthese() {
     $("papEnduranceSuspend").hidden=!showSuspend;
     $("papEnduranceSuspend").textContent=s.suspendue?"Réactiver les séances":"Suspendre les séances";$("papEnduranceSuspended").hidden=!s.suspendue;
     $("papEnduranceSuspendWrap").hidden=!showSuspend;
+    const suspendedMeta=$('papEnduranceSuspendedMeta'), inlineSuspended=!detail&&s.suspendue;
+    suspendedMeta.hidden=!s.suspendue;
+    suspendedMeta.classList.toggle('pe-inline',inlineSuspended);
+    if(!detail){const volumeHome=inlineSuspended?suspendedMeta:pasRow;if(volume.parentNode!==volumeHome)volumeHome.append(volume);}
     const total=papEnduranceTempsHebdo(e);volume.querySelector("span").textContent=e.seances.length>1?"Temps hebdomadaire des séances retenues":"Temps hebdomadaire prévu pour cette séance";$("papEnduranceWeekly").textContent=total===null?"À préciser":`${Number(total.toFixed(8)).toLocaleString("fr-FR")} min/sem.`;
     const messages=[];
     if(!e.exclu){
