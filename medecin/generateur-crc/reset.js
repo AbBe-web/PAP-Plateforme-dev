@@ -70,6 +70,10 @@ document.addEventListener("DOMContentLoaded", function () {
             window.papResetEnduranceSynthese();
         }
 
+        if (typeof window.papResetSouplesseSynthese === "function") {
+            window.papResetSouplesseSynthese();
+        }
+
         // Après form.reset(), restaurer l'affichage initial de la rubrique facultative.
         if (typeof window.papResetSedentariteUi === "function") {
             window.papResetSedentariteUi();
@@ -299,10 +303,6 @@ if (crcWarning) {
   crcWarning.classList.add("hidden");
 }
 
-toggleSubgroup(
-  "souplesse_mobilite",
-  "souplesse_mobilite_subgroup"
-);
 
 updatePathoHelp();
 updatePathoRules();

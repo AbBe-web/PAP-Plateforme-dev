@@ -70,7 +70,7 @@ function papProgressionParametreAutorise(r,ref){
 }
 function papProgressionRepartirCibles(s,mode=s.modeDuree){
   const all=[...s.cibles,...(s.ciblesSuspendues??[])];s.cibles=[];s.ciblesSuspendues=[];
-  for(const c of all)(c.sourceDureeSuspendue||s.exercicesExclus?.includes(c.reference.occurrenceId)||!papProgressionModeAutorise(mode,c.reference.parametre)?s.ciblesSuspendues:s.cibles).push(c);
+  for(const c of all)(c.exerciceRetire||c.sourceDureeSuspendue||s.exercicesExclus?.includes(c.reference.occurrenceId)||!papProgressionModeAutorise(mode,c.reference.parametre)?s.ciblesSuspendues:s.cibles).push(c);
   if(!s.ciblesSuspendues.length)delete s.ciblesSuspendues;
 }
 function papProgressionModifierModeDuree(r,id,mode){
@@ -132,8 +132,9 @@ function papProgressionEffacerHorizon(r,estCanonique=papRenfoEstCanonique) {
 // R4b : échéance locale Renfo. Les anciens plans globaux restent lisibles.
 // La longueur du calendrier d'une séance est locale ; le calendrier commun lit
 // la dernière semaine locale après échéance, sans dupliquer les cellules.
-function papRenfoProgressionHorizonSeance(r,id){
-  const p=papProgressionPlan(r),q=p&&papProgressionSeance(p,id);
+function papRenfoProgressionHorizonSeance(r,id){return papProgressionHorizonLocal(r,id,papRenfoEstCanonique);}
+function papProgressionHorizonLocal(r,id,estCanonique){
+  const p=papProgressionPlan(r,estCanonique),q=p&&papProgressionSeance(p,id);
   return p?.horizonsParSeanceRenfo?q?.horizonRenfo??null:p?.horizon??null;
 }
 function papRenfoProgressionSemainesSeance(r,id){return papProgressionSemaines(papRenfoProgressionHorizonSeance(r,id));}
@@ -150,10 +151,14 @@ function papRenfoProgressionHorizonsManquants(r){
   return p?.horizonsParSeanceRenfo?p.seances.filter(q=>q.cibles.length&&r.seances.some(s=>s.id===q.seanceId)&&!papRenfoProgressionMaintien(r,q.seanceId)&&!papRenfoProgressionSemainesSeance(r,q.seanceId).ok).map(q=>q.seanceId):[];
 }
 function papRenfoProgressionEnregistrerHorizonSeance(r,id,h){
-  if(r.etat==='desactive'||!r.seances.some(s=>s.id===id))throw Error('Séance indisponible.');
+  return papProgressionEnregistrerHorizonLocal(r,id,h,{estCanonique:papRenfoEstCanonique,exclue:r.etat==='desactive',lireSource:papRenfoProgressionLireSource,spec:c=>({...PAP_RENFO_PROGRESSION_REGISTRE[c.reference.parametre],choix:papRenfoProgressionChoix(c.reference.parametre,r,c.reference)})});
+}
+// Même horizon local et même transaction pour les composantes utilisant le plan par séance.
+function papProgressionEnregistrerHorizonLocal(r,id,h,{estCanonique,exclue,lireSource,spec}){
+  if(exclue||!r.seances.some(s=>s.id===id))throw Error('Séance indisponible.');
   const fin=h===null?null:papProgressionSemaines(h);
   if(fin&&!fin.ok)throw Error('Durée de progression invalide ou hors limite technique.');
-  const p=papProgressionCopie(r),ancien=papRenfoProgressionHorizonSeance(r,id),avant=papProgressionSemaines(ancien);
+  const p=papProgressionCopie(r,estCanonique),ancien=papProgressionHorizonLocal(r,id,estCanonique),avant=papProgressionSemaines(ancien);
   if(p.horizonsParSeanceRenfo&&JSON.stringify(ancien)===JSON.stringify(h))return false;
   // Figement de l'horizon hérité, sur copie, sans modifier les autres signatures.
   if(!p.horizonsParSeanceRenfo&&p.horizon){for(const s of r.seances)papProgressionSeance(p,s.id,true).horizonRenfo=structuredClone(p.horizon);}
@@ -163,8 +168,8 @@ function papRenfoProgressionEnregistrerHorizonSeance(r,id,h){
     for(const c of q.cibles){
       if(c.fenetre&&avant.ok&&c.fenetre.fin===avant.semaines)c.fenetre.fin=fin.semaines;
       if(c.fenetre&&(c.fenetre.debut>c.fenetre.fin||c.fenetre.fin>fin.semaines)||c.semaineChangement>fin.semaines)throw Error('Une cible débute ou se termine après cette échéance : modifier sa date d’abord.');
-      const src=papRenfoProgressionLireSource(r,c.reference),reg=PAP_RENFO_PROGRESSION_REGISTRE[c.reference.parametre];
-      if(src.etat==='renseigne'&&!papProgressionCalculLigne({semaines:fin.semaines,depart:src.valeur,choix:c,spec:{...reg,choix:papRenfoProgressionChoix(reg.id,r,c.reference)}}).ok)throw Error('Une cible est incompatible avec cette échéance.');
+      const src=lireSource(r,c.reference);
+      if(src.etat==='renseigne'&&!papProgressionCalculLigne({semaines:fin.semaines,depart:src.valeur,choix:c,spec:spec(c)}).ok)throw Error('Une cible est incompatible avec cette échéance.');
     }
     q.horizonRenfo={valeur:h.valeur,unite:h.unite};
   }else delete q.horizonRenfo;
@@ -266,6 +271,31 @@ function papProgressionModifierCibles(r,demandes,{videsSeulement=false}={}) {
     s.sources=papProgressionCapture(r,s);
   }
   r.progression=p; return true;
+}
+// Préparation en lecture seule, sans effacement de l'historique des exercices retirés.
+function papRenfoProgressionRetraits(r){
+ return (papProgressionPlan(r)?.seances??[]).flatMap(q=>q.cibles.filter(c=>papProgressionExerciceRetire(r,c.reference)));
+}
+function papRenfoProgressionActualiserApresRetrait(r){
+ if(papRenfoCalendrierInitiales(r).length)throw Error('Corriger et retenir les séances initiales avant actualisation.');
+ const copie=structuredClone(r),p=papProgressionPlan(copie),ids=new Set(papRenfoProgressionRetraits(copie).map(c=>c.reference.seanceId));
+ if(!ids.size)return false;
+ for(const id of ids){const q=papProgressionSeance(p,id),retirees=q.cibles.filter(c=>papProgressionExerciceRetire(copie,c.reference));
+   for(const c of q.cibles.filter(c=>!retirees.includes(c))){const src=papRenfoProgressionLireSource(copie,c.reference),ancien=q.sources?.parametres.find(x=>papProgressionCle(x.reference)===papProgressionCle(c.reference));
+     if(src.etat!=='renseigne'||!ancien||ancien.signature!==src.signature)throw Error('Réexaminer le départ de '+PAP_RENFO_PROGRESSION_REGISTRE[c.reference.parametre].libelle+' avant actualisation.');
+   }
+   q.cibles=q.cibles.filter(c=>!retirees.includes(c));(q.ciblesSuspendues??=[]).push(...retirees.map(c=>({...c,exerciceRetire:true})));
+   for(const t of q.calendrier?.retouches??[])if(papProgressionExerciceRetire(copie,t.reference))t.sourceDureeSuspendue=true;
+   papProgressionInvalider(q);q.sources=papProgressionCapture(copie,q);
+ }
+ for(const id of ids){const q=papProgressionSeance(papProgressionPlan(copie),id);if(!q.cibles.length)continue;
+   // Recalcul sans conversion implicite d'un nouvel horizon en mois.
+   const h=papRenfoProgressionHorizonSeance(copie,id);
+   if(h?.unite==='mois'&&JSON.stringify(q.calendrier?.contexte?.horizon)!==JSON.stringify(h))throw Error('Confirmer la conversion de la durée du plan avant actualisation.');
+   papProgressionRetenirObjectifs(copie,id);
+   const g=papRenfoProgressionGenererCalendrier(copie,id,null,'conserver');if(!g.ok)throw Error('Calendrier non calculable : vérifier les objectifs et les départs.');
+ }
+ r.progression=copie.progression;return true;
 }
 function papProgressionSupprimerCible(r,ref) {
   const p=papProgressionCopie(r), cle=papProgressionCle(ref), s=papProgressionSeance(p,ref.seanceId);
@@ -638,4 +668,259 @@ function papEnduranceProgressionRetenir(e,ids){
 function papEnduranceProgressionObserver(e){
   for(const q of papEnduranceProgressionPlan(e)?.seances||[]){if(q.retenueObjectifs&&q.retenueObjectifs!==papEnduranceProgressionSignature(e,q))papProgressionInvalider(q);if(q.maintienEndurance&&!papEnduranceProgressionMaintien(e,q.seanceId))delete q.maintienEndurance;}
   const c=e.progression?.calendrierEndurance;if(c&&c.contexte!==papEnduranceCalendrierContexte(e))papEnduranceCalendrierCaduc(e);
+}
+
+// 7.10c-4a : contrat de progression Souplesse sur le plan commun. Les références
+// désignent la séance et l'occurrence canoniques, jamais un champ dupliqué.
+// Aucun calendrier retenu, aucune publication documentaire à ce jalon.
+const PAP_SM_PROGRESSION_SPEC=Object.freeze({...Object.fromEntries([
+ ['seance.frequence','Séances/semaine','entier',1,10,''],['seance.duree','Durée souhaitée','decimal',Number.MIN_VALUE,600,'min'],
+ ['organisation.rounds','Tours','entier',1,null,''],['organisation.restRounds','Repos entre tours','entier',0,null,'s'],['organisation.restEx','Transition entre exercices','entier',0,null,'s'],['organisation.warmup','Échauffement','entier',0,null,'min'],['organisation.cooldown','Retour au calme','entier',0,null,'min'],
+ ['exercice.series','Séries','entier',1,null,''],['exercice.reps','Répétitions','entier',1,null,''],['exercice.timedDuration','Durée','entier',1,null,'s'],['exercice.rest','Repos entre séries','entier',0,null,'s'],['exercice.restReps','Repos entre répétitions','entier',0,null,'s'],['exercice.rightReps','Répétitions D','entier',1,null,''],['exercice.leftReps','Répétitions G','entier',1,null,''],['exercice.rightDuration','Durée D','entier',1,null,'s'],['exercice.leftDuration','Durée G','entier',1,null,'s']
+].map(([id,label,type,min,max,unite])=>[id,Object.freeze({id,label,type,min,max,unite})])),
+ 'exercice.variant':Object.freeze({id:'exercice.variant',label:'Variante / appui',type:'texte',unite:''}),
+ 'seance.tolerance':Object.freeze({id:'seance.tolerance',label:'Tolérance / amplitude',type:'choix',unite:'',choix:Object.freeze(['Amplitude confortable, sans douleur recherchée','Légère tension musculaire, sans douleur recherchée','À préciser dans les consignes'])})
+});
+function papSouplesseEstCanonique(r){return r?.versionSchema===1&&typeof r.exclu==='boolean'&&Array.isArray(r.seances)&&r.seances.length>0&&r.seances.every(s=>s.dosage&&Array.isArray(s.exercices)&&typeof s.frequence?.valeur==='string');}
+function papSouplesseProgressionPlan(r){return papProgressionPlan(r,papSouplesseEstCanonique);}
+function papSouplesseProgressionHorizon(r,id){return papProgressionHorizonLocal(r,id,papSouplesseEstCanonique);}
+function papSouplesseProgressionEnregistrerHorizon(r,id,h){return papProgressionEnregistrerHorizonLocal(r,id,h,{estCanonique:papSouplesseEstCanonique,exclue:r.exclu,lireSource:papSouplesseProgressionSource,spec:c=>PAP_SM_PROGRESSION_SPEC[c.reference.parametre]});}
+function papSouplesseProgressionReference(ref){
+ const p=ref?.parametre;if(!Object.hasOwn(PAP_SM_PROGRESSION_SPEC,p)||typeof ref.seanceId!=='string'||!ref.seanceId)throw Error('Référence de progression invalide.');
+ const ex=p.startsWith('exercice.');if(ex?(typeof ref.occurrenceId!=='string'||!ref.occurrenceId):Object.hasOwn(ref,'occurrenceId'))throw Error('Occurrence invalide.');
+ return {seanceId:ref.seanceId,parametre:p,...(ex?{occurrenceId:ref.occurrenceId}:{})};
+}
+function papSouplesseProgressionCle(ref){return JSON.stringify(papSouplesseProgressionReference(ref));}
+function papSouplesseProgressionMode(r,id){
+ const s=papSouplesseSeance(r,id);if(!s||r.exclu||!papSouplesseRetenueValide(r,s))return null;
+ if(papSouplesseDureeRetenue(r,id)!==null)return 'calculee';
+ return s.sourceDureeInitiale==='souhaitee'&&papSouplesseDureePourProjection(r,id).valeur!==''?'souhaitee':null;
+}
+function papSouplesseProgressionValeurValide(spec,v){
+ if(spec.type==='choix')return spec.choix.includes(v);
+ if(spec.type==='texte')return typeof v==='string'&&!!v.trim();
+ return typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=Number.MAX_SAFE_INTEGER&&v>=spec.min&&(spec.max==null||v<=spec.max)&&(spec.type!=='entier'||Number.isSafeInteger(v));
+}
+function papSouplesseProgressionSource(r,reference){
+ const ref=papSouplesseProgressionReference(reference),spec=PAP_SM_PROGRESSION_SPEC[ref.parametre],s=papSouplesseSeance(r,ref.seanceId),p=ref.parametre,k=p.split('.')[1];
+ const non=(etat)=>({reference:ref,spec,etat,valeur:null,signature:null,label:spec.label});
+ if(!s||r.exclu)return non('seance_indisponible');
+ const mode=papSouplesseProgressionMode(r,s.id),e=ref.occurrenceId?papSouplesseExercice(s,ref.occurrenceId):null,d=e?.dosage;
+ // Même distinction de source que Renfo : une durée dérivée ne reçoit pas
+ // de seconde cible de durée ; une durée souhaitée n'est pas calculée à partir des pauses.
+ if(p==='seance.duree'&&mode!=='souhaitee')return non('source_duree_incompatible');
+ if((PAP_PROGRESSION_TEMPS.has(p)||['exercice.rightDuration','exercice.leftDuration'].includes(p))&&mode!=='calculee')return non('source_duree_incompatible');
+ if(p.startsWith('exercice.')&&(!e||(d.side==='separate'?['reps','timedDuration'].includes(k):/^(right|left)/.test(k))))return non('non_eligible');
+ if(['organisation.rounds','organisation.restRounds'].includes(p)&&s.dosage.Format!=='circuit'||p==='organisation.restEx'&&s.exercices.length<2)return non('non_eligible');
+ const pair=key=>{const a=s.dosage[key+'Min'],b=s.dosage[key+'Sec'];return a===''&&b===''?'':String(Number(a)*60+Number(b));};
+ const brut=e?d[k]:p==='seance.tolerance'?s.tolerance:p.startsWith('seance.')?s[k].valeur:({rounds:s.dosage.Tours,restRounds:pair('RestTours'),restEx:pair('Transition'),warmup:s.dosage.Warmup,cooldown:s.dosage.Cooldown})[k];
+ const v=brut===''?null:['texte','choix'].includes(spec.type)?brut:Number(brut),valide=v!==null&&papSouplesseProgressionValeurValide(spec,v);
+ if(v!==null&&!valide)return non('depart_invalide');
+ const label=spec.label+(e&&['timedDuration','rightDuration','leftDuration'].includes(k)?(d.durationBasis==='per_rep'?' / répétition':' / série'):'');
+ return {reference:ref,spec,etat:valide?'renseigne':'non_renseigne',valeur:valide?v:null,label,signature:JSON.stringify([ref,s.revisionInitiale??0,r.revisionExclusion??0,mode,v,e?[e.id,d.durationBasis,d.side,d.timeSides]:null])};
+}
+function papSouplesseProgressionCible(r,ref){return papSouplesseProgressionPlan(r)?.seances.find(s=>s.seanceId===ref.seanceId)?.cibles.find(c=>papSouplesseProgressionCle(c.reference)===papSouplesseProgressionCle(ref))??null;}
+function papSouplesseProgressionCibleActuelle(r,c){const src=papSouplesseProgressionSource(r,c.reference);return src.signature!==null&&src.signature===c.sourceSignature;}
+function papSouplesseProgressionModifierCible(r,ref,valeur,debut=2){
+ ref=papSouplesseProgressionReference(ref);const src=papSouplesseProgressionSource(r,ref),spec=src.spec;
+ if(!['renseigne','non_renseigne'].includes(src.etat))throw Error('Départ indisponible : vérifier la séance initiale en Détaillée.');
+ if(!papSouplesseProgressionValeurValide(spec,valeur))throw Error('Cible invalide.');
+ const h=papProgressionSemaines(papSouplesseProgressionHorizon(r,ref.seanceId));
+ if(!Number.isSafeInteger(debut)||debut<2||debut>2&&(!h.ok||debut>h.semaines))throw Error('Début incompatible avec la durée du plan.');
+ const qualitatif=['texte','choix'].includes(spec.type);
+ const c={reference:ref,methode:'cible',cible:valeur,sourceSignature:src.signature,...(qualitatif?(src.valeur!==valeur?{semaineChangement:debut}:{}):debut>2?{fenetre:{debut,fin:h.semaines}}:{})};
+ if(h.ok&&src.etat==='renseigne'&&!papProgressionCalculLigne({semaines:h.semaines,depart:src.valeur,choix:c,spec}).ok)throw Error('Cible incompatible avec la durée du plan.');
+ const p=papProgressionCopie(r,papSouplesseEstCanonique),q=papProgressionSeance(p,ref.seanceId,true),i=q.cibles.findIndex(x=>papSouplesseProgressionCle(x.reference)===papSouplesseProgressionCle(ref));
+ if(i>=0&&JSON.stringify(q.cibles[i])===JSON.stringify(c))return false;
+ if(i<0)q.cibles.push(c);else q.cibles[i]=c;papProgressionInvalider(q);r.progression=p;return true;
+}
+function papSouplesseProgressionEffacerCible(r,ref){
+ if(r.exclu)return false;const p=papProgressionCopie(r,papSouplesseEstCanonique),q=papProgressionSeance(p,ref.seanceId);if(!q)return false;
+ const n=q.cibles.length;q.cibles=q.cibles.filter(c=>papSouplesseProgressionCle(c.reference)!==papSouplesseProgressionCle(ref));if(n===q.cibles.length)return false;papProgressionInvalider(q);r.progression=p;return true;
+}
+// Calcul candidat en lecture pure : le moteur arithmétique commun reste unique.
+function papSouplesseProgressionInitiales(r){if(r.exclu)return [{id:null,manquants:['Prescription exclue.']}];return r.seances.map(s=>{const manquants=[],c=papSouplesseCalculDuree(r,s.id),a=papSouplesseArbitrageDuree(r,s.id);if(!papSouplesseRetenueValide(r,s))manquants.push('Retenir la séance initiale en Détaillée.');if(!papSouplesseProgressionMode(r,s.id)){if(a.requis)manquants.push('Arbitrer les deux durées exactes discordantes.');else if(c.complete&&!c.estimated)manquants.push('Retenir la durée calculée en retenant la séance.');else if(!s.duree.valeur)manquants.push(s.exercices.length?(c.complete?'Durée seulement estimée : compléter le dosage ou préciser une durée souhaitée.':'Calcul incomplet : compléter le dosage ou préciser une durée souhaitée.'):'Durée de séance à préciser.');else manquants.push('Retenir la durée souhaitée en retenant la séance.');}if(!s.frequence.valeur)manquants.push('Fréquence à préciser.');if(papSouplesseTempsHebdo(r,s.id)===null&&!manquants.length)manquants.push('Fréquence ou durée utilisable à préciser.');return {id:s.id,manquants};}).filter(x=>x.manquants.length);}
+function papSouplesseProgressionCalculerLignes(r,id,locale=false){
+ const q=papSouplesseProgressionPlan(r)?.seances.find(s=>s.seanceId===id),h=papProgressionSemaines(papSouplesseProgressionHorizon(r,id)),problemes=papSouplesseProgressionInitiales(r).filter(x=>!locale||x.id===id||x.id===null);
+ if(problemes.length)return {ok:false,problemes};
+ if(!q?.cibles.length||!h.ok)return {ok:false,problemes:[{id,manquants:['Cibles ou durée du plan à préciser.']}]};
+ const lignes=[];for(const c of q.cibles){const src=papSouplesseProgressionSource(r,c.reference);
+ if(!papSouplesseProgressionCibleActuelle(r,c)||src.etat!=='renseigne')return {ok:false,problemes:[{id,manquants:['Départ modifié ou absent : réexaminer '+src.label+'.']}]};
+ const g=papProgressionCalculLigne({semaines:h.semaines,depart:src.valeur,choix:c,spec:src.spec});if(!g.ok)return {ok:false,problemes:[{id,manquants:['Cible ou échéance incompatible : '+src.label+'.']}]};lignes.push({reference:c.reference,valeurs:g.valeurs,depart:src.valeur});}
+ return {ok:true,semaines:h.semaines,lignes};
+}
+
+// Projection d'un candidat local, sans réécriture du départ ni retenue implicite.
+function papSouplesseProgressionApercu(r,id){
+ const g=papSouplesseProgressionCalculerLignes(r,id);if(!g.ok)return g;
+ return papSouplesseProgressionProjeterLignes(r,id,g);
+}
+function papSouplesseProgressionProjeterLignes(r,id,g,retouches=[]){
+ const source=papSouplesseProgressionMode(r,id),initiale=papSouplesseSeance(r,id),semaine=[];
+ for(let w=1;w<=g.semaines;w++){
+   const s=structuredClone(initiale),valeurs=[];
+   if(w>1){
+     for(const l of g.lignes)valeurs.push({reference:l.reference,valeur:l.valeurs[w-2]});
+     for(const t of retouches.filter(t=>t.semaine===w)){const i=valeurs.findIndex(v=>papSouplesseProgressionCle(v.reference)===papSouplesseProgressionCle(t.reference));const v={reference:t.reference,valeur:t.valeur,personnalisee:true};if(i<0)valeurs.push(v);else valeurs[i]=v;}
+   }
+   for(const l of valeurs){const p=l.reference.parametre,k=p.split('.')[1],v=l.valeur;
+     if(p==='seance.tolerance')s.tolerance=String(v);
+     else if(p.startsWith('seance.'))s[k].valeur=String(v);
+     else if(p.startsWith('exercice.'))papSouplesseExercice(s,l.reference.occurrenceId).dosage[k]=String(v);
+     else if(k==='restRounds'||k==='restEx'){const f=k==='restRounds'?'RestTours':'Transition';s.dosage[f+'Min']=String(Math.floor(v/60));s.dosage[f+'Sec']=String(v%60);}
+     else s.dosage[{rounds:'Tours',warmup:'Warmup',cooldown:'Cooldown'}[k]]=String(v);
+   }
+   const c=papSouplesseCalculDuree({...r,seances:[s]},id),f=Number(s.frequence.valeur);
+   const sec=w===1?papSouplesseDureeRetenue(r,id)??Number(initiale.duree.valeur)*60:source==='calculee'?(c.complete&&!c.estimated?c.total:null):Number(s.duree.valeur)*60;
+   const hebdo=Number.isSafeInteger(f)&&f>=1&&f<=10&&papRenfoTempsValide(sec)&&papRenfoTempsValide(f*sec)?f*sec:null;
+   if(hebdo===null||papRenfoCoherenceJours(String(f),s.jours).depassement)return {ok:false,problemes:[{id,manquants:[`S${w} : durée non déterminable ou jours indicatifs à vérifier.`]}]};
+   semaine.push({semaine:w,frequence:f,secondes:sec,hebdo,valeurs});
+ }
+ return {...g,source,semaine};
+}
+
+// 7.10c-4b : transactions de progression Souplesse dans le même plan commun.
+// Aucun dosage clinique ni départ ne sont modifiés par une cible ou une retenue.
+function papSouplesseProgressionRefs(r,id,group){
+ const s=papSouplesseSeance(r,id);if(!s)return [];
+ const keys={series:['series'],reps:['reps','rightReps','leftReps'],per_set:['timedDuration','rightDuration','leftDuration'],per_rep:['timedDuration','rightDuration','leftDuration'],rest:['rest'],restReps:['restReps']}[group];
+ if(!keys)return [];
+ return s.exercices.flatMap(e=>{
+   if(['per_set','per_rep'].includes(group)&&e.dosage.durationBasis!==group)return [];
+   return keys.map(k=>({seanceId:id,occurrenceId:e.occurrenceId,parametre:'exercice.'+k})).filter(ref=>['renseigne','non_renseigne'].includes(papSouplesseProgressionSource(r,ref).etat));
+ });
+}
+function papSouplesseProgressionCollectif(r,id,group,valeur,debut=2,{remplacer=false,references=null}={}){
+ const possibles=papSouplesseProgressionRefs(r,id,group),keys=new Set(possibles.map(papSouplesseProgressionCle));
+ const refs=references??possibles;if(!Array.isArray(refs)||refs.some(ref=>!keys.has(papSouplesseProgressionCle(ref))))throw Error('Paramètres collectifs incompatibles.');
+ const copie={...r,progression:papProgressionCopie(r,papSouplesseEstCanonique)};let n=0;
+ for(const ref of refs){if(!remplacer&&papSouplesseProgressionCible(r,ref))continue;if(papSouplesseProgressionModifierCible(copie,ref,valeur,debut))n++;}
+ if(n)r.progression=copie.progression;return n;
+}
+function papSouplesseProgressionQ(r,id){return papSouplesseProgressionPlan(r)?.seances.find(q=>q.seanceId===id);}
+function papSouplesseProgressionSignature(r,id,q=papSouplesseProgressionQ(r,id)){
+ const s=papSouplesseSeance(r,id);if(!s||!q)return null;
+ return JSON.stringify([id,s.revisionInitiale??0,r.revisionExclusion??0,r.exclu,s.statut,papSouplesseProgressionMode(r,id),papSouplesseProgressionHorizon(r,id),q.cibles]);
+}
+function papSouplesseProgressionObjectifsActuels(r,id){const q=papSouplesseProgressionQ(r,id);return !!q?.retenueObjectifs&&!q.aReexaminer&&!r.exclu&&q.retenueObjectifs===papSouplesseProgressionSignature(r,id,q);}
+function papSouplesseProgressionVerifierObjectifs(r,id){
+ const q=papSouplesseProgressionQ(r,id),h=papProgressionSemaines(papSouplesseProgressionHorizon(r,id));
+ if(r.exclu||!q?.cibles.length||!h.ok)throw Error('Cibles ou durée du plan à préciser.');
+ for(const c of q.cibles){const src=papSouplesseProgressionSource(r,c.reference);
+   if(!papSouplesseProgressionCibleActuelle(r,c)||!papSouplesseProgressionValeurValide(src.spec,c.cible))throw Error('Cible à réexaminer : '+src.label);
+   if(src.etat==='renseigne'&&!papProgressionCalculLigne({semaines:h.semaines,depart:src.valeur,choix:c,spec:src.spec}).ok||c.fenetre&&c.fenetre.fin>h.semaines||c.semaineChangement>h.semaines)throw Error('Cible incompatible avec l’échéance : '+src.label);
+ }
+ return true;
+}
+function papSouplesseProgressionRetenirObjectifs(r,ids){
+ if(!Array.isArray(ids)||!ids.length)throw Error('Renseigner au moins une cible.');
+ for(const id of ids)papSouplesseProgressionVerifierObjectifs(r,id);
+ const p=papProgressionCopie(r,papSouplesseEstCanonique);
+ for(const id of ids){const q=papProgressionSeance(p,id);if(papSouplesseProgressionObjectifsActuels(r,id))continue;papProgressionInvalider(q);q.aReexaminer=false;q.retenueObjectifs=papSouplesseProgressionSignature(r,id,q);}
+ r.progression=p;return true;
+}
+function papSouplesseProgressionEvolue(r,id){return !!papSouplesseProgressionQ(r,id)?.cibles.some(c=>!papSouplesseProgressionCibleActuelle(r,c)||papSouplesseProgressionSource(r,c.reference).valeur!==c.cible);}
+function papSouplesseProgressionSignatureMaintien(r,id,q){return JSON.stringify([papSouplesseProgressionSignature(r,id,q),papSouplesseProgressionHorizon(r,id)??papSouplesseProgressionPlan(r)?.horizon]);}
+function papSouplesseProgressionMaintien(r,id){const q=papSouplesseProgressionQ(r,id);return !!q?.maintienRenfo&&!papSouplesseProgressionEvolue(r,id)&&!papSouplesseProgressionInitiales(r).some(x=>x.id===id||x.id===null)&&q.maintienRenfo===papSouplesseProgressionSignatureMaintien(r,id,q);}
+function papSouplesseProgressionRetenirMaintien(r,id){
+ if(papSouplesseProgressionInitiales(r).length||!papSouplesseSeance(r,id)||!papProgressionSemaines(papSouplesseProgressionHorizon(r,id)??papSouplesseProgressionPlan(r)?.horizon).ok||papSouplesseProgressionEvolue(r,id))throw Error('Séance initiale, durée du plan ou objectifs à vérifier.');
+ if(papSouplesseProgressionMaintien(r,id))return false;
+ const p=papProgressionCopie(r,papSouplesseEstCanonique),q=papProgressionSeance(p,id,true);
+ papProgressionInvalider(q);q.aReexaminer=false;for(const t of q.calendrier?.retouches??[])t.suspendueMaintien=true;
+ q.maintienRenfo=papSouplesseProgressionSignatureMaintien({...r,progression:p},id,q);r.progression=p;return true;
+}
+function papSouplesseProgressionRetoucheCompatible(r,id,cal,t){
+ if(t.suspendueMaintien||t.suspendueHorizon||t.sourceDureeSuspendue||t.suspendueSource||t.semaine<2||t.semaine>cal.semaines||t.reference.seanceId!==id)return false;
+ const src=papSouplesseProgressionSource(r,t.reference);
+ return src.etat==='renseigne'&&src.signature===t.signatureSource&&papSouplesseProgressionValeurValide(src.spec,t.valeur);
+}
+function papSouplesseProgressionLireCalendrier(r,id){
+ const q=papSouplesseProgressionQ(r,id),cal=q?.calendrier;
+ if(!cal||papSouplesseProgressionMaintien(r,id))return null;
+ if(cal.aReexaminer||!papSouplesseProgressionObjectifsActuels(r,id)||cal.contexte!==papSouplesseProgressionSignature(r,id,q))return {ok:false,problemes:[{id,manquants:['Calendrier à recalculer après modification du contexte.']}],caduc:true};
+ const g=papSouplesseProgressionCalculerLignes(r,id,true);
+ if(!g.ok)return g;
+ if(g.semaines!==cal.semaines||JSON.stringify(g.lignes)!==JSON.stringify(cal.base))return {ok:false,caduc:true,problemes:[{id,manquants:['Base de calcul à recalculer.']}]};
+ const compatibles=cal.retouches.filter(t=>papSouplesseProgressionRetoucheCompatible(r,id,cal,t)),retouchesSuspendues=cal.retouches.filter(t=>!compatibles.includes(t));
+ const a=papSouplesseProgressionProjeterLignes(r,id,g,compatibles);
+ return {...a,retouchesSuspendues,retenu:a.ok&&q.retenueCalendrier===JSON.stringify([cal.contexte,cal.base,cal.retouches])};
+}
+// 4d : actualisation volontaire, jamais lors du rendu ou de la saisie initiale.
+// La révision globale invalide les retenues, mais pas la compatibilité d'un départ
+// inchangé. La signature d'exclusion et le contexte de dosage restent opposables.
+function papSouplesseProgressionSignatureCompatible(ancienne,actuelle){
+ if(typeof ancienne!=='string'||typeof actuelle!=='string')return false;
+ try{const a=JSON.parse(ancienne),b=JSON.parse(actuelle);if(!Array.isArray(a)||!Array.isArray(b)||a.length!==6||b.length!==6)return false;return JSON.stringify(a.filter((_,i)=>i!==1))===JSON.stringify(b.filter((_,i)=>i!==1));}catch(_){return false;}
+}
+function papProgressionExerciceRetire(r,ref){return !!ref.occurrenceId&&!!r.seances.find(s=>s.id===ref.seanceId)&&!r.seances.find(s=>s.id===ref.seanceId).exercices.some(e=>e.occurrenceId===ref.occurrenceId);}
+function papSouplesseProgressionActualisation(r){
+ const copie={...r,progression:papProgressionCopie(r,papSouplesseEstCanonique)},retirees=[],compatibles=[];
+ for(const q of copie.progression.seances){
+   if(!r.seances.some(s=>s.id===q.seanceId))continue;
+   let modifie=false;const actives=[];
+   for(const c of q.cibles){const src=papSouplesseProgressionSource(r,c.reference);
+     if(papProgressionExerciceRetire(r,c.reference)){retirees.push(c);(q.ciblesSuspendues??=[]).push({...c,exerciceRetire:true});modifie=true;continue;}
+     if(src.etat==='renseigne'&&c.sourceSignature!==src.signature&&papSouplesseProgressionSignatureCompatible(c.sourceSignature,src.signature)){compatibles.push(c.reference);c.sourceSignature=src.signature;modifie=true;}
+     actives.push(c);
+   }
+   q.cibles=actives;
+   for(const t of q.calendrier?.retouches??[]){const src=papSouplesseProgressionSource(r,t.reference);
+     if(papProgressionExerciceRetire(r,t.reference)){t.suspendueSource=true;continue;}
+     if(!t.suspendueSource&&!t.suspendueHorizon&&!t.suspendueMaintien&&!t.sourceDureeSuspendue&&src.etat==='renseigne'&&papSouplesseProgressionSignatureCompatible(t.signatureSource,src.signature))t.signatureSource=src.signature;
+   }
+   if(modifie)papProgressionInvalider(q);
+ }
+ return {copie,retirees,compatibles};
+}
+function papSouplesseProgressionCalculerPlan(r){
+ const issues=papSouplesseProgressionInitiales(r);if(issues.length)return {ok:false,problemes:issues};
+ const a=papSouplesseProgressionActualisation(r),result=papSouplesseProgressionCalculerPlanInterne(a.copie);
+ if(result.ok)r.progression=a.copie.progression;
+ return result;
+}
+function papSouplesseProgressionCalculerPlanInterne(r){
+ const issues=papSouplesseProgressionInitiales(r);if(issues.length)return {ok:false,problemes:issues};
+ const ids=r.seances.filter(s=>papSouplesseProgressionQ(r,s.id)?.cibles.length&&!papSouplesseProgressionMaintien(r,s.id)).map(s=>s.id);
+ const g=ids.map(id=>({id,a:papSouplesseProgressionApercu(r,id)}));const bad=g.flatMap(x=>x.a.ok?[]:x.a.problemes);if(bad.length)return {ok:false,problemes:bad};
+ if(!ids.length&&!r.seances.some(s=>papSouplesseProgressionMaintien(r,s.id)))return {ok:false,problemes:[{id:null,manquants:['Renseigner une cible ou retenir volontairement le maintien.']} ]};
+ const copie={...r,progression:papProgressionCopie(r,papSouplesseEstCanonique)};
+ if(ids.length)papSouplesseProgressionRetenirObjectifs(copie,ids);
+ for(const {id,a} of g){
+   const q=papSouplesseProgressionQ(copie,id),ancien=q.calendrier,contexte=papSouplesseProgressionSignature(copie,id,q);
+   if(ancien&&!ancien.aReexaminer&&ancien.contexte===contexte&&JSON.stringify(ancien.base)===JSON.stringify(a.lignes))continue;
+   const cal={semaines:a.semaines,base:structuredClone(a.lignes),contexte,aReexaminer:false,retouches:structuredClone(ancien?.retouches??[])};
+   for(const t of cal.retouches){if(t.semaine>cal.semaines)t.suspendueHorizon=true;else if(!papSouplesseProgressionRetoucheCompatible(copie,id,cal,t))t.suspendueSource=true;}
+   q.calendrier=cal;q.retenueCalendrier=null;
+   const proj=papSouplesseProgressionLireCalendrier(copie,id);if(!proj?.ok)return proj??{ok:false,problemes:[{id,manquants:['Calendrier indisponible.']} ]};
+ }
+ r.progression=copie.progression;return {ok:true};
+}
+function papSouplesseProgressionModifierRetouche(r,id,ref,w,valeur){
+ ref=papSouplesseProgressionReference(ref);const lecture=papSouplesseProgressionLireCalendrier(r,id),src=papSouplesseProgressionSource(r,ref);
+ if(!lecture?.ok||ref.seanceId!==id||!Number.isSafeInteger(w)||w<2||w>lecture.semaines||src.etat!=='renseigne'||(valeur!==null&&!papSouplesseProgressionValeurValide(src.spec,valeur)))throw Error('Cellule non modifiable.');
+ const p=papProgressionCopie(r,papSouplesseEstCanonique),q=papProgressionSeance(p,id),cal=q.calendrier,k=papSouplesseProgressionCle(ref);
+ const rest=cal.retouches.filter(t=>t.semaine!==w||papSouplesseProgressionCle(t.reference)!==k);
+ if(valeur!==null)rest.push({reference:ref,semaine:w,valeur,signatureSource:src.signature});
+ if(JSON.stringify(rest)===JSON.stringify(cal.retouches))return false;
+ cal.retouches=rest;q.retenueCalendrier=null;
+ const a=papSouplesseProgressionLireCalendrier({...r,progression:p},id);if(!a?.ok)throw Error(a?.problemes.flatMap(x=>x.manquants).join(' ')||'Calendrier indisponible.');
+ r.progression=p;return true;
+}
+function papSouplesseProgressionRetenirCalendrier(r,id){
+ const a=papSouplesseProgressionLireCalendrier(r,id);if(!a?.ok||papSouplesseProgressionInitiales(r).some(x=>x.id===id||x.id===null))throw Error('Calendrier ou initiales à vérifier.');
+ const p=papProgressionCopie(r,papSouplesseEstCanonique),q=papProgressionSeance(p,id),cal=q.calendrier;
+ q.retenueCalendrier=JSON.stringify([cal.contexte,cal.base,cal.retouches]);r.progression=p;return true;
+}
+function papSouplesseProgressionEffacerCalendrier(r,id){
+ const p=papProgressionCopie(r,papSouplesseEstCanonique),q=papProgressionSeance(p,id);if(!q?.calendrier)return false;delete q.calendrier;q.retenueCalendrier=null;r.progression=p;return true;
+}
+function papSouplesseProgressionGlobal(r){
+ const h=papProgressionSemaines(papSouplesseProgressionPlan(r)?.horizon);if(!h.ok||r.exclu)return {semaines:0,lignes:[],seances:[]};
+ const seances=r.seances.map(s=>({id:s.id,maintien:papSouplesseProgressionMaintien(r,s.id),cal:papSouplesseProgressionLireCalendrier(r,s.id)}));
+ const lignes=Array.from({length:h.semaines},(_,i)=>{
+   const detail=seances.map(s=>{if(s.maintien){const x=papSouplesseSeance(r,s.id),hebdo=papSouplesseTempsHebdo(r,s.id),f=Number(x.frequence.valeur);return {id:s.id,maintien:true,retenu:true,frequence:f,secondes:hebdo/f,hebdo,valeurs:[]};}
+   if(!s.cal?.ok)return {id:s.id,hebdo:null,retenu:false};const w=s.cal.semaine[Math.min(i,s.cal.semaines-1)];return {...w,id:s.id,retenu:s.cal.retenu,apresEcheance:i>=s.cal.semaines};});
+   const total=detail.every(x=>x.hebdo!==null)?detail.reduce((n,x)=>n+x.hebdo,0):null;
+   return {semaine:i+1,detail,total,retenu:detail.every(x=>x.retenu)?total:null};
+ });return {semaines:h.semaines,seances,lignes};
 }

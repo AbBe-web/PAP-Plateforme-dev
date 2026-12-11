@@ -31,7 +31,7 @@ test('4b uniquement : séances détaillées retenues ou brouillons encore hors p
 // Exécuter les vrais fragments du producteur et de son consommateur clinique.
 function between(a,b,from=0){const i=html.indexOf(a,from),j=html.indexOf(b,i+1);assert.ok(i>=0&&j>i,'Ancres de production absentes');return html.slice(i,j);}
 const helper=between('function papRenfoState() {','function initPapRenfoSynthesis() {');
-const producer=between('const renforcementProjection =','const souplesseFrequence =',html.indexOf('function buildClinicalModel() {'));
+const producer=between('const renforcementProjection =','const souplesseProjection=',html.indexOf('function buildClinicalModel() {'));
 const clinical=between('  renforcement: {\n    frequence: renforcementProjection.frequenceClinique','  souplesse: {',html.indexOf('function buildClinicalModel() {'));
 // Le producteur est exécuté avec un DOM qui échoue à toute tentative de lecture.
 let dirty=0;

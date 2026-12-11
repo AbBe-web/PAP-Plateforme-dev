@@ -364,7 +364,7 @@ function generatePrescriptionPatient(model) {
         break;
 
       case "souplesse":
-        html += `<strong>• TRAVAIL DE SOUPLEESSE ET MOBILITÉ</strong>`;
+        html += `<strong>• TRAVAIL DE SOUPLESSE ET MOBILITÉ</strong>`;
         break;
 
       case "equilibre":
@@ -377,7 +377,7 @@ function generatePrescriptionPatient(model) {
 
     if (activite.type) {
    const type = activite.type.charAt(0).toLowerCase() + activite.type.slice(1);
-   html += ` (${activite.categorie === "endurance" ? escapePrescriptionHtmlText(type) : type})`;
+   html += ` (${["endurance","souplesse"].includes(activite.categorie) ? escapePrescriptionHtmlText(type) : type})`;
     }
 
     html += `<div style="

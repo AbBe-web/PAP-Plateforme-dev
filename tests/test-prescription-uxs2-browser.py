@@ -32,7 +32,10 @@ with sync_playwright() as pw:
             if not baseline:
                 a=boxes[sels[0]];c=boxes[sels[2]];p=boxes[sels[-1]]
                 check(all(x is None or x['x']>=p['x']-1 and x['x']+x['width']<=p['x']+p['width']+1 for x in boxes.values()),state+' commandes dans bandeau')
-                if w>=650:check(abs((a['y']+a['height']/2)-(c['y']+c['height']/2))<2,state+' titre et dosage même ligne')
+                if w>=650:
+                    if boxes[sels[3]]:
+                        v=b('#papRenfoExpandAll');check(abs((a['y']+a['height']/2)-(v['y']+v['height']/2))<3,state+' titre et développer même ligne')
+                    else:check(abs((a['y']+a['height']/2)-(c['y']+c['height']/2))<2,state+' titre et dosage même ligne si fermé')
                 check(c['height']>=33,state+' hauteur bouton préservée')
                 for selector in ['#papRenfoApplyCommon','#papRenfoApplyCommonNear']:
                     style=L(selector).evaluate('e=>[getComputedStyle(e).fontWeight,getComputedStyle(e).backgroundColor,e.classList.contains("pv-dosage-applied")]')
@@ -40,7 +43,7 @@ with sync_playwright() as pw:
                     typography=L(selector).evaluate('e=>[getComputedStyle(e).fontSize,getComputedStyle(e).fontFamily]')
                     reference=L('#papRenfoToggleCatalog').evaluate('e=>[getComputedStyle(e).fontSize,getComputedStyle(e).fontFamily]')
                     check(typography==reference and typography[0]=='11px',state+' taille et police identiques au catalogue '+selector)
-                if boxes[sels[3]]:check(boxes[sels[3]]['y']>=max(a['y']+a['height'],c['y']+c['height'])-1,state+' outils sous bandeau')
+                if boxes[sels[3]]:check(boxes[sels[3]]['y']>=a['y']+a['height']-1 and abs(boxes[sels[3]]['y']+boxes[sels[3]]['height']/2-c['y']-c['height']/2)<2,state+' effacer et dosage ensemble sous titre')
             if w in [686,390,320]:L('#papRenfoSelectedPanel').screenshot(path=str(caps/f'{"avant" if baseline else "apres"}_{state}_{w}.png'))
         print('GAPS',w,'pas',gap('#papEnduranceFitt','.pe-pas-row'),flush=True)
         if not baseline:

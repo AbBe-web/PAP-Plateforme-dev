@@ -137,7 +137,8 @@ const expectedOutputs = {
   }
 };
 function render(name,m){c.prescriptionModel=m;return f(name,m);}
-for(const [k,m] of Object.entries(cases)) for(const name of renderers) test('Parité '+k+' / '+name,()=>assert.equal(render(name,m),expectedOutputs[k][name]));
+// 7.10c-2 : seule correction orthographique volontaire de la sortie Souplesse ; le référentiel historique reste intact.
+for(const [k,m] of Object.entries(cases)) for(const name of renderers) test('Parité '+k+' / '+name,()=>assert.equal(render(name,m),canonical&&name==='generatePrescriptionPatient'?expectedOutputs[k][name].replace('SOUPLEESSE','SOUPLESSE'):expectedOutputs[k][name]));
 test('Sédentarité seule : dédoublonnage, échappement HTML, pas de règles de séance DPI',()=>{const m=cases.sedSeule;assert.equal(f('getSedentaritePrescriptionItems',m).length,2);const h=render('generatePrescriptionPatient',m);assert.ok(h.includes('&lt;test&gt; &amp;'));assert.ok(!h.includes('<test>'));assert.ok(!render('generatePrescriptionDPI',m).includes('10 règles'));});
 if(baseline){
   // Extraction exacte du producteur historique, pas de réimplémentation du corps.
