@@ -56,7 +56,7 @@ with sync_playwright() as pw:
             for mode in ['long','paragraph','medical','patient','ordonnance','apa']:
                 E('mode=>displayGeneratedDocument(mode,prepareDocumentData())',mode);page.wait_for_timeout(70);t=L('#outputContainer').inner_text().lower();check('40 s/séance' in t and 'mollet' in t,mode+' : durée calculée projetée sans minutes décimales')
         if w in [686,390]:panel.screenshot(path=str(caps/f'retenue_{w}.png'))
-        click('Normal');check(panel.is_hidden() and sm('Weekly').inner_text()=='1 min 20 s' and '40 s/séance' in sm('WeeklyLabel').inner_text(),'S préserve durée retenue sans écraser saisie');click('DetailToggle')
+        click('Normal');check(panel.is_hidden() and sm('Weekly').inner_text()=='1 min 20 s' and sm('WeeklyLabel').inner_text()=='Temps hebdomadaire prévu','S préserve durée retenue sans écraser saisie');click('DetailToggle')
         arb('souhaitee').click();check(not pub() and data()['statut']=='brouillon','changement de source volontaire et non publié');click('RetainSession');check(pub()[0]['duree']['valeur']=='10' and 'indicatif' in report.inner_text() and sm('Weekly').inner_text()=='20 min','souhaitée retenue sans effacer dose')
         if sm('SelectedList').is_hidden():click('ToggleSelected')
         row().locator('[data-sm-ex-action="adapt"]').click();check(field('side').locator('option[value="both"]').inner_text()=='Droit et gauche','libellé latéralité validé')
@@ -66,6 +66,7 @@ with sync_playwright() as pw:
         fill(field('timedDuration'),'');check(not c()['complete'] and not c()['estimated'] and c()['parts']['work']==0 and not arb('accepter').count(),'répétitions seules : partiel sans tempo')
         check(widthcheck(),'bilan partiel sans débordement')
         report.locator('summary').click();check('À préciser' in report.inner_text() and 'durée par répétition' in report.inner_text(),'détail des valeurs manquantes')
+        before=E('JSON.stringify(papSouplesseState())');report.locator('[data-sm-duration-jump]').filter(has_text='durée par répétition').click();check(before==E('JSON.stringify(papSouplesseState())') and field('timedDuration').get_attribute('data-sm-duration-mark') is not None,'lien exact de correction sans mutation, surlignage visible');fill(field('timedDuration'),15);check(field('timedDuration').get_attribute('data-sm-duration-mark') is None,'correction retire le surlignage')
         if w in [686,390]:panel.screenshot(path=str(caps/f'partiel_{w}.png'))
         check(E('JSON.stringify([prescriptionModel.endurance,prescriptionModel.renforcement,prescriptionModel.sedentarite])')==others and not errors,'autres composantes inchangées et aucune exception')
         page.close()

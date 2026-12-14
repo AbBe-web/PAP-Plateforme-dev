@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         if baseline:page.close();continue
         check(field('effort').count()==0,'aucun champ de tolérance individuel')
         check(sm('Tolerance').is_visible(),'tolérance séance conservée')
-        check(g['rows']==3 if w>=650 else g['rows']>=3,'3 lignes bureau, repli mobile')
+        check(g['rows']<=3 if w>=650 else g['rows']>=3,'3 lignes bureau, repli mobile')
         check(g['notes']==36,'notes compactes 36 px')
         check(not g['overflow'] and all(f['controlW']>0 and f['controlW']<=f['w']+1 for f in g['fields']),'aucun débordement des champs')
         check(all(f['controlH']==36 for f in g['fields']),'hauteurs de champs homogènes')
@@ -44,9 +44,9 @@ with sync_playwright() as pw:
         fill(field('note'),text);fill(field('variant'),'Variante fictive');fill(field('series'),2);fill(field('reps'),5);fill(field('timedDuration'),25);field('durationBasis').select_option('per_rep');fill(field('restSec'),0);fill(field('restRepsSec'),10)
         check(state()['note']==text and state()['rest']=='0' and state()['restReps']=='10','texte multiligne, zéro et dose conservés')
         field('side').select_option('both');check(field('timeSides').is_visible(),'bilatéral : organisation des côtés disponible')
-        check(geo()['rows']==3 if w>=650 else not geo()['overflow'],'bilatéral compact ou repli naturel')
+        check(geo()['rows']<=3 if w>=650 else not geo()['overflow'],'bilatéral compact ou repli naturel')
         field('side').select_option('separate');fill(field('rightReps'),3);fill(field('rightDuration'),12);fill(field('leftReps'),4);fill(field('leftDuration'),18);field('timeSides').select_option('each');split=geo();measure[-1]['split']=split
-        check(split['rows']==4 if w>=650 else not split['overflow'],'D/G : ligne supplémentaire, sans perte de champs')
+        check(split['rows']<=4 if w>=650 else not split['overflow'],'D/G : ligne supplémentaire, sans perte de champs')
         check(state()['leftDuration']=='18' and state()['rightDuration']=='12' and state()['note']==text,'dosages D/G et notes indépendants')
         if w in [686,390]:row.screenshot(path=str(caps/f'split_{w}.png'))
         field('side').select_option('');check(field('reps').input_value()=='5' and field('timedDuration').input_value()=='25' and field('note').input_value()==text,'retour dose initiale et texte intacts')

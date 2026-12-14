@@ -22,8 +22,16 @@ function papRenfoProgressionGenererCalendrier(r,id,references=null,mode) {
   const g=papRenfoProgressionCalculerCalendrier(r,id,references);
   if(!g.ok)return g;
   // L'appelant ne fournit pas de valeurs arbitraires au stockage de référence.
-  papProgressionPublierCalendrier(r,id,g.contexte,g.semaines,g.lignes,mode);
-  return g;
+  const travail=structuredClone(r);
+  papProgressionPublierCalendrier(travail,id,g.contexte,g.semaines,g.lignes,mode);
+  if(papProgressionModeDuree(travail,id)==='souhaitee'){
+    const initial=papRenfoProgressionProjeterSemaine(travail,id,1);
+    for(let w=2;w<=g.semaines;w++){
+      const x=papRenfoProgressionProjeterSemaine(travail,id,w,{references:g.lignes.map(l=>l.reference)});
+      if(x.ok&&papDureeProjectionDiscordante(x.calcul,Number(x.dureeSouhaitee)*60,initial.calcul,Number(initial.dureeSouhaitee)*60))return {ok:false,problemes:[{code:'duree_projection_discordante',seanceId:id,semaine:w,desired:Number(x.dureeSouhaitee)*60,total:x.calcul.total,estimated:x.calcul.estimated}]};
+    }
+  }
+  r.progression=travail.progression;return g;
 }
 function papRenfoProgressionAppliquerValeur(s,ref,valeur,r) {
   const p=PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre];
@@ -105,8 +113,8 @@ function papRenfoProgressionBilanProjection(r,initiale,vue,s,semaine,{stable,bil
   const source=papProgressionSourceDuree(r,id),mode=source.mode,derivee=!stable&&mode==='calculee';
   if(!stable&&!mode&&source.motif!=='duree_initiale_absente')return {ok:false,code:source.motif,seanceId:id,semaine};
   if(!stable&&dureeCalculee&&!derivee)return {ok:false,code:'source_duree_incompatible',seanceId:id,semaine};
-  const exacte=calcul.complete&&!calcul.estimated&&papRenfoTempsValide(calcul.total);
-  const ligne=papRenfoBilanLigne(vue,s,stable?papRenfoDureePourProjection(r,id):derivee?(exacte?{valeur:String(calcul.total/60),secondes:calcul.total}:{valeur:''}):{valeur:dureeSouhaitee});
+  const exacte=calcul.complete&&papRenfoTempsValide(calcul.total);
+  const ligne=papRenfoBilanLigne(vue,s,stable?papRenfoDureePourProjection(r,id):derivee?(exacte?{valeur:String(calcul.total/60),secondes:calcul.total,...(calcul.estimated?{estimee:true}:{})}:{valeur:''}):{valeur:dureeSouhaitee});
   if(derivee&&exacte)ligne.sourceDuree='calculee_projetee';
   const {retenue,...bilan}=ligne;
   const ecart=calcul.complete&&papRenfoTempsValide(Number(dureeSouhaitee)*60)?calcul.total-Number(dureeSouhaitee)*60:null;
@@ -175,6 +183,7 @@ function papRenfoProgressionRetenirCalendrier(r,id,{reexaminer=false,dureeCalcul
     const projection=papRenfoProgressionProjeterSemaine(vue,id,w,{references:refs,dureeCalculee});
     if(!projection.ok)throw new Error(projection.code);
     if(dureeCalculee&&projection.bilan.dureeSecondes===null)throw new Error('duree_exacte_indisponible');
+    if(!dureeCalculee){const ini=papRenfoProgressionProjeterSemaine(vue,id,1);if(papDureeProjectionDiscordante(projection.calcul,Number(projection.dureeSouhaitee)*60,ini.calcul,Number(ini.dureeSouhaitee)*60))throw Error('S'+w+' : durée souhaitée insuffisante ; corriger les cibles ou la retouche, ou choisir la durée issue des exercices en Détaillée.');}
     for(const v of projection.variantesProjetees??[]){
       const depart=variantesPrecedentes.get(v.occurrenceId);
       if(depart!==v.id)problemes.push({code:'changement_variante_a_examiner',reference:{seanceId:id,parametre:'exercice.variante',occurrenceId:v.occurrenceId},semaine:w,depart,valeur:v.id});
@@ -349,7 +358,7 @@ function papEnduranceCalendrierCalculer(e,mode){
   // Retenue du sous-ensemble de cibles calculées : pas de fausse retenue globale
   // d'objectifs exclus. Le contexte de calcul identifie précisément la sélection.
   for(const id of ids.filter(id=>!entiers.includes(id))){const q=papProgressionSeance(travail.progression,id);q.retenueObjectifs=null;papProgressionCalendrierCaduc(q);}
-  travail.progression.calendrierEndurance={semaines:h.semaines,approximatif:h.approximatif,contexte:papEnduranceCalendrierContexte(e),base,retouches,retenue:null};e.progression=travail.progression;return true;
+  travail.progression.calendrierEndurance={semaines:h.semaines,approximatif:h.approximatif,contexte:papEnduranceCalendrierContexte(e),base,retouches,retenue:null};for(let w=2;w<=h.semaines;w++){const q=papEnduranceCalendrierSemaine(travail,w);for(const x of q.seances)if(x.calcul.source==='souhaitee'&&x.calcul.periode!==null&&x.calcul.parts.preparation>x.calcul.periode)throw Object.assign(Error('S'+w+' : préparation supérieure au temps disponible. Revoir la cible de durée.'),{code:'duree_projection_discordante',seanceId:x.s.id});}e.progression=travail.progression;return true;
 }
 function papEnduranceCalendrierRetouche(e,ref,w,valeur,effacer=false){
   const cal=papEnduranceCalendrierLire(e);if(!cal||cal.aReexaminer||!Number.isSafeInteger(w)||w<2||w>cal.semaines||w>papEnduranceProgressionSemainesSeance(e,ref.seanceId).semaines||!papEnduranceCalendrierInclus(e,ref))throw Error('Cellule non modifiable.');

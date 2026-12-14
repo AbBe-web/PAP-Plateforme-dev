@@ -42,6 +42,7 @@ with sync_playwright() as pw:
         before=state();r('RetainSession').click();check(state()==before,'estimation seule: refus sans mutation')
         print("MARKS",r("SelectedList").is_visible(),marks("repDuration").count(),marks("timeSides").count(),E("[...document.querySelectorAll('#papStrengthV19 [data-pap-correction-manquante]')].map(x=>[x.id,x.dataset.papDoseField,x.getClientRects().length])"),flush=True)
         check(r('SelectedList').is_visible() and marks('repDuration').count()==8 and marks('timeSides').count()==3,'champs individuels tempo et latéralité ouverts et orange')
+        check(all(marks(k).evaluate_all('els=>els.every(e=>{const s=getComputedStyle(e.matches(".pv-dose-time>label>input")?e.parentElement:e);return s.backgroundColor==="rgb(255, 237, 207)"&&s.borderColor==="rgb(184, 91, 8)"&&s.boxShadow.includes("inset")})') for k in ['repDuration','timeSides']),'orange renforcé sur tous les champs individuels')
         check(E('document.activeElement.dataset.papDoseField') in ['repDuration','timeSides'],'focus champ réel, pas durée souhaitée')
         check(r('Duration').input_value()=='' and not r('Duration').get_attribute('data-pap-correction-manquante'),'durée souhaitée non imposée')
         if w==686:r('SelectedList').locator('[data-pap-exercise-row="0"]').screenshot(path=str(caps/'Renfo_correction.png'))

@@ -7,7 +7,10 @@ function papPrescriptionLibelleDureeActivite(a){
     if(!Number.isFinite(n)||n<=0)return '';
     return formatDuree(String(n/60),n).replace(/\/séance$/,'/jour');
   }
-  return formatDuree(a.duree.valeur,a.duree.secondes);
+  if(a.categorie==='equilibre'&&parsePrescriptionPositiveNumber(a.duree.valeur)!==null){
+    return (a.duree.estimee?'Environ ':'')+papSyntheseTemps(a.duree.secondes??Number(a.duree.valeur)*60)+'/séance';
+  }
+  return (a.duree.estimee?'Environ ':'')+formatDuree(a.duree.valeur,a.duree.secondes);
 }
 function papPrescriptionLibelleFrequenceActivite(a){
   if(a.categorie==='endurance'&&a.repartition){const {jours,fois}=a.repartition;return `${jours} jour${jours>1?'s':''}/semaine, ${fois} fois/jour`;}
@@ -170,7 +173,7 @@ texte += ` (${activite.type.charAt(0).toLowerCase() + activite.type.slice(1)})`;
 
 case "equilibre": {
 
-  texte += "travail de l'équilibre";
+  texte += "travail de l’équilibre et de la coordination";
 
   if (activite.type) {
     texte += ` (${activite.type.charAt(0).toLowerCase() + activite.type.slice(1)})`;
@@ -368,7 +371,7 @@ function generatePrescriptionPatient(model) {
         break;
 
       case "equilibre":
-        html += `<strong>• TRAVAIL DE L'ÉQUILIBRE</strong>`;
+        html += `<strong>• ÉQUILIBRE ET COORDINATION</strong>`;
         break;
 
       default:
@@ -377,7 +380,7 @@ function generatePrescriptionPatient(model) {
 
     if (activite.type) {
    const type = activite.type.charAt(0).toLowerCase() + activite.type.slice(1);
-   html += ` (${["endurance","souplesse"].includes(activite.categorie) ? escapePrescriptionHtmlText(type) : type})`;
+   html += ` (${["endurance","souplesse","equilibre"].includes(activite.categorie) ? escapePrescriptionHtmlText(type) : type})`;
     }
 
     html += `<div style="
@@ -655,7 +658,7 @@ function generatePrescriptionPlainText(model) {
         break;
 
       case "equilibre":
-        lines.push(`• TRAVAIL DE L'ÉQUILIBRE${activite.type ? ` (${activite.type})` : ""}`);
+        lines.push(`• ÉQUILIBRE ET COORDINATION${activite.type ? ` (${activite.type})` : ""}`);
         break;
 
       default:
@@ -778,7 +781,7 @@ case "endurance":
 case "equilibre":
 
   lines.push(
-`TRAVAIL DE L'ÉQUILIBRE${activite.type ? ` : ${activite.type}` : ""}`
+`ÉQUILIBRE ET COORDINATION${activite.type ? ` : ${activite.type}` : ""}`
   );
 
   break;

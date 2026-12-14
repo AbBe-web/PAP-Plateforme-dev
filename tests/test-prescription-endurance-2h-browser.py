@@ -61,7 +61,7 @@ with sync_playwright() as pw:
         check(M('#pe-session-frequence') and M(F('organisation')) and M(F('series')) and M(F('repetitions')),'fréquence et compteurs nécessaires surlignés')
         check(L(T('effort')+' '+marker).count()==2,'paire effort surlignée')
         check(not M(F('intensiteBloc')) and not M('#pe-session-duree') and not M('#pe-session-echauffement'),'champs facultatifs non surlignés')
-        check(L(F('series')).evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(255, 242, 223)','orange identique Renforcement')
+        check(L(F('series')).evaluate('e=>{const s=getComputedStyle(e);return s.backgroundColor==="rgb(255, 237, 207)"&&s.borderColor==="rgb(184, 91, 8)"&&s.boxShadow.includes("inset")}'),'orange renforcé : fond et bordure communs')
         fill('#pe-session-frequence','2');check(not M('#pe-session-frequence') and M(F('series')),'correction individuelle enlève son repère uniquement')
         select(F('organisation'),'circuit');check(M(F('tours')) and not M(F('organisation')),'choix circuit révèle manque tours')
         fill(F('tours'),'2');fill(F('series'),'2');fill(F('repetitions'),'2');check(all(L(T(k)+' '+marker).count()==2 for k in ['effort','recuperation','reposSeries','reposTours']),'toutes les paires temporelles applicables')

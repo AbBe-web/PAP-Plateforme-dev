@@ -33,7 +33,7 @@ function papProgressionSourceDureeInitiale(r,id){
   if(papRenfoDureeRetenue(r,id)!==null)return {mode:'calculee',motif:null};
   if(a.requis)return {mode:null,motif:'arbitrage_duree'};
   if(papRenfoDureeSouhaiteeArbitreeRetenue(r,id,a))return {mode:'souhaitee',motif:null};
-  if(a.exacte&&(a.ecart||a.saisie===null)||s.sourceDureeInitiale==='calculee'||s.dureeCalculeeRetenue)return {mode:null,motif:'retenue_initiale_requise'};
+  if(a.complete&&(a.ecart||a.saisie===null&&(a.exacte||a.choix==='calculee'))||s.sourceDureeInitiale==='calculee'||s.dureeCalculeeRetenue)return {mode:null,motif:'retenue_initiale_requise'};
   return a.saisie===null?{mode:null,motif:'duree_initiale_absente'}:{mode:'souhaitee',motif:null};
 }
 function papProgressionSourceDuree(r,id){
@@ -681,10 +681,17 @@ const PAP_SM_PROGRESSION_SPEC=Object.freeze({...Object.fromEntries([
  'exercice.variant':Object.freeze({id:'exercice.variant',label:'Variante / appui',type:'texte',unite:''}),
  'seance.tolerance':Object.freeze({id:'seance.tolerance',label:'Tolérance / amplitude',type:'choix',unite:'',choix:Object.freeze(['Amplitude confortable, sans douleur recherchée','Légère tension musculaire, sans douleur recherchée','À préciser dans les consignes'])})
 });
+// 7.10d-4 : même contrat temporel pour Souplesse et Équilibre. Les identifiants
+// de séance sont canoniques ; aucune inférence clinique. En Équilibre, cibles uniquement numériques.
+const PAP_EQ_PROGRESSION_SPEC=Object.freeze(Object.fromEntries(Object.entries(PAP_SM_PROGRESSION_SPEC).filter(([,spec])=>!['texte','choix'].includes(spec.type))));
+function papProgressionEstEquilibre(r){return !!r?.seances?.length&&r.seances.every(s=>typeof s.id==='string'&&s.id.startsWith('equilibre-seance-'));}
+function papSouplesseProgressionSpec(r){return papProgressionEstEquilibre(r)?PAP_EQ_PROGRESSION_SPEC:PAP_SM_PROGRESSION_SPEC;}
+function papSouplesseProgressionRetenueInitiale(r,s){return papProgressionEstEquilibre(r)?papEquilibreRetenueValide(r,s):papSouplesseRetenueValide(r,s);}
+function papSouplesseProgressionTempsHebdo(r,id){return papProgressionEstEquilibre(r)?papEquilibreTempsHebdo(r,id):papSouplesseTempsHebdo(r,id);}
 function papSouplesseEstCanonique(r){return r?.versionSchema===1&&typeof r.exclu==='boolean'&&Array.isArray(r.seances)&&r.seances.length>0&&r.seances.every(s=>s.dosage&&Array.isArray(s.exercices)&&typeof s.frequence?.valeur==='string');}
 function papSouplesseProgressionPlan(r){return papProgressionPlan(r,papSouplesseEstCanonique);}
 function papSouplesseProgressionHorizon(r,id){return papProgressionHorizonLocal(r,id,papSouplesseEstCanonique);}
-function papSouplesseProgressionEnregistrerHorizon(r,id,h){return papProgressionEnregistrerHorizonLocal(r,id,h,{estCanonique:papSouplesseEstCanonique,exclue:r.exclu,lireSource:papSouplesseProgressionSource,spec:c=>PAP_SM_PROGRESSION_SPEC[c.reference.parametre]});}
+function papSouplesseProgressionEnregistrerHorizon(r,id,h){return papProgressionEnregistrerHorizonLocal(r,id,h,{estCanonique:papSouplesseEstCanonique,exclue:r.exclu,lireSource:papSouplesseProgressionSource,spec:c=>papSouplesseProgressionSpec(r)[c.reference.parametre]});}
 function papSouplesseProgressionReference(ref){
  const p=ref?.parametre;if(!Object.hasOwn(PAP_SM_PROGRESSION_SPEC,p)||typeof ref.seanceId!=='string'||!ref.seanceId)throw Error('Référence de progression invalide.');
  const ex=p.startsWith('exercice.');if(ex?(typeof ref.occurrenceId!=='string'||!ref.occurrenceId):Object.hasOwn(ref,'occurrenceId'))throw Error('Occurrence invalide.');
@@ -692,7 +699,7 @@ function papSouplesseProgressionReference(ref){
 }
 function papSouplesseProgressionCle(ref){return JSON.stringify(papSouplesseProgressionReference(ref));}
 function papSouplesseProgressionMode(r,id){
- const s=papSouplesseSeance(r,id);if(!s||r.exclu||!papSouplesseRetenueValide(r,s))return null;
+ const s=papSouplesseSeance(r,id);if(!s||r.exclu||!papSouplesseProgressionRetenueInitiale(r,s))return null;
  if(papSouplesseDureeRetenue(r,id)!==null)return 'calculee';
  return s.sourceDureeInitiale==='souhaitee'&&papSouplesseDureePourProjection(r,id).valeur!==''?'souhaitee':null;
 }
@@ -705,6 +712,7 @@ function papSouplesseProgressionSource(r,reference){
  const ref=papSouplesseProgressionReference(reference),spec=PAP_SM_PROGRESSION_SPEC[ref.parametre],s=papSouplesseSeance(r,ref.seanceId),p=ref.parametre,k=p.split('.')[1];
  const non=(etat)=>({reference:ref,spec,etat,valeur:null,signature:null,label:spec.label});
  if(!s||r.exclu)return non('seance_indisponible');
+ if(!Object.hasOwn(papSouplesseProgressionSpec(r),p))return non('non_eligible');
  const mode=papSouplesseProgressionMode(r,s.id),e=ref.occurrenceId?papSouplesseExercice(s,ref.occurrenceId):null,d=e?.dosage;
  // Même distinction de source que Renfo : une durée dérivée ne reçoit pas
  // de seconde cible de durée ; une durée souhaitée n'est pas calculée à partir des pauses.
@@ -739,7 +747,7 @@ function papSouplesseProgressionEffacerCible(r,ref){
  const n=q.cibles.length;q.cibles=q.cibles.filter(c=>papSouplesseProgressionCle(c.reference)!==papSouplesseProgressionCle(ref));if(n===q.cibles.length)return false;papProgressionInvalider(q);r.progression=p;return true;
 }
 // Calcul candidat en lecture pure : le moteur arithmétique commun reste unique.
-function papSouplesseProgressionInitiales(r){if(r.exclu)return [{id:null,manquants:['Prescription exclue.']}];return r.seances.map(s=>{const manquants=[],c=papSouplesseCalculDuree(r,s.id),a=papSouplesseArbitrageDuree(r,s.id);if(!papSouplesseRetenueValide(r,s))manquants.push('Retenir la séance initiale en Détaillée.');if(!papSouplesseProgressionMode(r,s.id)){if(a.requis)manquants.push('Arbitrer les deux durées exactes discordantes.');else if(c.complete&&!c.estimated)manquants.push('Retenir la durée calculée en retenant la séance.');else if(!s.duree.valeur)manquants.push(s.exercices.length?(c.complete?'Durée seulement estimée : compléter le dosage ou préciser une durée souhaitée.':'Calcul incomplet : compléter le dosage ou préciser une durée souhaitée.'):'Durée de séance à préciser.');else manquants.push('Retenir la durée souhaitée en retenant la séance.');}if(!s.frequence.valeur)manquants.push('Fréquence à préciser.');if(papSouplesseTempsHebdo(r,s.id)===null&&!manquants.length)manquants.push('Fréquence ou durée utilisable à préciser.');return {id:s.id,manquants};}).filter(x=>x.manquants.length);}
+function papSouplesseProgressionInitiales(r){if(r.exclu)return [{id:null,manquants:['Prescription exclue.']}];return r.seances.map(s=>{const manquants=[],c=papSouplesseCalculDuree(r,s.id),a=papSouplesseArbitrageDuree(r,s.id);if(!papSouplesseProgressionRetenueInitiale(r,s))manquants.push('Retenir la séance initiale en Détaillée.');if(!papSouplesseProgressionMode(r,s.id)){if(a.requis)manquants.push('Arbitrer les deux durées discordantes.');else if(c.complete&&!c.estimated)manquants.push('Retenir la durée calculée en retenant la séance.');else if(!s.duree.valeur)manquants.push(s.exercices.length?(c.complete?'Durée seulement estimée : compléter le dosage ou préciser une durée souhaitée.':'Calcul incomplet : compléter le dosage ou préciser une durée souhaitée.'):'Durée de séance à préciser.');else manquants.push('Retenir la durée souhaitée en retenant la séance.');}if(!s.frequence.valeur)manquants.push('Fréquence à préciser.');if(papSouplesseProgressionTempsHebdo(r,s.id)===null&&!manquants.length)manquants.push('Fréquence ou durée utilisable à préciser.');return {id:s.id,manquants};}).filter(x=>x.manquants.length);}
 function papSouplesseProgressionCalculerLignes(r,id,locale=false){
  const q=papSouplesseProgressionPlan(r)?.seances.find(s=>s.seanceId===id),h=papProgressionSemaines(papSouplesseProgressionHorizon(r,id)),problemes=papSouplesseProgressionInitiales(r).filter(x=>!locale||x.id===id||x.id===null);
  if(problemes.length)return {ok:false,problemes};
@@ -771,10 +779,10 @@ function papSouplesseProgressionProjeterLignes(r,id,g,retouches=[]){
      else s.dosage[{rounds:'Tours',warmup:'Warmup',cooldown:'Cooldown'}[k]]=String(v);
    }
    const c=papSouplesseCalculDuree({...r,seances:[s]},id),f=Number(s.frequence.valeur);
-   const sec=w===1?papSouplesseDureeRetenue(r,id)??Number(initiale.duree.valeur)*60:source==='calculee'?(c.complete&&!c.estimated?c.total:null):Number(s.duree.valeur)*60;
+   const sec=w===1?papSouplesseDureeRetenue(r,id)??Number(initiale.duree.valeur)*60:source==='calculee'?(c.complete?c.total:null):Number(s.duree.valeur)*60;
    const hebdo=Number.isSafeInteger(f)&&f>=1&&f<=10&&papRenfoTempsValide(sec)&&papRenfoTempsValide(f*sec)?f*sec:null;
    if(hebdo===null||papRenfoCoherenceJours(String(f),s.jours).depassement)return {ok:false,problemes:[{id,manquants:[`S${w} : durée non déterminable ou jours indicatifs à vérifier.`]}]};
-   semaine.push({semaine:w,frequence:f,secondes:sec,hebdo,valeurs});
+   semaine.push({semaine:w,frequence:f,secondes:sec,hebdo,valeurs,calculDuree:c,dureeSouhaitee:Number(s.duree.valeur)*60,...(source==='calculee'&&c.estimated?{estimee:true}:{})});
  }
  return {...g,source,semaine};
 }
@@ -852,6 +860,39 @@ function papSouplesseProgressionSignatureCompatible(ancienne,actuelle){
  if(typeof ancienne!=='string'||typeof actuelle!=='string')return false;
  try{const a=JSON.parse(ancienne),b=JSON.parse(actuelle);if(!Array.isArray(a)||!Array.isArray(b)||a.length!==6||b.length!==6)return false;return JSON.stringify(a.filter((_,i)=>i!==1))===JSON.stringify(b.filter((_,i)=>i!==1));}catch(_){return false;}
 }
+// 7.10d-5d : réexamen explicite des cibles numériques, sans modifier le départ,
+// la cible, la fenêtre, les retouches ni la prescription documentaire.
+function papSouplesseProgressionReexamen(r,c){
+ const src=papSouplesseProgressionSource(r,c.reference);
+ const res={ancien:null,ancienConnu:false,actuel:src.valeur,raison:'Contexte indisponible',conservable:false};
+ let a,b;try{a=JSON.parse(c.sourceSignature);b=JSON.parse(src.signature);}catch(_){}
+ if(Array.isArray(a)&&a.length===6){res.ancien=a[4];res.ancienConnu=true;}
+ if(src.etat!=='renseigne'){res.raison=src.etat==='non_renseigne'?'Départ non renseigné':src.etat==='depart_invalide'?'Départ invalide':'Paramètre ou source indisponible';return res;}
+ if(!Array.isArray(a)||a.length!==6||!Array.isArray(b)||b.length!==6){res.raison='Ancien contexte non vérifiable';return res;}
+ if(c.sourceSignature===src.signature){res.raison='Cible actuelle';return res;}
+ if(papSouplesseProgressionSignatureCompatible(c.sourceSignature,src.signature)){res.raison='Départ et contexte inchangés';return res;}
+ // Révision du départ (1) et valeur (4) peuvent varier ; identité, exclusion,
+ // source de durée et convention/côtés doivent rester strictement identiques.
+ if(JSON.stringify(a.filter((_,i)=>i!==1&&i!==4))!==JSON.stringify(b.filter((_,i)=>i!==1&&i!==4))){res.raison='Contexte modifié (source, convention, côtés ou exclusion)';return res;}
+ res.raison='Départ modifié';
+ if(c.methode!=='cible'||!['entier','decimal'].includes(src.spec.type)){res.raison+=' — examen individuel nécessaire';return res;}
+ const h=papProgressionSemaines(papSouplesseProgressionHorizon(r,c.reference.seanceId));
+ if(!h.ok||!papProgressionCalculLigne({semaines:h.semaines,depart:src.valeur,choix:c,spec:src.spec}).ok){res.raison+=' — cible ou échéance à adapter';return res;}
+ if(papSouplesseProgressionInitiales(r).some(x=>x.id===null||x.id===c.reference.seanceId)){res.raison+=' — retenir d’abord la séance initiale';return res;}
+ res.conservable=true;return res;
+}
+function papSouplesseProgressionConserverCiblesReexaminees(r,id,references){
+ if(!Array.isArray(references)||!references.length)throw Error('Sélectionner les cibles à conserver.');
+ const keys=references.map(papSouplesseProgressionCle);
+ if(new Set(keys).size!==keys.length||references.some(ref=>ref.seanceId!==id))throw Error('Sélection incompatible.');
+ const p=papProgressionCopie(r,papSouplesseEstCanonique),q=papProgressionSeance(p,id);
+ if(!q)throw Error('Séance indisponible.');
+ const selected=keys.map(k=>q.cibles.find(c=>papSouplesseProgressionCle(c.reference)===k));
+ // Transaction : aucune publication partielle si une des cibles est incompatible.
+ if(selected.some(c=>!c||!papSouplesseProgressionReexamen(r,c).conservable))throw Error('Cible ou contexte modifié : réexaminer les paramètres concernés.');
+ for(const c of selected)c.sourceSignature=papSouplesseProgressionSource(r,c.reference).signature;
+ papProgressionInvalider(q);r.progression=p;return selected.length;
+}
 function papProgressionExerciceRetire(r,ref){return !!ref.occurrenceId&&!!r.seances.find(s=>s.id===ref.seanceId)&&!r.seances.find(s=>s.id===ref.seanceId).exercices.some(e=>e.occurrenceId===ref.occurrenceId);}
 function papSouplesseProgressionActualisation(r){
  const copie={...r,progression:papProgressionCopie(r,papSouplesseEstCanonique)},retirees=[],compatibles=[];
@@ -893,6 +934,12 @@ function papSouplesseProgressionCalculerPlanInterne(r){
    q.calendrier=cal;q.retenueCalendrier=null;
    const proj=papSouplesseProgressionLireCalendrier(copie,id);if(!proj?.ok)return proj??{ok:false,problemes:[{id,manquants:['Calendrier indisponible.']} ]};
  }
+ for(const id of ids){
+   if(papSouplesseProgressionMode(copie,id)!=='souhaitee')continue;
+   const cal=papSouplesseProgressionLireCalendrier(copie,id),initial=cal?.semaine?.[0];
+   const bad=cal?.semaine?.find(d=>papDureeProjectionDiscordante(d.calculDuree,d.dureeSouhaitee,initial.calculDuree,initial.dureeSouhaitee));
+   if(bad)return {ok:false,problemes:[{id,code:'duree_projection_discordante',manquants:[`S${bad.semaine} : durée souhaitée ${Math.round(bad.dureeSouhaitee)} s ; ${bad.calculDuree.estimated?'estimée':'calculée'} ${Math.round(bad.calculDuree.total)} s. Adapter les cibles ou retenir la durée issue des exercices en Détaillée.`]}]};
+ }
  r.progression=copie.progression;return {ok:true};
 }
 function papSouplesseProgressionModifierRetouche(r,id,ref,w,valeur){
@@ -908,6 +955,7 @@ function papSouplesseProgressionModifierRetouche(r,id,ref,w,valeur){
 }
 function papSouplesseProgressionRetenirCalendrier(r,id){
  const a=papSouplesseProgressionLireCalendrier(r,id);if(!a?.ok||papSouplesseProgressionInitiales(r).some(x=>x.id===id||x.id===null))throw Error('Calendrier ou initiales à vérifier.');
+ if(a.source==='souhaitee'){const initial=a.semaine[0],bad=a.semaine.find(d=>papDureeProjectionDiscordante(d.calculDuree,d.dureeSouhaitee,initial.calculDuree,initial.dureeSouhaitee));if(bad)throw Error('S'+bad.semaine+' : durée souhaitée insuffisante ; corriger les cibles ou la retouche.');}
  const p=papProgressionCopie(r,papSouplesseEstCanonique),q=papProgressionSeance(p,id),cal=q.calendrier;
  q.retenueCalendrier=JSON.stringify([cal.contexte,cal.base,cal.retouches]);r.progression=p;return true;
 }
@@ -918,7 +966,7 @@ function papSouplesseProgressionGlobal(r){
  const h=papProgressionSemaines(papSouplesseProgressionPlan(r)?.horizon);if(!h.ok||r.exclu)return {semaines:0,lignes:[],seances:[]};
  const seances=r.seances.map(s=>({id:s.id,maintien:papSouplesseProgressionMaintien(r,s.id),cal:papSouplesseProgressionLireCalendrier(r,s.id)}));
  const lignes=Array.from({length:h.semaines},(_,i)=>{
-   const detail=seances.map(s=>{if(s.maintien){const x=papSouplesseSeance(r,s.id),hebdo=papSouplesseTempsHebdo(r,s.id),f=Number(x.frequence.valeur);return {id:s.id,maintien:true,retenu:true,frequence:f,secondes:hebdo/f,hebdo,valeurs:[]};}
+   const detail=seances.map(s=>{if(s.maintien){const x=papSouplesseSeance(r,s.id),hebdo=papSouplesseProgressionTempsHebdo(r,s.id),f=Number(x.frequence.valeur);return {id:s.id,maintien:true,retenu:true,frequence:f,secondes:hebdo/f,hebdo,valeurs:[],...(papSouplesseDureePourProjection(r,s.id).estimee?{estimee:true}:{})};}
    if(!s.cal?.ok)return {id:s.id,hebdo:null,retenu:false};const w=s.cal.semaine[Math.min(i,s.cal.semaines-1)];return {...w,id:s.id,retenu:s.cal.retenu,apresEcheance:i>=s.cal.semaines};});
    const total=detail.every(x=>x.hebdo!==null)?detail.reduce((n,x)=>n+x.hebdo,0):null;
    return {semaine:i+1,detail,total,retenu:detail.every(x=>x.retenu)?total:null};

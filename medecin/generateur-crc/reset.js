@@ -74,6 +74,10 @@ document.addEventListener("DOMContentLoaded", function () {
             window.papResetSouplesseSynthese();
         }
 
+        if (typeof window.papResetEquilibreSynthese === "function") {
+            window.papResetEquilibreSynthese();
+        }
+
         // Après form.reset(), restaurer l'affichage initial de la rubrique facultative.
         if (typeof window.papResetSedentariteUi === "function") {
             window.papResetSedentariteUi();

@@ -54,7 +54,7 @@ with sync_playwright() as pw:
             check(sm('Weekly').inner_text()=='5 min 20 s','bilan initial exact du scénario médecin')
             check(sm('WeeklyDetail').evaluate('e=>e.getBoundingClientRect().top>=document.querySelector("#papSouplesseDurationPanel").getBoundingClientRect().bottom-1'),'bilan après calcul et arbitrage')
             click('ProgressionToggle');check('calculée' in sm('ProgressionSource').inner_text() and target('seance.duree').count()==0,'source calculée verrouillée, aucune deuxième cible durée')
-            fill(sm('ProgressionHorizon'),6);click('ProgressionSetHorizon');edit('exercice.timedDuration',20)
+            fill(sm('ProgressionHorizon'),6);click('ProgressionSetHorizon');click('ExpandAll');edit('exercice.timedDuration',20)
             click('ProgressionCalculate');rows=sm('ProgressionPreview').locator('tbody tr.pv-calendar-week-row');check(rows.count()==6 and '5 min 20 s' in weektext(1) and '6 min 40 s' in weektext(rows.count()),'calculée : S1 160 s, S6 200 s, hebdomadaire 400 s')
             if w==814:sm('ProgressionFooter').screenshot(path=str(caps/'calculee_814.png'))
             # Endurance : check existing detailed destination and new P destination.

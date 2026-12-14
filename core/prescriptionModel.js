@@ -23,6 +23,8 @@ const DEFAULT_PRESCRIPTION_MODEL = {
 
   souplesse: papSouplesseCreerEtatCanonique(),
 
+  equilibre: papEquilibreCreerEtatCanonique(),
+
   sedentarite: {
     actions: [],
     texteLibre: ""
@@ -414,7 +416,7 @@ function papRenfoSeanceRetenueValide(r,s) {
 // 5-UX1 : même frontière d'inclusion pour les sorties et la synthèse.
 function papRenfoSeancePrescriptible(r,s) {
   if(r.etat==="desactive" || (r.seances.length>1 && !papRenfoSeanceRetenueValide(r,s))) return false;
-  if(papRenfoEstCanonique(r)){const a=papRenfoArbitrageDuree(r,s.id);if((a.ecart||s.sourceDureeInitiale==='calculee')&&papRenfoDureeRetenue(r,s.id)===null&&!papRenfoDureeSouhaiteeArbitreeRetenue(r,s.id,a))return false;}
+  if(papRenfoEstCanonique(r)){const a=papRenfoArbitrageDuree(r,s.id);if((a.requis||a.ecart||s.sourceDureeInitiale==='calculee')&&papRenfoDureeRetenue(r,s.id)===null&&!papRenfoDureeSouhaiteeArbitreeRetenue(r,s.id,a))return false;}
   const f=papRenfoValeurSeance(r,s.id,"frequence").valeur,n=Number(f);
   return !!f.trim() && Number.isInteger(n) && n>=1 && n<=10;
 }
@@ -422,9 +424,9 @@ function papRenfoDureePourProjection(r,id) {
   const secondes=papRenfoDureeRetenue(r,id);
   if(secondes===null&&papRenfoEstCanonique(r)){
     const s=papRenfoTrouverSeance(r,id),a=papRenfoArbitrageDuree(r,id);
-    if((a.ecart||s.sourceDureeInitiale==='calculee')&&!papRenfoDureeSouhaiteeArbitreeRetenue(r,id,a))return {valeur:''};
+    if((a.requis||a.ecart||s.sourceDureeInitiale==='calculee')&&!papRenfoDureeSouhaiteeArbitreeRetenue(r,id,a))return {valeur:''};
   }
-  return secondes===null?{valeur:papRenfoValeurSeance(r,id,"duree").valeur}:{valeur:String(secondes/60),secondes};
+  return secondes===null?{valeur:papRenfoValeurSeance(r,id,"duree").valeur}:{valeur:String(secondes/60),secondes,...(papRenfoCalculDuree(r,id).estimated?{estimee:true}:{})};
 }
 // Helpers partagés par le bilan initial et les aperçus du Progressif.
 function papRenfoTempsValide(n) { return Number.isFinite(n)&&n>0&&n<=Number.MAX_SAFE_INTEGER; }
@@ -437,13 +439,13 @@ function papRenfoBilanLigne(r,s,duree=papRenfoDureePourProjection(r,s.id)) {
   const hebdo=frequence!==null&&dureeSecondes!==null?frequence*dureeSecondes:null;
   return {seanceId:s.id,frequence,dureeSecondes,
     sourceDuree:dureeSecondes===null?null:Object.hasOwn(duree,"secondes")?"calculee_retenue":"souhaitee",
-    volumeSecondes:papRenfoTempsValide(hebdo)?hebdo:null,retenue:papRenfoSeanceRetenueValide(r,s)};
+    ...(duree.estimee?{estimee:true}:{}),volumeSecondes:papRenfoTempsValide(hebdo)?hebdo:null,retenue:papRenfoSeanceRetenueValide(r,s)};
 }
 function papRenfoBilanTotal(rows) {
   const nombreTypes=rows.length;
   const frequence=nombreTypes&&rows.every(s=>s.frequence!==null)?rows.reduce((n,s)=>n+s.frequence,0):null;
   const volume=nombreTypes&&rows.every(s=>s.volumeSecondes!==null)?rows.reduce((n,s)=>n+s.volumeSecondes,0):null;
-  return {nombreTypes,frequence,volumeSecondes:papRenfoTempsValide(volume)?volume:null};
+  return {nombreTypes,frequence,volumeSecondes:papRenfoTempsValide(volume)?volume:null,...(rows.some(x=>x.estimee)?{estimee:true}:{})};
 }
 function papRenfoBilanHebdomadaire(r) {
   if(!papRenfoEstCanonique(r)) throw new Error("État canonique requis");
@@ -746,16 +748,23 @@ function papRenfoModifierAutorisationVariante(r,seanceId,occurrenceId,idDepart,c
 function papRenfoArbitrageDuree(r,id,c=papRenfoCalculDuree(r,id)){
   return papArbitrageDureeSeance(papRenfoTrouverSeance(r,id),c);
 }
+// 5f — temps comptabilisés hors exécution et repos/rép. Le résultat reste
+// une borne de travail issue du dosage (pas une recommandation clinique).
+function papDureeMinimumRenseigne(c){
+  const keys=['warmup','cooldown','series','exercises','rounds','preparation','recuperation','tours','transitions'];
+  return keys.reduce((a,k)=>a+(Number.isFinite(c.parts?.[k])?c.parts[k]:0),0)*(c.distribution?(c.fois??0):1);
+}
 function papArbitrageDureeSeance(s,c){
   const n=Number(c.desired), saisie=String(c.desired??'').trim()!==''&&papRenfoTempsValide(n*60)?n*60:null;
-  const exacte=c.complete&&!c.estimated&&papRenfoTempsValide(c.total);
-  const ecart=exacte&&saisie!==null&&Math.abs(c.total-saisie)>1e-7;
-  const historique=exacte&&s.statut==='retenue'&&s.dureeCalculeeRetenue?.signature===c.signature&&s.dureeCalculeeRetenue?.secondes===c.total;
-  const souhaitee=ecart&&s.arbitrageDureeSouhaitee===c.signature;
-  const calculee=exacte&&(s.arbitrageDuree===c.signature||historique);
+  const complete=!!c.complete&&papRenfoTempsValide(c.total),exacte=complete&&!c.estimated;
+  const minimum=papDureeMinimumRenseigne(c),souhaiteePossible=saisie===null||minimum<=saisie+1e-7;
+  const ecart=complete&&saisie!==null&&Math.abs(c.total-saisie)>1e-7;
+  const historique=complete&&s.statut==='retenue'&&s.dureeCalculeeRetenue?.signature===c.signature&&s.dureeCalculeeRetenue?.secondes===c.total&&(!c.estimated||s.dureeCalculeeRetenue.estimee===true);
+  const souhaitee=ecart&&souhaiteePossible&&s.arbitrageDureeSouhaitee===c.signature;
+  const calculee=complete&&(s.arbitrageDuree===c.signature||historique);
   // Deux preuves concurrentes ne constituent pas un arbitrage valide.
   const choix=souhaitee===calculee?null:souhaitee?'souhaitee':'calculee';
-  return {saisie,exacte,ecart,requis:!!(ecart&&!choix),accepte:!!choix,choix,signature:c.signature};
+  return {saisie,exacte,complete,ecart,minimum,souhaiteePossible,requis:!!((ecart&&!choix)||(!souhaiteePossible&&choix!=='calculee')),accepte:!!choix,choix,signature:c.signature};
 }
 function papRenfoDureeSouhaiteeArbitreeRetenue(r,id,a=papRenfoArbitrageDuree(r,id)){
   const s=papRenfoTrouverSeance(r,id);
@@ -764,7 +773,7 @@ function papRenfoDureeSouhaiteeArbitreeRetenue(r,id,a=papRenfoArbitrageDuree(r,i
 function papRenfoArbitrerDuree(r,id,choix){
   if(!papRenfoEstCanonique(r)||r.etat==='desactive'||!['calculee','souhaitee'].includes(choix))return false;
   const s=papRenfoTrouverSeance(r,id), a=papRenfoArbitrageDuree(r,id);
-  if(!a.ecart||a.choix===choix)return false;
+  if((!a.ecart&&!(a.complete&&!a.exacte&&a.saisie===null&&choix==='calculee'))||a.choix===choix||choix==='souhaitee'&&!a.souhaiteePossible)return false;
   delete s.arbitrageDuree;delete s.arbitrageDureeSouhaitee;
   s[choix==='calculee'?'arbitrageDuree':'arbitrageDureeSouhaitee']=a.signature;
   // L'acceptation n'est pas la retenue de séance.
@@ -782,7 +791,7 @@ function papRenfoVerifierSeance(renforcement, id) {
   if (!texte || !Number.isInteger(nombre) || nombre <= 0 || nombre > 10) manquants.push("frequence");
   const duree = papRenfoValeurSeance(renforcement, id, "duree");
   const calcul = papRenfoCalculDuree(renforcement,id);
-  if ((!calcul.complete || calcul.estimated) && (!duree.valeur.trim() || !Number.isFinite(Number(duree.valeur)) || Number(duree.valeur) <= 0)) {
+  if ((!calcul.complete || calcul.estimated&&papRenfoArbitrageDuree(renforcement,id,calcul).choix!=='calculee') && (!duree.valeur.trim() || !Number.isFinite(Number(duree.valeur)) || Number(duree.valeur) <= 0)) {
     manquants.push("duree");
   }
   if(papRenfoEstCanonique(renforcement)&&papRenfoArbitrageDuree(renforcement,id,calcul).requis)manquants.push("arbitrage_duree");
@@ -801,7 +810,7 @@ function papRenfoRetenirSeance(renforcement, id) {
   const calcul = papRenfoCalculDuree(renforcement, id);
   const choix=papRenfoEstCanonique(renforcement)?papRenfoArbitrageDuree(renforcement,id,calcul).choix:null;
   if(choix==='calculee')seance.arbitrageDuree=calcul.signature;
-  seance.dureeCalculeeRetenue = choix!=='souhaitee' && calcul.complete && !calcul.estimated ? {signature:calcul.signature,secondes:calcul.total} : null;
+  seance.dureeCalculeeRetenue = choix!=='souhaitee' && calcul.complete && (!calcul.estimated||choix==='calculee') ? {signature:calcul.signature,secondes:calcul.total,...(calcul.estimated?{estimee:true}:{})} : null;
   seance.statut = "retenue";
   if(papRenfoEstCanonique(renforcement)){
     seance.sourceDureeInitiale=seance.dureeCalculeeRetenue?'calculee':'souhaitee';
@@ -1189,8 +1198,8 @@ function papCalculDureeOrganisee(s,desired,signature,detailsManquants=null,lireS
     // inter-répétition ajouté au changement de côté (transition non modélisée).
     if(lireSerie){
       const pause=String(d.restReps??'').trim()===''?null:req(d.restReps,`${label} : repos entre répétitions`,0,true,'restReps');
-      if(intervallesMaintien===null&&pause>0)manque(`${label} : nombre de répétitions nécessaire pour calculer les repos`);
-      else if(intervallesMaintien>0&&pause===null){manque(`${label} : repos entre répétitions non renseigné (0 si aucun)`);nonInclus.push(`${label} : repos entre répétitions non inclus`);}
+      if(intervallesMaintien===null&&pause>0){const champs=d.side==='separate'?['rightReps','leftReps']:['reps'];const absents=champs.filter(k=>read(d[k],1)===null);if(absents.length)for(const k of absents)manque(`${label} : nombre de répétitions nécessaire pour calculer les repos`,'exercice.'+k,e.occurrenceId);else manque(`${label} : nombre de répétitions nécessaire pour calculer les repos`);}
+      else if(intervallesMaintien>0&&pause===null){manque(`${label} : repos entre répétitions non renseigné (0 si aucun)`,'exercice.restReps',e.occurrenceId);nonInclus.push(`${label} : repos entre répétitions non inclus`);}
       else if(pause!==null&&intervallesMaintien!==null&&series!==null&&tours!==null)add('repetitions',tours*series*intervallesMaintien*pause);
     }else if(mode==='dyn'||papRenfoMaintienRepete(mode)){
       const renseigne=d.restReps!==null&&d.restReps!==undefined&&String(d.restReps).trim()!=='';
@@ -1224,7 +1233,7 @@ function papCalculDureeOrganisee(s,desired,signature,detailsManquants=null,lireS
 }
 function papRenfoDureeRetenue(r,id){
   const s=papRenfoTrouverSeance(r,id), c=papRenfoCalculDuree(r,id);
-  return s.statut==='retenue'&&c.complete&&!c.estimated&&s.dureeCalculeeRetenue?.signature===c.signature&&s.dureeCalculeeRetenue?.secondes===c.total?c.total:null;
+  return s.statut==='retenue'&&c.complete&&(!c.estimated||s.dureeCalculeeRetenue?.estimee===true)&&s.dureeCalculeeRetenue?.signature===c.signature&&s.dureeCalculeeRetenue?.secondes===c.total?c.total:null;
 }
 
 // 4e.4 — P10 : fondations techniques du Progressif Renforcement.
@@ -1435,7 +1444,7 @@ function papSouplesseVerifier(r,id){
 function papSouplesseRetenir(r,id){
   const s=papSouplesseSeance(r,id),v=papSouplesseVerifier(r,id);if(!v.ok)return v;
   const c=papSouplesseCalculDuree(r,id),a=papSouplesseArbitrageDuree(r,id,c);
-  s.dureeCalculeeRetenue=a.exacte&&a.choix!=='souhaitee'?{signature:c.signature,secondes:c.total}:null;
+  s.dureeCalculeeRetenue=a.complete&&(a.exacte||a.choix==='calculee')&&a.choix!=='souhaitee'?{signature:c.signature,secondes:c.total,...(c.estimated?{estimee:true}:{})}:null;
   s.sourceDureeInitiale=s.dureeCalculeeRetenue?'calculee':a.saisie!==null?'souhaitee':null;
   s.statut='retenue';return v;
 }
@@ -1741,8 +1750,8 @@ function papSouplesseCalculSerie(d,req,assumptions,label){
  const split=d.side==='separate',both=split||d.side==='both',successifs=d.timeSides==='each';
  const unitaire=d.durationBasis==='per_rep';
  const lire=(r,t,cote='')=>{
-   const n=r===''&&!unitaire?null:req(r,`${label} : répétitions${cote}`,1,true);
-   const temps=req(t,`${label} : durée ${unitaire?'par répétition':'par série'}${cote}`,1,true);
+   const n=r===''&&!unitaire?null:req(r,`${label} : répétitions${cote}`,1,true,cote===' droite'?'rightReps':cote===' gauche'?'leftReps':'reps');
+   const temps=req(t,`${label} : durée ${unitaire?'par répétition':'par série'}${cote}`,1,true,cote===' droite'?'rightDuration':cote===' gauche'?'leftDuration':'timedDuration');
    return {n,t:temps,work:temps===null||unitaire&&n===null?null:temps*(unitaire?n:1)};
  };
  const a=split?lire(d.rightReps,d.rightDuration,' droite'):lire(d.reps,d.timedDuration),b=split?lire(d.leftReps,d.leftDuration,' gauche'):a;
@@ -1758,13 +1767,13 @@ function papSouplesseCalculSerie(d,req,assumptions,label){
  if(!successifs&&split&&(a.work!==b.work||a.n!==b.n))assumptions.push(`${label} : côtés simultanés asymétriques, durée la plus longue supposée`);
  return {work:successifs?a.work+b.work:Math.max(a.work,b.work),intervalles:a.n===null||b.n===null?null:successifs?a.n+b.n-2:Math.max(a.n,b.n)-1};
 }
-function papSouplesseCalculDuree(r,id){
+function papSouplesseCalculDuree(r,id,detailsManquants=null){
  const s=papSouplesseSeance(r,id);if(!s)return {complete:false,estimated:false,total:0,missing:['Séance inconnue'],assumptions:[],nonInclus:[],parts:{},signature:'',desired:''};
  const d=s.dosage,c=d.Format==='circuit';
  const temps=k=>{const m=d[k+'Min'],sec=d[k+'Sec'];if(m===''&&sec==='')return '';if(!Number.isSafeInteger(Number(m))||Number(m)<0||!Number.isSafeInteger(Number(sec))||Number(sec)<0||Number(sec)>59)return 'invalide';return String(Number(m)*60+Number(sec));};
  // Hors circuit, tours et pauses de tours conservés mais inactifs.
  const organisation={format:c?'circuit':'classique',rounds:c?d.Tours:'',restRounds:c?temps('RestTours'):'',restEx:temps('Transition'),warmup:d.Warmup,cooldown:d.Cooldown};
- const calc=papCalculDureeOrganisee({...s,organisation},s.duree.valeur,papSouplesseSignatureDuree(s),null,papSouplesseCalculSerie);
+ const calc=papCalculDureeOrganisee({...s,organisation},s.duree.valeur,papSouplesseSignatureDuree(s),detailsManquants,papSouplesseCalculSerie);
  if(papSouplesseVerifierDosage(d).length||s.exercices.some(e=>papSouplesseVerifierExercice(e).length)){calc.complete=false;calc.missing.push('Vérifier les valeurs du dosage.');}
  if(!Number.isSafeInteger(calc.total)){calc.complete=false;calc.total=0;}
  return calc;
@@ -1775,19 +1784,133 @@ function papSouplesseArbitrageDuree(r,id,c=papSouplesseCalculDuree(r,id)){
 }
 function papSouplesseArbitrerDuree(r,id,choix){
  const s=papSouplesseSeance(r,id);if(!s||r.exclu||!['calculee','souhaitee'].includes(choix))return false;
- const a=papSouplesseArbitrageDuree(r,id);if(!a.ecart||a.choix===choix)return false;
+ const a=papSouplesseArbitrageDuree(r,id);if((!a.ecart&&!(a.complete&&!a.exacte&&a.saisie===null&&choix==='calculee'))||a.choix===choix||choix==='souhaitee'&&!a.souhaiteePossible)return false;
  delete s.arbitrageDuree;delete s.arbitrageDureeSouhaitee;
  s[choix==='calculee'?'arbitrageDuree':'arbitrageDureeSouhaitee']=a.signature;
  papSouplesseInvaliderRetenue(s);return true;
 }
 function papSouplesseDureeRetenue(r,id){
  const s=papSouplesseSeance(r,id),c=papSouplesseCalculDuree(r,id);
- return !r.exclu&&s?.statut==='retenue'&&c.complete&&!c.estimated&&s.dureeCalculeeRetenue?.signature===c.signature&&s.dureeCalculeeRetenue?.secondes===c.total?c.total:null;
+ return !r.exclu&&s?.statut==='retenue'&&c.complete&&(!c.estimated||s.dureeCalculeeRetenue?.estimee===true)&&s.dureeCalculeeRetenue?.signature===c.signature&&s.dureeCalculeeRetenue?.secondes===c.total?c.total:null;
 }
 function papSouplesseDureePourProjection(r,id){
  const s=papSouplesseSeance(r,id);if(!s)return {valeur:''};
- const sec=papSouplesseDureeRetenue(r,id);if(sec!==null)return {valeur:String(sec/60),secondes:sec};
+ const sec=papSouplesseDureeRetenue(r,id);if(sec!==null)return {valeur:String(sec/60),secondes:sec,...(papSouplesseCalculDuree(r,id).estimated?{estimee:true}:{})};
  const a=papSouplesseArbitrageDuree(r,id);
- if(a.ecart&&!(a.choix==='souhaitee'&&s.statut==='retenue'&&s.sourceDureeInitiale==='souhaitee')||s.sourceDureeInitiale==='calculee')return {valeur:''};
+ if(a.requis||a.ecart&&!(a.choix==='souhaitee'&&s.statut==='retenue'&&s.sourceDureeInitiale==='souhaitee')||s.sourceDureeInitiale==='calculee')return {valeur:''};
  return {valeur:a.saisie!==null&&Number(s.duree.valeur)<=600?s.duree.valeur:''};
+}
+
+
+// 7.10d-2 — Équilibre et coordination : état canonique indépendant.
+// Aucun objectif ni dosage imposé ; la retenue est une action explicite.
+const PAP_EQUILIBRE_OBJECTIFS=Object.freeze(['Équilibre / stabilité','Équilibre fonctionnel / marche','Coordination / agilité','Prévention des chutes']);
+// 7.10d-3 : le même contrat temporel et de provenance que Souplesse,
+// sans dupliquer son noyau de calcul ni les règles de dosage.
+const PAP_EQUILIBRE_FAMILLES=Object.freeze(['Stabilité statique','Contrôle dynamique','Ajustements anticipatoires','Réponses réactives (classification à vérifier)','Agilité / adaptation de la marche','Coordination / tâches combinées']);
+const PAP_EQUILIBRE_CATALOGUE=Object.freeze([
+  ['Pieds rapprochés','Semi-tandem / tandem','Appui unipodal'],
+  ['Transferts de poids latéraux','Transferts avant-arrière','Atteindre une cible debout'],
+  ['Lever alternativement les pieds','Pas multidirectionnels vers des repères','Franchissement contrôlé d’un obstacle bas'],
+  ['Pas de rattrapage sur consigne','Réponse à une perturbation encadrée'],
+  ['Marche talon-pointe','Changements de direction','Variations de vitesse','Parcours d’obstacles'],
+  ['Motif de pas','Marche et mouvements de bras','Marche et tâche cognitive']
+].flatMap((g,i)=>g.map((name,j)=>Object.freeze({id:`EQ-${i+1}-${j+1}`,name,region:String(i),category:PAP_EQUILIBRE_FAMILLES[i],featured:j===0&&i!==3,equip:'À vérifier selon la variante',status:'candidat documentaire'}))));
+// 7.10d-3b — liens fonctionnels indicatifs, non niveaux de preuve ni critères de sécurité.
+// Cartographie éditoriale par exercice ; prévention des chutes = objectif transversal.
+const PAP_EQUILIBRE_LIENS_OBJECTIFS=Object.freeze({
+  'EQ-1-1':[0,3], 'EQ-1-2':[0,1,3], 'EQ-1-3':[0,3],
+  'EQ-2-1':[0,1,3], 'EQ-2-2':[0,1,3], 'EQ-2-3':[0,1,3],
+  'EQ-3-1':[0,1,2,3], 'EQ-3-2':[0,1,2,3], 'EQ-3-3':[0,1,2,3],
+  'EQ-4-1':[0,1,3], 'EQ-4-2':[0,3],
+  'EQ-5-1':[0,1,2,3], 'EQ-5-2':[0,1,2,3], 'EQ-5-3':[1,2,3], 'EQ-5-4':[0,1,2,3],
+  'EQ-6-1':[0,1,2,3], 'EQ-6-2':[1,2,3], 'EQ-6-3':[1,2,3]
+});
+function papEquilibreExerciceLieObjectifs(id,objectifs){
+  return !objectifs.length||(PAP_EQUILIBRE_LIENS_OBJECTIFS[id]||[]).some(i=>objectifs.includes(PAP_EQUILIBRE_OBJECTIFS[i]));
+}
+const PAP_EQUILIBRE_CONDITIONS=Object.freeze(['Seul','En présence d’une autre personne','Avec assistance humaine','Sous supervision d’un professionnel','Variable selon les exercices']);
+function papEquilibreNouvelleSeance(numero){
+  return {id:`equilibre-seance-${numero}`,nom:'',statut:'brouillon',frequence:{source:'seance',valeur:''},duree:{source:'seance',valeur:''},jours:[],type:'',appuis:'',assistance:'',environnement:'',securite:'',notes:'',dosage:papSouplesseDosageVierge(),exercices:[],prochainIdExercice:1,exclusionsProgramme:[]};
+}
+function papEquilibreCreerEtatCanonique(){return {versionSchema:1,exclu:false,general:{objectifs:[],materiel:''},prochainIdSeance:2,seances:[papEquilibreNouvelleSeance(1)]};}
+function papEquilibreSeance(r,id=r.seances[0]?.id){return r.seances.find(s=>s.id===id);}
+const PAP_EQ_TEXT=['nom','type','appuis','assistance','environnement','securite','notes'];
+function papEquilibreDetailRenseigne(s){return s.jours.length>0||s.exercices.length>0||PAP_EQ_TEXT.some(k=>s[k].trim())||papSouplesseDosageRenseigne(s.dosage);}
+function papEquilibreSeanceRenseignee(s){return !!(s.exercices.length||s.jours.length||[s.frequence.valeur,s.duree.valeur,s.type,s.appuis,s.assistance,s.environnement,s.securite,s.notes].some(v=>v.trim()));}
+function papEquilibreRenseignee(r){return r.seances.length>1||r.general.objectifs.length>0||!!r.general.materiel.trim()||r.seances.some(s=>papEquilibreSeanceRenseignee(s)||papEquilibreDetailRenseigne(s));}
+function papEquilibreCreerSeance(r,sourceId=null){
+  if(r.exclu||!Number.isSafeInteger(r.prochainIdSeance)||r.prochainIdSeance<1||r.seances.some(s=>s.id===`equilibre-seance-${r.prochainIdSeance}`))return null;
+  const source=sourceId===null?null:papEquilibreSeance(r,sourceId);if(sourceId!==null&&!source)return null;
+  const s=papEquilibreNouvelleSeance(r.prochainIdSeance);
+  if(source)for(const k of ['duree','type','appuis','assistance','environnement','securite','notes','dosage'])s[k]=structuredClone(source[k]);
+  s.dosage.prepare=false;r.seances.push(s);r.prochainIdSeance++;return s;
+}
+function papEquilibreRetirerSeance(r,id){return papSouplesseRetirerSeance(r,id);}
+function papEquilibreModifier(r,cle,valeur,id){
+  if(cle==='exclu'){if(typeof valeur!=='boolean'||r.exclu===valeur)return false;r.exclu=valeur;if(r.progression)r.revisionExclusion=(r.revisionExclusion??0)+1;return true;}
+  if(r.exclu)return false;
+  const s=papEquilibreSeance(r,id);if(!s)return false;
+  const general=['objectifs','materiel'].includes(cle),objet=general?r.general:s;
+  if(cle==='objectifs'||cle==='jours'){
+    const ordre=cle==='objectifs'?PAP_EQUILIBRE_OBJECTIFS:PAP_RENFO_JOURS;
+    if(!Array.isArray(valeur)||valeur.some(v=>!ordre.includes(v)))return false;
+    valeur=ordre.filter(v=>valeur.includes(v));
+    if(cle==='jours'&&papRenfoCoherenceJours(s.frequence.valeur,valeur).depassement&&valeur.some(j=>!s.jours.includes(j)))return false;
+  }else if(['frequence','duree'].includes(cle)&&typeof valeur==='string')valeur={source:'seance',valeur};
+  else if(![...PAP_EQ_TEXT,'materiel'].includes(cle)||typeof valeur!=='string')return false;
+  if(JSON.stringify(objet[cle])===JSON.stringify(valeur))return false;
+  objet[cle]=structuredClone(valeur);
+  if(general)r.seances.forEach(papSouplesseInvaliderRetenue);else papSouplesseInvaliderRetenue(s);return true;
+}
+function papEquilibreVerifier(r,id){
+  const s=papEquilibreSeance(r,id),manquants=[];if(!s)return {ok:false,manquants:['Séance inconnue.']};
+  const f=s.frequence.valeur,d=s.duree.valeur;
+  if(!papEquilibreSeanceRenseignee(s)&&!((r.seances.length===1||s.statut==='retenue')&&r.general.objectifs.length))manquants.push('Renseigner au moins un élément de prescription.');
+  if(f.trim()&&papEnduranceNombre(f,10,true)===null)manquants.push('Fréquence : 1 à 10 séances/semaine.');
+  if(d.trim()&&papEnduranceNombre(d,600)===null)manquants.push('Durée : valeur positive, au maximum 600 min.');
+  if(papRenfoCoherenceJours(f,s.jours).depassement)manquants.push('Vérifier le nombre de jours indicatifs.');
+  manquants.push(...papSouplesseVerifierDosage(s.dosage));
+  for(const e of s.exercices)manquants.push(...papSouplesseVerifierExercice(e));
+  if(papSouplesseArbitrageDuree(r,s.id).requis)manquants.push('Arbitrer la durée souhaitée ou calculée avant de retenir cette séance.');
+  return {ok:!r.exclu&&!manquants.length,manquants};
+}
+function papEquilibreRetenir(r,id){
+  const v=papEquilibreVerifier(r,id);if(!v.ok)return v;
+  const s=papEquilibreSeance(r,id),c=papSouplesseCalculDuree(r,s.id),a=papSouplesseArbitrageDuree(r,s.id,c);
+  s.dureeCalculeeRetenue=a.complete&&(a.exacte||a.choix==='calculee')&&a.choix!=='souhaitee'?{signature:c.signature,secondes:c.total,...(c.estimated?{estimee:true}:{})}:null;
+  s.sourceDureeInitiale=s.dureeCalculeeRetenue?'calculee':a.saisie!==null?'souhaitee':null;s.statut='retenue';return v;
+}
+function papEquilibreRetenirToutesSeances(r){if(r.exclu)return {ok:false,manquants:['Prescription exclue.']};for(const s of r.seances){const v=papEquilibreVerifier(r,s.id);if(!v.ok)return {...v,seanceId:s.id};}r.seances.forEach(s=>papEquilibreRetenir(r,s.id));return {ok:true,manquants:[]};}
+function papEquilibreRetenueValide(r,s){return s.statut==='retenue'&&papEquilibreVerifier(r,s.id).ok&&(s.sourceDureeInitiale!=='calculee'||papSouplesseDureeRetenue(r,s.id)!==null);}
+function papEquilibreTempsHebdo(r,id){const s=papEquilibreSeance(r,id);if(!s||r.exclu)return null;const f=papEnduranceNombre(s.frequence.valeur,10,true),d=papSouplesseDureePourProjection(r,s.id),sec=d.secondes??Number(d.valeur)*60;return f!==null&&papRenfoTempsValide(sec)&&papRenfoTempsValide(f*sec)?f*sec:null;}
+function papEquilibreTempsHebdoGlobal(r){if(r.exclu||!r.seances.length)return null;const a=r.seances.map(s=>papEquilibreRetenueValide(r,s)?papEquilibreTempsHebdo(r,s.id):null);const total=a.some(x=>x===null)?null:a.reduce((x,y)=>x+y,0);return papRenfoTempsValide(total)?total:null;}
+function papEquilibreAjouterExercice(r,id,ref,libre=null){
+ const s=papEquilibreSeance(r,id);if(!s||r.exclu)return null;
+ const cat=PAP_EQUILIBRE_CATALOGUE.find(e=>e.id===ref);if(!cat&&!libre||cat&&s.exercices.some(e=>e.id===ref))return null;
+ if(libre&&(!libre.name?.trim()||libre.name.length>150))return null;
+ const occurrenceId=s.id+'-ex-'+s.prochainIdExercice++;
+ const e={id:cat?cat.id:'libre-'+occurrenceId,occurrenceId,name:cat?cat.name:libre.name.trim(),region:cat?cat.region:'',kind:'',libre:!cat,dosage:{...papSouplesseDoseExVierge(),appuis:'',assistance:'',environnement:''},dosageCommunApplique:{}};
+ s.exercices.push(e);s.exclusionsProgramme=s.exclusionsProgramme.filter(x=>x!==e.id);papSouplesseInvaliderRetenue(s);if(s.dosage.prepare)papSouplesseAppliquerCommun(r,id,occurrenceId);return papSouplesseExercice(s,occurrenceId);
+}
+function papEquilibreDescription(r,id,options={}){
+ const s=papEquilibreSeance(r,id);if(!s)return '';
+ const a=papSouplesseArbitrageDuree(r,id),mention=options.mentionArbitrage!==false&&s.statut==='retenue'&&s.sourceDureeInitiale==='souhaitee'&&a.choix==='souhaitee'?'Durée souhaitée retenue (calcul des exercices indicatif)':'';
+ return [s.nom.trim(),s.type.trim(),r.general.objectifs.join(', '),mention,s.jours.length?'Jours indicatifs : '+s.jours.map(j=>({lun:'lundi',mar:'mardi',mer:'mercredi',jeu:'jeudi',ven:'vendredi',sam:'samedi',dim:'dimanche'}[j])).join(', '):'',...[[r.general.materiel,'Matériel disponible'],[s.appuis,'Appuis'],[s.assistance,'Conditions de réalisation'],[s.environnement,'Environnement'],[s.securite,'Sécurité'],[s.notes,'Adaptations'],[papSouplesseDescriptionDosage(s.exercices.length?{...s.dosage,Series:'',Reps:'',Time:'',RestSeriesMin:'',RestSeriesSec:'',RestRepsMin:'',RestRepsSec:''}:s.dosage),s.exercices.length?'Organisation et temps communs':'Paramètres communs prévus']].filter(([v])=>v.trim()).map(([v,l])=>l+' : '+v.trim()),...s.exercices.map(e=>[papSouplesseDescriptionExercice(e),...['appuis','assistance','environnement'].filter(k=>e.dosage[k]?.trim()).map(k=>k+' : '+e.dosage[k])].join(', ').replace(/, $/,''))].filter(Boolean).join(' · ');
+}
+function papEquilibreProjeterPrescription(r){
+ const vide={activites:[],frequenceClinique:null};if(!r||r.exclu)return vide;
+ const activites=r.seances.filter(s=>papEquilibreRetenueValide(r,s)).map(s=>({categorie:'equilibre',type:papEquilibreDescription(r,s.id),frequence:{valeur:s.frequence.valeur},duree:papSouplesseDureePourProjection(r,s.id)}));
+ const frequenceClinique=activites.length===r.seances.length&&activites.length&&activites.every(a=>a.frequence.valeur.trim())?String(activites.reduce((n,a)=>n+Number(a.frequence.valeur),0)):null;return {activites,frequenceClinique};
+}
+
+// 5f — contrôle de cohérence d'une projection avant publication.
+// Une durée souhaitée explicitement arbitrée en S1 reste un budget.
+// Une discordance aggravée par les cibles/retouches exige une correction.
+function papDureeProjectionDiscordante(c,desired,initial,initialDesired){
+  if(!Number.isFinite(desired)||desired<=0)return false;
+  if(papDureeMinimumRenseigne(c)>desired+1e-7)return true;
+  if(!c.complete||!Number.isFinite(c.total)||c.total<=desired+1e-7)return false;
+  const base=initial?.complete&&Number.isFinite(initialDesired)?Math.max(0,initial.total-initialDesired):0;
+  return c.total-desired>base+1e-7;
 }

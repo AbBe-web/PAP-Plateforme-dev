@@ -29,6 +29,10 @@ with sync_playwright() as pw:
         def editor(t):t.click();slot=L('#'+t.get_attribute('aria-controls'));slot.wait_for(state='visible');return slot
         def edit(param,val):
             slot=editor(target(param));inp=slot.locator('input[type=number]').first;fill(inp,val);slot.get_by_role('button',name='Enregistrer la cible').click()
+        def cancelEditor(slot,portal):
+            page.keyboard.press('Escape');check(portal.is_hidden(),'menu fermé sans choix')
+            if slot.is_visible():slot.get_by_role('button',name='Fermer').click()
+            check(slot.is_hidden(),'éditeur fermé sans enregistrement')
         def top(prefix):return E('''p=>{const h=document.querySelector('#'+p+' .pv-head'),r=h.getBoundingClientRect();return r.top>=-2&&r.top<60&&r.bottom<=innerHeight+2}''',prefix)
         click('DetailToggle');fill(sm('Frequency'),2);fill(sm('Duration'),8);sm('ExerciseLibrary').locator('[data-pap-exercise-id="SM-02"]').check()
         for k,v in [('Series',2),('Reps',4),('Time',15),('RestSeriesSec',10),('RestRepsSec',5)]:fill(sm('V1').locator(f'[data-pap-sm-dose="{k}"]'),v)
@@ -44,14 +48,15 @@ with sync_playwright() as pw:
             check(inp.evaluate("e=>getComputedStyle(e).appearance")=='auto','flèches natives non supprimées par CSS')
             inp.hover();slot.screenshot(path=str(caps/f'fleches_{w}.png'))
         slot.get_by_role('button',name='Fermer').click()
+        click('ExpandAll')
         for group,expected in [('series','2'),('reps','4'),('per_rep','20'),('rest','10'),('restReps','5')]:
             slot=editor(sm('V1').locator(f'[data-sm-p-group="{group}"]'));inp=slot.get_by_role('spinbutton',name='Cible collective');portal=L('#papRenfoSuggestionPortal');check(portal.is_visible() and portal.get_by_role('button',name=expected,exact=True).is_visible(),f'vrai menu collectif {group}');
             if group=='per_rep':
                 if w==686:page.screenshot(path=str(caps/'menu_collectif_686.png'))
                 portal.get_by_role('button',name=expected,exact=True).click();slot.get_by_role('button',name='Enregistrer les cibles collectives').click();check('20' in target('exercice.timedDuration').inner_text(),'choix du menu appliqué explicitement')
-            else:slot.get_by_role('button',name='Fermer').click()
+            else:cancelEditor(slot,portal)
         for param,expected in [('exercice.series','2'),('exercice.reps','4'),('exercice.timedDuration','20'),('exercice.rest','0'),('exercice.restReps','0')]:
-            slot=editor(target(param));portal=L('#papRenfoSuggestionPortal');check(portal.is_visible() and portal.get_by_role('button',name=expected,exact=True).is_visible(),f'vrai menu individuel {param}');slot.get_by_role('button',name='Fermer').click()
+            slot=editor(target(param));portal=L('#papRenfoSuggestionPortal');check(portal.is_visible() and portal.get_by_role('button',name=expected,exact=True).is_visible(),f'vrai menu individuel {param}');cancelEditor(slot,portal)
         edit('seance.frequence',3);edit('organisation.warmup',10);edit('organisation.cooldown',5)
         review=sm('ProgressionReview');check(review.is_visible() and 'Échauffement' in review.inner_text() and 'Retour au calme' in review.inner_text(),'deux départs absents expliqués avant calcul')
         click('ProgressionCalculate');check(not sm('ProgressionPreview').is_visible() and review.is_visible() and E('JSON.stringify(papSouplesseState().seances)')==initial,'refus sans mutation du scénario utilisateur')
@@ -62,6 +67,7 @@ with sync_playwright() as pw:
             b=sm('DurationReport').locator('[data-sm-arbitrage="accepter"]');
             if b.is_visible():b.click()
             click('RetainSession');check(sm('ProgressionQuick').is_visible() and not sm('ProgressionPreview').is_visible(),'retour P après retenue sans calcul implicite')
+            review.locator('[data-sm-reexamen] > summary').click()
             check(review.get_by_role('button',name='Réexaminer la cible').count()==2,'seules les deux cibles dont le départ change restent à réexaminer')
             for k in ['Échauffement','Retour au calme']:
                 review.locator('p').filter(has_text=k).get_by_role('button',name='Effacer la cible').click()

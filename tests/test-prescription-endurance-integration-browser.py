@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     # Renforcement et autres composantes : vraies fonctions du modèle et champs legacy.
     E("(()=>{const r=papRenfoState();papRenfoModifierSeance(r,r.seances[0].id,{frequence:{source:'seance',valeur:'2'},duree:{source:'seance',valeur:'20'},type:'Poids du corps'});})()")
     fill('papSouplesseFrequency','2');click('papSouplesseRetain')
-    L('input[name="equilibre"][value="oui"]').check();L('input[name="fois_equilibre"]').fill('1')
+    fill('papEquilibreFrequency','1');click('papEquilibreRetain')
     L('input[name="pap_sedentarite_prescrire"][value="oui"]').check();L('input[name="pap_sedentarite_action"][value="pause_debout"]').check()
     E('buildClinicalModel()'); cats=[x['categorie'] for x in E('prescriptionModel.activites')];check(cats==['endurance','endurance','renforcement','souplesse','equilibre'] and E('prescriptionModel.sedentarite.actions')==['pause_debout'],'coexistence des quatre composantes et F-SED')
     renfo=E('JSON.stringify(prescriptionModel.renforcement)');click('papEnduranceExclude');E('buildClinicalModel()')
