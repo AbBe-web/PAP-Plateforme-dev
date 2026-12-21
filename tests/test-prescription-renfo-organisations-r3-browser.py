@@ -146,7 +146,7 @@ with sync_playwright() as pw:
         check(L('#papRenfoPreparationPair > .pv-field').evaluate_all('(xs)=>xs.map(x=>x.querySelector("input")?.id)')==[
             'papRenfoDoseWarmup','papRenfoDoseCooldown'
         ],'échauffement et retour au calme restent groupés dans cet ordre')
-        check(L('#papRenfoRestSeriesLabel').inner_text().strip().startswith('Récup. post-ex.'),'successif : libellé court validé')
+        check(L('#papRenfoRestSeriesLabel').inner_text().strip().startswith('Récup. entre séries'),'successif : libellé court validé')
         result=E('papRenfoCalculDuree(papRenfoState(),papRenfoState().seances[0].id)')
         check(result['complete'] and result['total']==620,'successif : calcul exact de 10 min 20 s')
         E("""(()=>{const r=papRenfoState(),s=r.seances[0];papRenfoModifierSeance(r,s.id,{organisation:{...s.organisation,cycles:'2'}});renderPapRenfoSessionDose();})()""")

@@ -11,6 +11,8 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
     for w in [int(v) for v in os.environ.get('PAP_TEST_WIDTHS','814,740,686,650,390,320').split(',')]:
         page=browser.new_page(viewport={'width':w,'height':1000},has_touch=w<=390,is_mobile=w<=390);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept());page.route('**/*',lambda r:r.abort());page.set_content(html,wait_until='domcontentloaded',timeout=20000);page.wait_for_timeout(150);page.set_default_timeout(5000)
+        # Scénario historique : conserver la convention antérieure à EQ1 explicitement.
+        page.evaluate("papEquilibreState().seances[0].dosage=papSouplesseDosageVierge()")
         L=page.locator;E=page.evaluate;host=L('#papEquilibreV1')
         def check(cond,label):
             global n

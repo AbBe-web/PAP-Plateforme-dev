@@ -123,5 +123,5 @@ test('contrat DOM : largeur complète, seuil stable et Détails raccordés',()=>
   assert.match(html,/\.pv-renfo-prep-pair\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(html,/doseRow\.append\(\$\('papRenfoCommonRepDurationWrap'\),restRepsWrap\)/);
   assert.match(html,/papRenfoDoseSuccessif\(session\)\?papRenfoDoseField\(item,index,'series','Séries \/ exercice'\)/);
-  assert.match(html,/papRenfoDoseSuccessif\(session\)\?renderPapRenfoExerciseTime\(item,index,'rest','Récup\. post-ex\.'/);
+  assert.match(html,/papRenfoDoseSuccessif\(session\)\?renderPapRenfoExerciseTime\(item,index,'rest','Récup\. entre séries'/);
 });

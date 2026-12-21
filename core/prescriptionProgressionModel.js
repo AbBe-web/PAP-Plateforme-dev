@@ -683,7 +683,7 @@ const PAP_SM_PROGRESSION_SPEC=Object.freeze({...Object.fromEntries([
 });
 // 7.10d-4 : même contrat temporel pour Souplesse et Équilibre. Les identifiants
 // de séance sont canoniques ; aucune inférence clinique. En Équilibre, cibles uniquement numériques.
-const PAP_EQ_PROGRESSION_SPEC=Object.freeze(Object.fromEntries(Object.entries(PAP_SM_PROGRESSION_SPEC).filter(([id,spec])=>!['texte','choix'].includes(spec.type)&&!['organisation.cycles','organisation.restCycles','organisation.series','organisation.restSeries','exercice.repDuration'].includes(id))));
+const PAP_EQ_PROGRESSION_SPEC=Object.freeze(Object.fromEntries(Object.entries(PAP_SM_PROGRESSION_SPEC).filter(([id,spec])=>!['texte','choix'].includes(spec.type))));
 function papProgressionEstEquilibre(r){return !!r?.seances?.length&&r.seances.every(s=>typeof s.id==='string'&&s.id.startsWith('equilibre-seance-'));}
 function papSouplesseProgressionSpec(r){return papProgressionEstEquilibre(r)?PAP_EQ_PROGRESSION_SPEC:PAP_SM_PROGRESSION_SPEC;}
 function papSouplesseProgressionRetenueInitiale(r,s){return papProgressionEstEquilibre(r)?papEquilibreRetenueValide(r,s):papSouplesseRetenueValide(r,s);}

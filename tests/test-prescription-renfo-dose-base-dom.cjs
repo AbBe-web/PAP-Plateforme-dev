@@ -20,7 +20,7 @@ test('Les libellés communs réservent les répétitions au dynamique',()=>{
   assert.match(html,/for="papRenfoCommonReps">Répétitions <button[^>]+papRenfoHelpCommonReps/);
   assert.match(html,/id="papRenfoHelpCommonReps">Nombre de mouvements prévu pour les exercices dynamiques\./);
   assert.match(html,/id="papRenfoHelpCommonDynamicBasis">Détermine si un exercice dynamique utilise la durée seule/);
-  assert.match(html,/id="papRenfoHelpCommonRestReps">Temps facultatif entre deux répétitions dynamiques/);
+  assert.match(html,/id="papRenfoHelpCommonRestReps">Temps facultatif à l’intérieur d’une série, entre deux répétitions dynamiques/);
   assert.match(html,/La durée de base s’applique aux exercices statiques et aux exercices dynamiques chronométrés\./);
   assert.match(html,/En « Durée \+ répétitions », les mouvements et leurs pauses éventuelles sont compris dans la durée totale\./);
   assert.equal(count('id="papRenfoHelpCommonDose"'),1);
@@ -76,7 +76,7 @@ test('Le détail dynamique reste compact sans ancien champ Effort tempo',()=>{
   const editor=html.slice(html.indexOf('function renderPapRenfoDoseEditor'),html.indexOf('function papRenfoSecondsToParts'));
   assert.ok(editor.indexOf("'loadDetail'")<editor.indexOf("'reps','Répétitions'"));
   assert.match(html,/id="papRenfoHelpRepDuration" class="pv-help">Durée estimée d’un mouvement dynamique\./);
-  assert.match(html,/id="papRenfoHelpDetailRestReps" class="pv-help">Champ réservé aux exercices dynamiques dosés en répétitions\./);
+  assert.match(html,/id="papRenfoHelpDetailRestReps" class="pv-help">Temps facultatif à l’intérieur d’une série, entre deux répétitions ou maintiens répétés/);
   assert.match(html,/data-pv-help="papRenfoHelpRepDuration"/);
   assert.match(html,/data-pv-help="papRenfoHelpDetailRestReps"/);
   assert.match(html,/Récup\. entre rép\. \(s\)/);
