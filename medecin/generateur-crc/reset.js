@@ -333,7 +333,9 @@ if (typeof closeAPALimitationsPanelAfterReset === "function") {
     closeAPALimitationsPanelAfterReset();
 }
 
-if (typeof updateMedicationApaPanel === "function") {
+if (typeof papResetMedicationPanelAfterReset === "function") {
+    papResetMedicationPanelAfterReset();
+} else if (typeof updateMedicationApaPanel === "function") {
     updateMedicationApaPanel();
 }
 

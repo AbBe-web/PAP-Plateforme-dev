@@ -793,6 +793,22 @@ label:has(input[type="radio"]) .info-icon{
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
 
+    <style id="papMedicationOptionalUxStyles">
+      #papMedicationClassesPanel {margin:10px 0 16px;border:1px solid #dbe4ee;border-radius:8px;background:#fff}
+      #papMedicationClassesPanel .pap-medication-heading {
+        display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;
+        padding:8px 10px;border-radius:7px;background:#f8fafc;
+      }
+      #papMedicationClassesPanel .pap-medication-heading strong {font-size:.92rem}
+      #papMedicationClassesSummary {flex-basis:100%;font-size:.85rem;color:#374151;overflow-wrap:anywhere}
+      #medicationApaBlock {margin:0;padding:10px;border:0;border-top:1px solid #dbe4ee;border-radius:0 0 7px 7px;background:#fff;font-size:.92rem}
+      #papMedicationReturnPrescription {margin:0 0 0 auto}
+      #papDirectModeNotice:not(.hidden) {margin-bottom:0.75rem}
+      body.pap-direct-mode #papMedicationPrescriptionReminder {margin-top:0}
+      #papMedicationPrescriptionReminder {margin:8px 0 12px;padding:8px 10px;border:1px solid #fde68a;border-left:3px solid #f59e0b;border-radius:8px;background:#fffbeb;font-size:.9rem;overflow-wrap:anywhere}
+      #papMedicationPrescriptionReminder .pap-quick-optional-toggle {margin:4px 0 0}
+      #papMedicationClassesPanel [hidden],#papMedicationPrescriptionReminder[hidden],#papObjectiveFunctionalLevel[hidden] {display:none!important}
+    </style>
     <style id="papObjectivesUxStyles">
 
       /* =========================================
@@ -3750,6 +3766,76 @@ Apixaban 5 mg x2/j">
 
 </div>
 
+<div id="papMedicationClassesPanel">
+  <div class="pap-medication-heading">
+    <strong>Indiquer les classes médicamenteuses</strong>
+    <button type="button" id="papMedicationClassesToggle"
+      class="pap-quick-optional-toggle pap-quick-inline-toggle pap-always-visible-toggle"
+      aria-expanded="false" aria-controls="medicationApaBlock">▸ Compléter</button>
+    <button type="button" id="papMedicationReturnPrescription"
+      class="pap-quick-optional-toggle pap-quick-inline-toggle pap-always-visible-toggle">↓ Revenir à la prescription</button>
+    <div id="papMedicationClassesSummary" role="status" hidden></div>
+  </div>
+  <div id="medicationApaBlock" hidden>
+  <div>
+    <strong>
+      Classes à confirmer par le médecin
+    </strong>
+
+    <div
+      id="medicationApaClassContent"
+      style="margin-top:8px;"
+    ></div>
+  </div>
+
+  <label
+    style="
+      display:block;
+      margin-top:10px;
+      padding:8px;
+      border-radius:8px;
+      background:#ffffff;
+      border:1px solid #fef3c7;
+    "
+  >
+    <input
+      type="checkbox"
+      id="medication_vigilance_autre"
+      name="medication_vigilance_class"
+      value="autre"
+    >
+    Autre classe pertinente non listée
+  </label>
+
+  <input
+    type="text"
+    id="medication_vigilance_autre_text"
+    class="hidden"
+    placeholder="Préciser la classe ou le point de vigilance..."
+    style="
+      width:100%;
+      margin-top:6px;
+      padding:8px;
+      border:1px solid #d1d5db;
+      border-radius:8px;
+      font-size:0.9rem;
+      box-sizing:border-box;
+    "
+  >
+
+  <div
+    style="
+      margin-top:10px;
+      color:#92400e;
+      font-size:0.85rem;
+    "
+  >
+    Mémo indicatif : les classes affichées automatiquement sont seulement probables et doivent être vérifiées.
+  </div>
+
+</div>
+</div>
+
 <h2>
   3/ Évaluation du RCV (tableau 3) :
 
@@ -5405,7 +5491,7 @@ Apixaban 5 mg x2/j">
      2 — ANALYSE FONCTIONNELLE DU PROJET
      ========================================= -->
 
-<div class="sub-group pap-objectives-level">
+<div id="papObjectiveFunctionalLevel" class="sub-group pap-objectives-level" hidden>
 
   <h3 class="pap-objectives-level-title">
     2 — Analyse fonctionnelle du projet — si utile
@@ -5463,6 +5549,24 @@ Apixaban 5 mg x2/j">
     </div>
 
 
+
+  </div>
+
+</div>
+
+
+<!-- =========================================
+     3 — OBJECTIFS RETENUS
+     ========================================= -->
+
+<div class="sub-group pap-objectives-level">
+
+  <h3 id="papObjectiveRetainedTitle" class="pap-objectives-level-title">
+    2 — Objectifs retenus
+  </h3>
+
+  <div class="pap-objectives-level-content">
+
     <!-- Contexte Engagement -->
 
     <div
@@ -5488,23 +5592,6 @@ Apixaban 5 mg x2/j">
       class="pap-cognitive-ux-host pap-cognitive-ux-local-host"
       style="display:none; margin-top:8px; margin-bottom:12px;"
     ></div>
-
-  </div>
-
-</div>
-
-
-<!-- =========================================
-     3 — OBJECTIFS RETENUS
-     ========================================= -->
-
-<div class="sub-group pap-objectives-level">
-
-  <h3 class="pap-objectives-level-title">
-    3 — Objectifs retenus
-  </h3>
-
-  <div class="pap-objectives-level-content">
 
     <div class="pap-cognitive-ux-host pap-objectives-cognitive-card-full">
 
@@ -6984,7 +7071,7 @@ Aucune
 </div>
 
 <div class="form-group">
-<h2 id="papPrescriptionSection">11/ Prescription d’activité physique</h2>
+<h2 id="papPrescriptionSection" tabindex="-1">11/ Prescription d’activité physique</h2>
 
 <div id="papDirectModeNotice" class="hidden" role="note">
   <strong>Vigilance avant prescription :</strong>
@@ -7042,103 +7129,11 @@ Aucune
 
 <div style="margin-bottom:18px;">
 
-<div
-  id="medicationApaBlock"
-  class="hidden pap-quick-secondary"
-  style="
-    margin:14px 0 18px 0;
-    padding:12px;
-    border:1px solid #fde68a;
-    border-left:4px solid #f59e0b;
-    border-radius:10px;
-    background:#fffbeb;
-    font-size:0.92rem;
-    line-height:1.45;
-  "
->
-
-  <strong>
-    💊 Classes médicamenteuses pouvant interférer avec l’activité physique
-  </strong>
-
-<div
-  id="medicationApaTreatmentDetails"
-  style="
-    margin-top:8px;
-    padding:6px 8px;
-    border-radius:8px;
-    background:#ffffff;
-    border:1px solid #fef3c7;
-    font-size:0.86rem;
-    line-height:1.35;
-  "
->
-  <strong>Traitements rappelés :</strong>
-  <span
-    id="medicationApaTreatmentMemo"
-    style="
-      color:#374151;
-      overflow-wrap:anywhere;
-    "
-  ></span>
-</div>
-
-  <div style="margin-top:12px;">
-    <strong>
-      Classes à confirmer par le médecin
-    </strong>
-
-    <div
-      id="medicationApaClassContent"
-      style="margin-top:8px;"
-    ></div>
-  </div>
-
-  <label
-    style="
-      display:block;
-      margin-top:10px;
-      padding:8px;
-      border-radius:8px;
-      background:#ffffff;
-      border:1px solid #fef3c7;
-    "
-  >
-    <input
-      type="checkbox"
-      id="medication_vigilance_autre"
-      name="medication_vigilance_class"
-      value="autre"
-    >
-    Autre classe pertinente non listée
-  </label>
-
-  <input
-    type="text"
-    id="medication_vigilance_autre_text"
-    class="hidden"
-    placeholder="Préciser la classe ou le point de vigilance..."
-    style="
-      width:100%;
-      margin-top:6px;
-      padding:8px;
-      border:1px solid #d1d5db;
-      border-radius:8px;
-      font-size:0.9rem;
-      box-sizing:border-box;
-    "
-  >
-
-  <div
-    style="
-      margin-top:10px;
-      color:#92400e;
-      font-size:0.85rem;
-    "
-  >
-    Mémo indicatif : les classes affichées automatiquement sont seulement probables et doivent être vérifiées.
-  </div>
-
+<div id="papMedicationPrescriptionReminder" hidden>
+  <strong>💊 Vigilances médicamenteuses</strong>
+  <div id="papMedicationPrescriptionSummary"></div>
+  <button type="button" id="papMedicationPrescriptionLink"
+    class="pap-quick-optional-toggle pap-quick-inline-toggle pap-always-visible-toggle">Voir / modifier les classes médicamenteuses</button>
 </div>
 
 <div
@@ -9569,32 +9564,10 @@ function renderMedicationClassRow(
   const probable =
     options.probable === true;
 
-  const confirmedOnly =
-    options.confirmedOnly === true;
-
-  const badge = probable
-    ? "probable"
-    : confirmedOnly
-      ? "confirmé"
-      : "manuel";
-
-  const badgeColor = probable
-    ? "#92400e"
-    : confirmedOnly
-      ? "#166534"
-      : "#64748b";
-
-  const background = probable
-    ? "#fff7ed"
-    : checked
-      ? "#f0fdf4"
-      : "#ffffff";
-
-  const border = probable
-    ? "#f59e0b"
-    : checked
-      ? "#86efac"
-      : "#e5e7eb";
+  const badge = checked ? "confirmé" : probable ? "probable" : "manuel";
+  const badgeColor = checked ? "#166534" : probable ? "#92400e" : "#64748b";
+  const background = checked ? "#f0fdf4" : probable ? "#fff7ed" : "#ffffff";
+  const border = checked ? "#86efac" : probable ? "#f59e0b" : "#e5e7eb";
 
   return `
 <label
@@ -9649,6 +9622,43 @@ function renderMedicationClassRow(
 `;
 }
 
+let papMedicationPreviousDetectedIds = new Set();
+
+function papSetMedicationPanelOpen(open) {
+  const panel = document.getElementById("medicationApaBlock");
+  const button = document.getElementById("papMedicationClassesToggle");
+  if (!panel || !button) return;
+  panel.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
+  button.textContent = open ? "▾ Masquer" : "▸ Compléter";
+}
+
+function papUpdateMedicationSummaries(detected = []) {
+  const confirmed = getConfirmedMedicationVigilanceClasses();
+  const confirmedIds = new Set(confirmed.map(item => item.id));
+  const pending = detected.filter(item => !confirmedIds.has(item.id));
+  const clauses = [];
+  if (confirmed.length) clauses.push("Confirmées : " + confirmed.map(item => item.label).join(" ; "));
+  if (pending.length) clauses.push("À confirmer : " + pending.map(item => item.label).join(" ; "));
+  const text = clauses.join(" — ");
+  for (const id of ["papMedicationClassesSummary", "papMedicationPrescriptionSummary"]) {
+    const node = document.getElementById(id);
+    if (node) node.textContent = text;
+  }
+  const header = document.getElementById("papMedicationClassesSummary");
+  const reminder = document.getElementById("papMedicationPrescriptionReminder");
+  if (header) header.hidden = !text;
+  if (reminder) reminder.hidden = !text;
+}
+
+function papResetMedicationPanelAfterReset() {
+  papMedicationPreviousDetectedIds.clear();
+  papSetMedicationPanelOpen(false);
+  const otherList = document.getElementById("medicationApaClassContent")?.querySelector("details");
+  if (otherList) otherList.open = false;
+  updateMedicationApaPanel();
+}
+
 function updateMedicationApaPanel() {
 
   const treatmentInput =
@@ -9657,13 +9667,10 @@ function updateMedicationApaPanel() {
   const block =
     document.getElementById("medicationApaBlock");
 
-  const memo =
-    document.getElementById("medicationApaTreatmentMemo");
-
   const content =
     document.getElementById("medicationApaClassContent");
 
-  if (!treatmentInput || !block || !memo || !content) {
+  if (!treatmentInput || !block || !content) {
     return;
   }
 
@@ -9687,36 +9694,10 @@ function updateMedicationApaPanel() {
   const detectedIds =
     detected.map(item => item.id);
 
- const isQuickMode =
-  document.body.classList.contains("pap-quick-mode");
-
-if (!rawText.trim() && isQuickMode) {
-  memo.textContent = "";
-  content.innerHTML = "";
-  block.classList.add("hidden");
-  return;
-}
-
-block.classList.remove("hidden");
-
-if (!rawText.trim()) {
-  memo.textContent =
-    "aucun traitement renseigné.";
-} else {
-  memo.textContent =
-    rawText
-      .split("\n")
-      .map(line => line.trim())
-      .filter(Boolean)
-      .join(", ");
-}
-
-memo.textContent =
-  rawText
-    .split("\n")
-    .map(line => line.trim())
-    .filter(Boolean)
-    .join(", ");
+  const newlyDetected = detectedIds.some(id => !papMedicationPreviousDetectedIds.has(id));
+  papMedicationPreviousDetectedIds = new Set(detectedIds);
+  if (newlyDetected) papSetMedicationPanelOpen(true);
+  const otherListOpen = content.querySelector("details")?.open || false;
 
   if (!registry.length) {
 
@@ -9726,7 +9707,7 @@ memo.textContent =
       </div>
     `;
 
-    block.classList.remove("hidden");
+    papUpdateMedicationSummaries(detected);
     return;
   }
 
@@ -9768,11 +9749,7 @@ Classes probables / confirmées :
               selectedBeforeUpdate.includes(item.id),
 
             probable:
-              detectedIds.includes(item.id),
-
-            confirmedOnly:
-              !detectedIds.includes(item.id) &&
-              selectedBeforeUpdate.includes(item.id)
+              detectedIds.includes(item.id)
           }
         )
       )
@@ -9825,8 +9802,7 @@ Classes probables / confirmées :
                   checked:
                     selectedBeforeUpdate.includes(item.id),
 
-                  probable: false,
-                  confirmedOnly: false
+                  probable: false
                 }
               )
             )
@@ -9842,10 +9818,11 @@ Classes probables / confirmées :
 `;
 
   content.innerHTML = html;
-
-  block.classList.remove("hidden");
+  const otherList = content.querySelector("details");
+  if (otherList) otherList.open = otherListOpen;
 
   updateMedicationOtherField();
+  papUpdateMedicationSummaries(detected);
 }
 
 function updateMedicationOtherField() {
@@ -9905,9 +9882,36 @@ function initMedicationApaPanel() {
     }
 
     if (e.target.id === "medication_vigilance_autre") {
-      updateMedicationOtherField();
+      updateMedicationApaPanel();
     }
 
+  });
+
+  const otherText = document.getElementById("medication_vigilance_autre_text");
+  otherText?.addEventListener("input", () => {
+    const detected = typeof computeMedicationVigilanceFromText === "function"
+      ? computeMedicationVigilanceFromText(treatmentInput.value || "") : [];
+    papUpdateMedicationSummaries(detected);
+  });
+  const button = document.getElementById("papMedicationClassesToggle");
+  const openMedicationEditor = () => {
+    papSetMedicationPanelOpen(true);
+    const otherList = document.getElementById("medicationApaClassContent")?.querySelector("details");
+    if (otherList) otherList.open = true;
+  };
+  button?.addEventListener("click", () => {
+    if (button.getAttribute("aria-expanded") === "true") papSetMedicationPanelOpen(false);
+    else openMedicationEditor();
+  });
+  document.getElementById("papMedicationPrescriptionLink")?.addEventListener("click", () => {
+    openMedicationEditor();
+    document.getElementById("papMedicationClassesPanel")?.scrollIntoView({block:"start",behavior:"auto"});
+    button?.focus({preventScroll:true});
+  });
+  document.getElementById("papMedicationReturnPrescription")?.addEventListener("click", () => {
+    const section = document.getElementById("papPrescriptionSection");
+    section?.scrollIntoView({block:"start",behavior:"auto"});
+    section?.focus({preventScroll:true});
   });
 
   updateMedicationApaPanel();
@@ -18898,8 +18902,11 @@ closeAPALimitationsPanelAfterReset();
 
 // 🔹 reset mémo classes médicamenteuses / AP
 if (typeof updateMedicationApaPanel === "function") {
-  updateMedicationApaPanel();
+  papResetMedicationPanelAfterReset();
 }
+
+updatePapObjectiveFunctionalVisibility();
+updatePapQuickOptionalSummaries();
 
 if (typeof updateMedicationOtherField === "function") {
   updateMedicationOtherField();
@@ -28272,7 +28279,19 @@ if (respiratoire) {
 // MODE CONSULTATION RAPIDE / COMPLÈTE
 // Lot 1 : toggle UX uniquement
 // ===============================
+function updatePapObjectiveFunctionalVisibility() {
+  const project = document.getElementById("engagement_patient_goal");
+  const analysis = document.getElementById("objectif_functional_analysis");
+  const level = document.getElementById("papObjectiveFunctionalLevel");
+  const title = document.getElementById("papObjectiveRetainedTitle");
+  if (!project || !analysis || !level || !title) return;
+  const visible = Boolean(project.value.trim() || analysis.value.trim());
+  level.hidden = !visible;
+  title.textContent = (visible ? "3" : "2") + " — Objectifs retenus";
+}
+
 function updatePapQuickOptionalSummaries() {
+  updatePapObjectiveFunctionalVisibility();
 
   // =========================
   // TRAITEMENTS
@@ -28611,6 +28630,12 @@ if (
 }
 
 
+const projectForFunctionalVisibility = document.getElementById("engagement_patient_goal");
+if (projectForFunctionalVisibility && !projectForFunctionalVisibility.dataset.papFunctionalVisibilityBound) {
+  projectForFunctionalVisibility.dataset.papFunctionalVisibilityBound = "true";
+  projectForFunctionalVisibility.addEventListener("input", updatePapObjectiveFunctionalVisibility);
+  projectForFunctionalVisibility.addEventListener("change", updatePapObjectiveFunctionalVisibility);
+}
 updatePapQuickOptionalSummaries();
 initPapObjectiveTextareaAutosize();
 initObjectiveEngagementContextV2();
@@ -28649,6 +28674,8 @@ function initPapConsultationModeToggle() {
     ) {
       updateMedicationApaPanel();
     }
+
+    updatePapObjectiveFunctionalVisibility();
 
     if (
       typeof renderClinicalCognitiveAidV2 ===
