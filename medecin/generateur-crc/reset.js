@@ -66,6 +66,18 @@ document.addEventListener("DOMContentLoaded", function () {
             window.papResetRenfoSynthesis();
         }
 
+        if (typeof window.papResetEnduranceSynthese === "function") {
+            window.papResetEnduranceSynthese();
+        }
+
+        if (typeof window.papResetSouplesseSynthese === "function") {
+            window.papResetSouplesseSynthese();
+        }
+
+        if (typeof window.papResetEquilibreSynthese === "function") {
+            window.papResetEquilibreSynthese();
+        }
+
         // Après form.reset(), restaurer l'affichage initial de la rubrique facultative.
         if (typeof window.papResetSedentariteUi === "function") {
             window.papResetSedentariteUi();
@@ -295,32 +307,6 @@ if (crcWarning) {
   crcWarning.classList.add("hidden");
 }
 
-// Reset complet du mode aérobie : FITT et Pas/jour
-const aerobieFittBlock =
-    document.getElementById("ordonnance_aerobie_subgroup");
-
-const aerobieIntensityBlock =
-    document.getElementById("intensite_aerobie_block");
-
-const aerobieStepsBlock =
-    document.getElementById("aerobie_pas_subgroup");
-
-if (aerobieFittBlock) {
-    aerobieFittBlock.style.display = "none";
-}
-
-if (aerobieIntensityBlock) {
-    aerobieIntensityBlock.style.display = "none";
-}
-
-if (aerobieStepsBlock) {
-    aerobieStepsBlock.style.display = "none";
-}
-
-toggleSubgroup(
-  "souplesse_mobilite",
-  "souplesse_mobilite_subgroup"
-);
 
 updatePathoHelp();
 updatePathoRules();
@@ -394,6 +380,12 @@ if (typeof updatePapQuickOptionalSummaries === "function") {
 const fullModeBtn = document.getElementById("papFullModeBtn");
 if (fullModeBtn) {
     fullModeBtn.click();
+}
+
+// Réinitialiser aussi l’état documentaire Prescription, après les actions de reset.
+if (typeof prescriptionState !== "undefined") {
+    prescriptionState.dirty = false;
+    prescriptionState.generated = false;
 }
 
 }
