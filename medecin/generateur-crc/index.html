@@ -809,6 +809,35 @@ label:has(input[type="radio"]) .info-icon{
       #papMedicationPrescriptionReminder .pap-quick-optional-toggle {margin:4px 0 0}
       #papMedicationClassesPanel [hidden],#papMedicationPrescriptionReminder[hidden],#papObjectiveFunctionalLevel[hidden] {display:none!important}
     </style>
+    <style id="papPastPracticeQuickUxStyles">
+      body.pap-quick-mode #papPastPracticeHeading {display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+      body:not(.pap-quick-mode) #papQuickPastPracticeSummary {display:none!important}
+      body.pap-quick-mode #papQuickPastPracticeDetail:not(.pap-past-practice-open) {display:none!important}
+    </style>
+    <style id="papApCompactUxStyles">
+      /* Section 4 — compacité sans modification des règles de saisie. */
+      .crc-page .pap-ap-sedentarite-block {padding-bottom:.2rem;margin-bottom:.1rem}
+      #papSedentariteHoursRow {
+        display:flex!important;flex-direction:row!important;align-items:center!important;
+        flex-wrap:wrap;gap:6px 10px;margin:4px 0 0!important;white-space:normal;
+      }
+      body.pap-quick-mode #papSedentariteHoursRow:not(.pap-quick-optional-open) {display:none!important}
+      #papSedentariteHoursRow input[name="heures_assises"] {
+        flex:0 0 90px;width:90px;max-width:90px;height:30px;margin:0!important;
+        padding:4px 8px;font-size:13px;border-radius:8px;box-sizing:border-box;
+      }
+      #activities_past,#activities_current {font-size:13px}
+      #activity_experience_comment,#current_activity_experience_comment {
+        margin-top:0;padding:6px 10px;resize:vertical;
+      }
+      #papPastPracticeExperience,#papCurrentPracticeExperience {margin-top:3px!important;row-gap:0}
+      #activities_past_competition:empty,#activities_current_competition:empty {display:none!important;margin:0!important}
+      .pap-ap-current-block .pap-ap-experience-section {margin-bottom:.15rem}
+      .pap-ap-current-block .pap-ap-current-subtitle {margin-top:.2rem}
+      #engagement_preferences_details {margin:.45rem 0 .4rem}
+      #engagement_preferences_details .pap-engagement-preferences-content {padding-bottom:.4rem}
+      #engagement_preferences_details .pap-engagement-preference-row {margin:.25rem 0}
+    </style>
     <style id="papObjectivesUxStyles">
 
       /* =========================================
@@ -978,6 +1007,69 @@ label:has(input[type="radio"]) .info-icon{
         line-height: 1.25;
       }
 
+    </style>
+
+    <style id="papConsultationCompactUxStyles">
+      /* Maladies chroniques : conserver colonnes et espacements horizontaux. */
+      .crc-page .pathologies-grid {row-gap:10px}
+      .crc-page .pathologies-grid > div > strong {margin-bottom:3px!important}
+      .crc-page .pathologies-grid > div > label {margin-block:2px}
+
+      /* Situations spécifiques et biologie : marges verticales seules. */
+      #papMedicalContextSection > label,
+      #papMedicalContextSection > .precaution-highlight-wrapper > label,
+      #papMedicalContextSection > :is(#grossesse_container,#atcd_familial_block,#bpco_block,#handicap_block) label {
+        margin-block:3px;
+      }
+      #papBiologyHeading {margin:8px 0 2px!important}
+      #papMedicalContextSection > label:has(input[name="bio_ok"]) {margin-top:2px}
+
+      /* Traitement : hauteur initiale plus courte, toujours redimensionnable. */
+      #papQuickTreatmentsDetail > p {margin-block:4px 6px!important}
+      #traitementsActuels {margin-top:4px}
+
+      /* Intensité et tests physiques : rapprocher sans changer les contrôles. */
+      .crc-page .form-group:has(> .pap-ap-target-block) {margin-bottom:0}
+      .crc-page .pap-ap-target-block {margin-bottom:0;padding-bottom:0}
+      #niveau-vise-container {margin-bottom:0}
+      .crc-page .pap-physical-tests-heading {margin-top:8px}
+
+      /* Sections 6 et 7 : conserver les trois réponses et leurs espacements horizontaux. */
+      .crc-page .form-group:has(> label > input:is([name="consultation_ap"],[name="epreuve_effort"])) > h2 {
+        margin-bottom:4px;
+      }
+      .crc-page label:has(> input:is([name="consultation_ap"],[name="epreuve_effort"])) {
+        margin-block:3px!important;
+      }
+
+      /* Objectifs : uniquement les marges du formulaire, pas les aides cognitives. */
+      .crc-page .sub-group.pap-objectives-level {margin-top:6px}
+      .crc-page .sub-group h3.pap-objectives-level-title {margin-bottom:4px}
+      .pap-objectives-level-content > .pap-objectives-decision-card {margin-top:10px}
+      .pap-objectives-decision-card > .pap-objectives-subsection + .pap-objectives-subsection {margin-top:10px}
+      .pap-objectives-subsection > .pap-objectives-subtitle {margin-bottom:4px}
+      .pap-objectives-subsection .pap-objectives-textarea {margin-top:4px}
+      .pap-objectives-subsection .pap-objectives-textarea + div {margin-top:4px!important}
+      /* Cadre de pratique retenu : marges seules, sans toucher à l'aide. */
+      #papOrientationRetainedCard {row-gap:5px}
+      #papOrientationRetainedCard > div:first-child {margin-bottom:4px!important}
+      #papOrientationRetainedCard > div:has(> label > input[name="orientation_framework"]) > label {
+        margin-block:2px;
+      }
+      #papOrientationRetainedCard > div > div:has(> label > input[name="orientation_ap"]) {
+        margin-top:-1px!important;
+        row-gap:4px!important;
+      }
+      #papOrientationRetainedCard label:has(> input[name="orientation_ap"]) {margin-block:1px}
+      #papOrientationRetainedCard > div:last-child {margin-top:4px!important}
+
+      /* Les quatre objectifs généraux, sans modifier les aides ni les textes. */
+      .pap-objectives-decision-card .pap-objectives-subsection:first-child
+        > div > div > label:has(> input[name="objectif_ap"]) {margin-block:2px!important}
+      .pap-objectives-decision-card .pap-objectives-subsection:first-child
+        > div > div:has(> label > input[name="objectif_ap"]) + div:has(> label > input[name="objectif_ap"]) {
+        margin-top:0!important;
+      }
     </style>
 
  <style id="papRenfoSynthStyle">
@@ -3337,7 +3429,7 @@ Veuillez vérifier et compléter les informations avant de générer le compte-r
 
 </div>
 
-<div class="form-group">
+<div class="form-group" id="papMedicalContextSection">
 
   <h2>2/ Contexte médical et situations particulières</h2>
 
@@ -3596,7 +3688,7 @@ Maladie respiratoire chronique
 
 </div>
   <!-- Biologie -->
-<div style="margin:10px 0 6px 0; font-weight:600;">
+<div id="papBiologyHeading" style="margin:10px 0 6px 0; font-weight:600;">
   <strong>Biologie récente</strong>
 </div>
 
@@ -3756,7 +3848,7 @@ Copier/coller possible depuis ordonnance ou logiciel métier.
 
 <textarea
   id="traitementsActuels"
-  rows="6"
+  rows="5"
   style="width:100%; resize:vertical;"
   placeholder="Ex :
 Metformine 850 mg x2/j
@@ -3897,8 +3989,8 @@ Apixaban 5 mg x2/j">
       </label>
     </div>
 
-<label class="pap-quick-hide pap-quick-ap-detail">
-        Nombre moyen d’heures assises par jour :
+<label id="papSedentariteHoursRow" class="pap-quick-hide pap-quick-ap-detail">
+        <span>Nombre moyen d’heures assises par jour :</span>
         <input type="number" name="heures_assises" placeholder="Ex : 8">
       </label>
     </div>
@@ -3911,10 +4003,15 @@ Apixaban 5 mg x2/j">
       <div class="pap-ap-experience-block pap-quick-ap-detail">
 
         <div class="pap-ap-experience-section">
-          <div class="pap-ap-experience-subtitle">
-            Pratique antérieure
+          <div id="papPastPracticeHeading" class="pap-ap-experience-subtitle">
+            <span>Pratique antérieure</span>
+            <button type="button" id="papQuickPastPracticeToggle"
+              class="pap-quick-optional-toggle pap-quick-inline-toggle"
+              aria-expanded="false" aria-controls="papQuickPastPracticeDetail">▸ Compléter</button>
+            <span id="papQuickPastPracticeSummary" class="pap-quick-status-summary hidden">renseignée</span>
           </div>
 
+          <div id="papQuickPastPracticeDetail">
           <div class="pap-ap-experience-row">
             <label for="activities_past">
               Activités antérieures :
@@ -3934,7 +4031,7 @@ Apixaban 5 mg x2/j">
   style="margin-top:4px;"
 ></div>
 
-          <div
+          <div id="papPastPracticeExperience"
             style="margin-top:4px;margin-left:28px;"
           >
             <label
@@ -3949,7 +4046,7 @@ Apixaban 5 mg x2/j">
               name="activity_experience_comment"
               rows="2"
               placeholder="Ce qui a plu ou moins plu, raison éventuelle d’arrêt ou d’interruption, souhait éventuel de reprise."
-              style="width:100%;box-sizing:border-box;font-size:15px;font-family:Arial;line-height:18px;"
+              style="width:100%;box-sizing:border-box;font-size:13px;font-family:Arial;line-height:17px;"
             ></textarea>
 
             <div
@@ -3967,6 +4064,7 @@ Apixaban 5 mg x2/j">
                 readonly
               ></textarea>
             </div>
+          </div>
           </div>
         </div>
 
@@ -4031,7 +4129,7 @@ Apixaban 5 mg x2/j">
         style="margin-top:4px;"
       ></div>
 
-      <div
+      <div id="papCurrentPracticeExperience"
         class="pap-quick-ap-detail"
         style="margin-top:4px;margin-left:28px;flex-direction:column;align-items:stretch;"
       >
@@ -4047,7 +4145,7 @@ Apixaban 5 mg x2/j">
           name="current_activity_experience_comment"
           rows="2"
           placeholder="Ce qui plaît ou plaît moins, difficultés rencontrées, souhait de poursuivre, de modifier ou d’arrêter la pratique."
-          style="width:100%;box-sizing:border-box;font-size:15px;font-family:Arial;line-height:18px;"
+          style="width:100%;box-sizing:border-box;font-size:13px;font-family:Arial;line-height:17px;"
         ></textarea>
 
         <div
@@ -6552,7 +6650,7 @@ Aucune
 
   <!-- ================= DÉCISION FINALE ================= -->
 
-  <div
+  <div id="papOrientationRetainedCard"
     style="
       margin-top:8px;
       padding:10px 12px;
@@ -28290,8 +28388,38 @@ function updatePapObjectiveFunctionalVisibility() {
   title.textContent = (visible ? "3" : "2") + " — Objectifs retenus";
 }
 
+function updatePapQuickPastPracticeSummary() {
+  const summary = document.getElementById("papQuickPastPracticeSummary");
+  const button = document.getElementById("papQuickPastPracticeToggle");
+  if (!summary || !button) return;
+  const hasData = ["activities_past", "activity_experience_comment", "patient_activity_experience_imported"]
+    .some(id => Boolean(document.getElementById(id)?.value?.trim()));
+  summary.classList.toggle("hidden", !hasData || button.getAttribute("aria-expanded") === "true");
+}
+
+function setPapQuickPastPracticeOpen(open) {
+  const button = document.getElementById("papQuickPastPracticeToggle");
+  const detail = document.getElementById("papQuickPastPracticeDetail");
+  if (!button || !detail) return;
+  detail.classList.toggle("pap-past-practice-open", open);
+  button.setAttribute("aria-expanded", String(open));
+  button.textContent = open ? "▾ Masquer" : "▸ Compléter";
+  updatePapQuickPastPracticeSummary();
+}
+
+function initPapQuickPastPractice() {
+  const button = document.getElementById("papQuickPastPracticeToggle");
+  const detail = document.getElementById("papQuickPastPracticeDetail");
+  if (!button || !detail || button.dataset.papPastPracticeBound) return;
+  button.dataset.papPastPracticeBound = "true";
+  button.addEventListener("click", () => setPapQuickPastPracticeOpen(button.getAttribute("aria-expanded") !== "true"));
+  detail.addEventListener("input", updatePapQuickPastPracticeSummary);
+  detail.addEventListener("change", updatePapQuickPastPracticeSummary);
+}
+
 function updatePapQuickOptionalSummaries() {
   updatePapObjectiveFunctionalVisibility();
+  updatePapQuickPastPracticeSummary();
 
   // =========================
   // TRAITEMENTS
@@ -28452,6 +28580,8 @@ function initPapQuickOptionalBlocks() {
   // =========================
   // ÉVALUATION AP DÉTAILLÉE
   // =========================
+
+  initPapQuickPastPractice();
 
   const apToggle =
     document.getElementById("papQuickApDetailsToggle");
@@ -28676,6 +28806,7 @@ function initPapConsultationModeToggle() {
     }
 
     updatePapObjectiveFunctionalVisibility();
+    if (isQuickMode) setPapQuickPastPracticeOpen(false);
 
     if (
       typeof renderClinicalCognitiveAidV2 ===
