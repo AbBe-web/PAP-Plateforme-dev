@@ -739,6 +739,16 @@ label:has(input[type="radio"]) .info-icon{
   max-height: none;
 }
         
+
+/* R11 : mêmes rangées extensibles que Renforcement, Souplesse uniquement. */
+#papSouplesseV1 #papSouplesseFieldsGrid{width:100%;flex:1 1 100%;min-width:0}
+#papSouplesseV1 #papSouplesseSessionCard .pv-sm-dose-row>[hidden]{display:none!important}
+#papSouplesseV1 #papSouplesseSessionCard .pv-sm-dose-row>*{min-width:0}
+#papSouplesseV1 #papSouplesseSessionCard .pv-sm-dose-row>.pv-sm-prep-pair{min-width:0}
+#papSouplesseV1 #papSouplesseSessionCard .pv-sm-dose-row select{max-width:100%}
+#papSouplesseV1 #papSouplesseDoseDynamicBasis.pv-sm-choice-required{border-color:#b56a12;background:#fff2df}
+@container(max-width:355px){#papSouplesseV1 #papSouplesseSessionCard .pv-sm-dose-row>.pv-sm-prep-pair{grid-template-columns:1fr}}
+
 </style>
     
     <script src="https://unpkg.com/html5-qrcode"></script>
@@ -1389,7 +1399,7 @@ label:has(input[type="radio"]) .info-icon{
 #papStrengthV19 .pv-dose-integrated input,#papStrengthV19 .pv-dose-integrated select{min-height:34px;height:34px}
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-time{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;min-width:0}
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-time label{display:flex;align-items:center;gap:3px;min-width:0;width:100%;flex:none;overflow:hidden}
-:is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-time input{flex:1 1 0;min-width:0;width:100%;padding:5px 4px}
+:is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-time :is(input,select){flex:1 1 0;min-width:0;width:100%;padding:5px 4px}
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-time span{flex:none}
 #papStrengthV19 .pv-dose-apply-row{display:flex;justify-content:flex-end;margin:6px 0 0}
 #papStrengthV19 .pv-dose-apply-row .pv-dose-action{min-height:32px;padding:5px 9px}
@@ -1604,7 +1614,8 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-zones-head .pv-assist{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:16px;height:16px;min-width:16px;min-height:16px;padding:0;border:1px solid #bed9ee;border-radius:50%;background:#f1f7ff;color:#3475a6;font-size:10px;line-height:1;font-weight:bold}
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-grid-common>.pv-field{display:grid;grid-template-rows:minmax(16px,auto) 34px;gap:4px;align-items:end;margin:0;padding:0}
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-grid-common>.pv-field>label{margin:0!important;padding:0;line-height:16px;min-height:16px;align-self:end}
-:is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-grid-common>.pv-field>input{height:34px;min-height:34px;max-height:34px;margin:0!important;box-sizing:border-box}
+:is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-dose-integrated .pv-dose-grid-common>.pv-field>:is(input,select){height:34px;min-height:34px;max-height:34px;margin:0!important;box-sizing:border-box}
+#papStrengthV19 #papRenfoDoseCycles{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:none;padding-right:8px;cursor:pointer}
 #papStrengthV19 #papRenfoToggleCatalog{border:1px solid #b5cde6;border-radius:7px;background:#fff;color:#245585;padding:6px 10px;min-height:33px;font-size:11px;font-weight:600}
 #papStrengthV19 #papRenfoToggleCatalog:hover,#papStrengthV19 #papRenfoToggleCatalog:focus-visible{background:#e8f3ff}
 
@@ -2024,7 +2035,8 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 #papStrengthV19 .pv-unified-session-fields>div,:is(#papSouplesseV1,#papEquilibreV1) .pv-unified-session-fields>div{min-width:46px}
 #papStrengthV19 .pv-unified-session-fields small,:is(#papSouplesseV1,#papEquilibreV1) .pv-unified-session-fields small{font-size:10px}
 
-#papStrengthV19 #papRenfoSelectedPanel #papRenfoSelectedTools[hidden],#papStrengthV19 .pv-field[data-pap-inapplicable]{display:none!important}
+#papStrengthV19 #papRenfoSelectedPanel #papRenfoSelectedTools[hidden]{display:none!important}
+#papStrengthV19:is(.pv-progression-active,.pv-progression-detailed) .pv-field[data-pap-inapplicable]{display:none!important}
 #papStrengthV19.pv-progression-active #papRenfoDetailPanel>.pv-detail-content{border:1px solid #d5e2ef;border-radius:8px;padding:8px;min-width:0}
 #papStrengthV19.pv-progression-active #papRenfoDetailPanel :is(#papRenfoExercisePanel,#papRenfoSelectedPanel){border:0;box-shadow:none;background:transparent;margin:0 0 7px;padding:0;min-width:0}
 #papStrengthV19.pv-progression-active #papRenfoAdvancedCalendar{margin:6px 0 0;padding:0;border:0}
@@ -2116,6 +2128,62 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 /* 7.7d-1c : dosage compact selon la largeur réelle et commandes individuelles. */
 /* v6.137 : les colonnes inutilisées se replient, y compris si un dosage est inapplicable. */
 @container(min-width:560px){#papStrengthV19 .pv-dose-integrated .pv-dose-grid-common:is(:has(#papRenfoRoundsWrap:not([hidden])),:not(:has(#papRenfoRoundsWrap:not([hidden])))){grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}}
+#papStrengthV19 .pv-dose-integrated :is(.pv-dose-grid-common,.pv-dose-grid-rest)>.pv-field{min-width:0}
+#papStrengthV19 .pv-dose-integrated :is(.pv-dose-grid-common,.pv-dose-grid-rest)>.pv-field>label{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#papStrengthV19 .pv-dose-integrated .pv-dose-grid-common>.pv-field>:is(input,select){box-sizing:border-box;width:100%;min-width:0}
+#papStrengthV19 .pv-dose-integrated .pv-renfo-fields-grid{--pap-renfo-concept-gap:8px;--pap-renfo-unit-gap:5px;display:flex;flex-wrap:wrap;gap:8px var(--pap-renfo-concept-gap);align-items:flex-end;margin-top:8px}
+#papStrengthV19 .pv-dose-integrated .pv-renfo-dose-row{display:contents}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>*{flex:1 1 calc((100% - 56px)/8);width:auto;max-width:none;min-width:0}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid :is(.pv-session-material,.pv-dose-format)>.pv-field,
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-prep-pair>.pv-field{width:100%;max-width:none;min-width:0;flex:1 1 auto}
+#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>.pv-renfo-prep-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pap-renfo-concept-gap);flex-grow:2;flex-basis:calc((200% - 48px)/8);min-width:0}
+#papStrengthV19 .pv-dose-integrated .pv-renfo-dose-row>.pv-field,
+#papStrengthV19 .pv-dose-integrated .pv-renfo-dose-row>div>.pv-field{min-width:0;margin:0;padding:0}
+#papStrengthV19 .pv-dose-integrated .pv-renfo-dose-row :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:34px;min-height:34px;margin:0}
+#papStrengthV19 .pv-dose-integrated .pv-renfo-dose-row .pv-field>label{display:flex;align-items:flex-end;gap:4px;min-height:16px;margin:0 0 4px;line-height:16px;white-space:normal;overflow-wrap:anywhere}
+#papStrengthV19 .pv-dose-integrated .pv-renfo-dose-row .pv-dose-time{height:34px;gap:var(--pap-renfo-unit-gap)}
+#papStrengthV19 .pv-dose-integrated .pv-renfo-dose-row .pv-dose-time label{margin:0}
+#papStrengthV19 .pv-dose-integrated .pv-renfo-dose-structure .pv-session-material-note{display:none}
+#papStrengthV19 .pv-dose-integrated .pv-dose-apply-cell{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;height:auto}
+#papStrengthV19 .pv-dose-integrated .pv-dose-apply-cell #papRenfoDoseStatus{flex:1 1 auto}
+#papStrengthV19 .pv-dose-integrated .pv-dose-apply-cell #papRenfoApplyCommon{width:auto;flex:none}
+/* Le seuil 2/3 lignes depend toujours du gabarit maximal (mode repetitions seules),
+   afin qu'un changement de mode dynamique ne recompose pas l'interface. */
+@container(max-width:980px){#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>*{flex-basis:calc((100% - 32px)/5)}}
+@container(max-width:980px){#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>.pv-renfo-prep-pair{flex-basis:calc((200% - 24px)/5)}}
+@container(max-width:780px){#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>*{flex-basis:calc((100% - 16px)/3)}}
+@container(max-width:780px){#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>.pv-renfo-prep-pair{flex-basis:calc((200% - 8px)/3)}}
+@container(max-width:580px){#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>*{flex-basis:calc((100% - 8px)/2)}}
+@container(max-width:580px){#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>.pv-renfo-prep-pair{flex-basis:100%}}
+@container(max-width:360px){#papStrengthV19 #papRenfoSessionCard .pv-dose-temporal .pv-renfo-fields-grid>.pv-renfo-dose-row>*{flex-basis:100%}}
+
+/* Souplesse : reprendre le contrat de largeur et d'espacement du dosage Renforcement
+   sans modifier le modèle ni la sémantique du calcul. Les deux lignes restent
+   distinctes ; chaque ligne redistribue toute sa largeur entre les champs visibles. */
+#papSouplesseV1 .pv-dose-integrated .pv-sm-fields-grid{--pap-sm-concept-gap:8px;--pap-sm-unit-gap:5px;display:grid;gap:8px;margin-top:8px}
+#papSouplesseV1 .pv-dose-integrated .pv-sm-dose-row{display:flex;flex-wrap:wrap;gap:8px var(--pap-sm-concept-gap);align-items:flex-end;min-width:0}
+#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row>*{flex:1 1 calc((100% - 40px)/6);width:auto;max-width:none;min-width:0}
+#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row>.pv-sm-prep-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pap-sm-concept-gap);flex-grow:2;flex-basis:calc((200% - 32px)/6);min-width:0}
+#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-prep-pair>.pv-field{width:100%;max-width:none;min-width:0;grid-column:auto!important;flex:1 1 auto}
+#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-prep-pair>.pv-field>:is(input,select){width:100%;max-width:none;min-width:0;justify-self:stretch}
+#papSouplesseV1 #papSouplesseFieldsGrid>.pv-sm-dose-row{width:100%;max-width:none;box-sizing:border-box}
+#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row> .pv-field{box-sizing:border-box}
+#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row .pv-dose-time{gap:var(--pap-sm-unit-gap);width:100%;max-width:none;min-width:0}
+#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row .pv-dose-time>label{box-sizing:border-box;min-width:0;width:100%}
+#papSouplesseV1 .pv-dose-integrated .pv-sm-dose-row>.pv-field,
+#papSouplesseV1 .pv-dose-integrated .pv-sm-dose-row>div>.pv-field{min-width:0;margin:0;padding:0}
+#papSouplesseV1 .pv-dose-integrated .pv-sm-dose-row :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:34px;min-height:34px;margin:0}
+#papSouplesseV1 .pv-dose-integrated .pv-sm-dose-row .pv-field>label{display:flex;align-items:flex-end;gap:4px;min-height:16px;margin:0 0 4px;line-height:16px;white-space:normal;overflow-wrap:anywhere}
+#papSouplesseV1 .pv-dose-integrated .pv-sm-dose-row .pv-dose-time{height:34px;gap:var(--pap-sm-unit-gap)}
+#papSouplesseV1 .pv-dose-integrated .pv-sm-dose-row .pv-dose-time label{margin:0}
+#papSouplesseV1 .pv-dose-integrated .pv-dose-apply-cell{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;height:auto}
+#papSouplesseV1 .pv-dose-integrated .pv-dose-apply-cell #papSouplesseDoseStatus{flex:1 1 auto}
+#papSouplesseV1 .pv-dose-integrated .pv-dose-apply-cell :is(#papSouplesseCancelPrepared,#papSouplesseApplyCommon){width:auto;flex:none}
+@container(max-width:680px){#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row>*{flex-basis:calc((100% - 16px)/3)}}
+@container(max-width:680px){#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row>.pv-sm-prep-pair{flex-basis:calc((200% - 8px)/3)}}
+@container(max-width:500px){#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row>*{flex-basis:calc((100% - 8px)/2)}}
+@container(max-width:500px){#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row>.pv-sm-prep-pair{flex-basis:100%}}
+@container(max-width:355px){#papSouplesseV1 #papSouplesseSessionCard .pv-dose-temporal .pv-sm-dose-row>*{flex-basis:100%}}
 #papStrengthV19 #papRenfoProgressionReviewBody .has-missing-jump{margin:0 0 0 .45rem;vertical-align:baseline;white-space:nowrap}
 #papStrengthV19 .pv-direct-actions{justify-content:center;gap:2px;margin-top:3px;min-width:0}
 #papStrengthV19 .pv-direct-actions button{padding:2px 4px;white-space:nowrap}
@@ -2474,6 +2542,8 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 :is(#papSouplesseV1,#papEquilibreV1) :is(#papSouplesseApplyCommon,#papEquilibreApplyCommon):disabled,:is(#papSouplesseV1,#papEquilibreV1) :is(#papSouplesseRemoveSession,#papEquilibreRemoveSession):disabled{opacity:.5;cursor:not-allowed}
 :is(#papSouplesseV1,#papEquilibreV1) :is(#papSouplesseWeeklyDetail,#papEquilibreWeeklyDetail) .pv-volume,#papStrengthV19 #papRenfoSelectedPanel>.pv-volume{margin-top:7px;margin-bottom:0}
 /* 7.10c-4a : mêmes contrôles progressifs, départ canonique protégé. */
+#papSouplesseV1.pv-progression-active #papSouplesseRestGrid.pv-sm-circuit:has([data-sm-p-target="organisation.restSeries"]){display:flex!important}
+#papSouplesseV1.pv-progression-active #papSouplesseRestGrid.pv-sm-circuit #papSouplesseRestSeriesWrap:has([data-sm-p-target="organisation.restSeries"]){display:block!important}
 :is(#papSouplesseV1,#papEquilibreV1) [hidden],:is(#papSouplesseV1,#papEquilibreV1) [data-sm-p-replaced],:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active [data-sm-p-irrelevant]{display:none!important}
 :is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(:is(#papSouplesseAllZones,#papEquilibreAllZones),:is(#papSouplesseZones,#papEquilibreZones) .pv-presetgroup){display:none!important}
 :is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(#papSouplesseRestGrid,#papEquilibreRestGrid):not(:has(>.pv-field:not([hidden]):not([data-sm-p-irrelevant]):not(:is(#papSouplesseRestSeriesWrap,#papEquilibreRestSeriesWrap)):not(:is(#papSouplesseRestRepsWrap,#papEquilibreRestRepsWrap)))),:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(#papSouplesseCommonGrid,#papEquilibreCommonGrid):not(:has(>.pv-field:not([hidden]):not([data-sm-p-irrelevant]):not(:has(:is([data-pap-sm-dose="Series"],[data-pap-sm-dose="Reps"],[data-pap-sm-dose="Time"],[data-pap-sm-dose="Basis"]))))){display:none!important}
@@ -2481,7 +2551,7 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 :is(#papSouplesseV1,#papEquilibreV1) :is(#papSouplesseProgressionReview,#papEquilibreProgressionReview) button{margin:2px 3px;padding:4px 7px;font-size:11px;min-height:28px}
 :is(#papSouplesseV1,#papEquilibreV1) :is(#papSouplesseProgressionStatus,#papEquilibreProgressionStatus)[data-error="true"]:not(:empty){flex-basis:100%;border:1px solid #e7c29c;background:#fffaf3;color:#805122;padding:6px;border-radius:6px}
 :is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(:is(#papSouplesseExercisePanel,#papEquilibreExercisePanel),:is(#papSouplesseAddSession,#papEquilibreAddSession),:is(#papSouplesseRetain,#papEquilibreRetain),:is(#papSouplesseSessionRetain,#papEquilibreSessionRetain),:is(#papSouplesseApplyCommonNear,#papEquilibreApplyCommonNear),:is(#papSouplesseClearExerciseDoses,#papEquilibreClearExerciseDoses),:is(#papSouplesseSessionTitlebar,#papEquilibreSessionTitlebar) .pv-compact-actions,.pv-dose-apply-cell,.pv-dose-toolbar,.pv-dose-quick,[data-sm-ex-action]:not([data-sm-ex-action="adapt"]),[data-sm-arbitrage]){display:none!important}
-:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(#papSouplesseCommonGrid,#papEquilibreCommonGrid) .pv-field:has(:is([data-pap-sm-dose="Series"],[data-pap-sm-dose="Reps"],[data-pap-sm-dose="Time"],[data-pap-sm-dose="Basis"])),:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(:is(#papSouplesseRestSeriesWrap,#papEquilibreRestSeriesWrap),:is(#papSouplesseRestRepsWrap,#papEquilibreRestRepsWrap)){display:none!important}
+:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(#papSouplesseCommonGrid,#papEquilibreCommonGrid) .pv-field:has(:is([data-pap-sm-dose="Series"],[data-pap-sm-dose="Reps"],[data-pap-sm-dose="Time"],[data-pap-sm-dose="Basis"],[data-pap-sm-dose="DynamicBasis"],[data-pap-sm-dose="RepDuration"])),:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(:is(#papSouplesseRestSeriesWrap,#papEquilibreRestSeriesWrap),:is(#papSouplesseRestRepsWrap,#papEquilibreRestRepsWrap)){display:none!important}
 :is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(#papSouplesseSessionCard,#papEquilibreSessionCard) .pv-progression-trigger,:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(#papSouplesseSelectedPanel,#papEquilibreSelectedPanel) .pv-progression-trigger{min-height:36px;border:2px solid #c47724;background:#fff;color:#294f75}
 :is(#papSouplesseV1,#papEquilibreV1) :is(#papSouplesseProgressionFooter,#papEquilibreProgressionFooter) .pv-calendar-footer{display:flex;justify-content:flex-end;margin-top:4px}
 :is(#papSouplesseV1,#papEquilibreV1) :is(#papSouplesseProgressionFooter,#papEquilibreProgressionFooter) :is(#papSouplesseProgressionCalculate,#papEquilibreProgressionCalculate){background:#2261ad;color:#fff;border-color:#2261ad;padding:6px 10px;font-weight:650}
@@ -2561,7 +2631,7 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 :is(#papStrengthV19 #papRenfoSelectedPanel,:is(#papSouplesseV1,#papEquilibreV1) :is(#papSouplesseSelectedPanel,#papEquilibreSelectedPanel)) .pv-selected-commandbar>.pv-selected-controls[hidden]+.pv-selected-view-actions{display:none!important}
 :is(#papStrengthV19.pv-progression-simple-compact #papRenfoSelectedPanel,:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(#papSouplesseSelectedPanel,#papEquilibreSelectedPanel)) .pv-selected-commandbar:has(:is(#papRenfoSelectedTools,:is(#papSouplesseSelectedTools,#papEquilibreSelectedTools)):not([hidden]))>:is(#papRenfoSelectedTools,:is(#papSouplesseSelectedTools,#papEquilibreSelectedTools)){display:none!important}
 /* Les aides de champs ne doivent jamais hériter des dimensions des gros boutons. */
-:is(#papSouplesseV1,#papEquilibreV1) :is(.pv-dose-editor>.pv-field>label,.pv-progression-start-row label) .pv-assist{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;flex:none;width:16px;min-width:16px;max-width:16px;height:16px;min-height:16px;max-height:16px;margin:0 0 0 2px!important;padding:0!important;border-radius:50%;font-size:10px;font-weight:700;line-height:1;color:#3475a6;background:#f1f7ff;border:1px solid #bed9ee}
+#papStrengthV19 .pv-dose-editor>.pv-field>label .pv-assist,:is(#papSouplesseV1,#papEquilibreV1) :is(.pv-dose-editor>.pv-field>label,.pv-progression-start-row label) .pv-assist{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;flex:none;width:16px;min-width:16px;max-width:16px;height:16px;min-height:16px;max-height:16px;margin:0 0 0 2px!important;padding:0!important;border-radius:50%;font-size:10px;font-weight:700;line-height:1;color:#3475a6;background:#f1f7ff;border:1px solid #bed9ee}
 :is(#papSouplesseV1,#papEquilibreV1) .pv-sm-collective-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:4px 0 7px}
 :is(#papSouplesseV1,#papEquilibreV1) .pv-sm-collective-picks{display:grid;gap:3px;max-height:160px;overflow:auto;margin:4px 0}
 :is(#papSouplesseV1,#papEquilibreV1) .pv-sm-collective-picks label,:is(#papSouplesseV1,#papEquilibreV1) .pv-progression-slot label:has(>input[type=checkbox]){display:flex;align-items:center;gap:4px;font-size:11px;font-weight:400}
@@ -2655,6 +2725,15 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1):not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor .pv-field :is(input,select,textarea,.pv-dose-time,.pv-dose-unit){min-width:0;max-width:100%;box-sizing:border-box}
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1):not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor .pv-dose-time>label{flex:1 1 0;min-width:0;box-sizing:border-box}
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1):not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor .pv-dose-time>label>input{flex:1 1 0;width:0;min-width:0;max-width:100%;padding-inline:4px}
+@container(min-width:720px){
+ #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor>.pv-field:has(>[data-pap-dose-field="mode"]){flex-basis:100px}
+ #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor>.pv-field:has(>[data-pap-dose-field="load"]){flex-basis:130px}
+ #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor>.pv-field:has(>[data-pap-dose-field="loadDetail"]){flex-basis:145px}
+ #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor>.pv-field:has(>[data-pap-dose-field="basis"]){flex-basis:110px}
+ #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor>.pv-field:has(>[data-pap-dose-field="baseDuration"]){flex-basis:115px}
+ #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor>.pv-field:has(>[data-pap-dose-field="reps"]){flex-basis:90px}
+ #papStrengthV19:not(.pv-progression-active):not(.pv-progression-detailed) .pv-dose-editor>.pv-field:has(>[data-pap-dose-field="mode"],[data-pap-dose-field="load"],[data-pap-dose-field="loadDetail"],[data-pap-dose-field="basis"],[data-pap-dose-field="baseDuration"],[data-pap-dose-field="reps"])>label{white-space:nowrap}
+}
 :is(#papSouplesseV1,#papEquilibreV1) .pv-exercise-bottom{display:flex;justify-content:flex-end;margin:2px 0 4px;min-width:0}
 :is(#papSouplesseV1,#papEquilibreV1) .pv-exercise-bottom:has(>button[hidden]){display:none}
 :is(#papSouplesseV1,#papEquilibreV1) .pv-exercise-bottom>.pv-hide-bottom,#papEquilibreV1 .pv-exercise-free>.pv-hide-bottom{width:auto;min-height:0;height:auto;padding:4px 8px;white-space:nowrap;justify-self:end;margin-left:auto!important}
@@ -7132,17 +7211,14 @@ Aucune
       <span class="pv-presetgroup" id="papRenfoPresetWrap" hidden><button type="button" class="pv-preset" id="papRenfoPreset">+ Ajouter un programme type</button><button type="button" class="pv-assist" data-pv-help="papRenfoPresetHelp" aria-label="Aide sur les programmes types" aria-controls="papRenfoPresetHelp" aria-expanded="false">i</button><span id="papRenfoPresetHelp" class="pv-help pv-preset-help" role="note">Programme type : ajout volontaire d’exercices candidats à la séance active selon ses zones et son matériel. Examiner et adapter la sélection. Aucun dosage imposé.</span></span>
     </div>
 
-<section aria-labelledby="papRenfoDoseTitle" class="pv-dose-integrated" hidden="" id="papRenfoDosePanel"><span class="pv-visually-hidden" id="papRenfoDoseTitle">Dosage et organisation de la séance</span><div class="pv-session-dose-row"><div class="pv-session-material pv-dose-material"><div class="pv-field"><label for="papRenfoSessionEquipment">Matériel disponible</label><select id="papRenfoSessionEquipment"><option value="">Non renseigné</option><option value="no">Sans matériel</option><option value="small">Petit matériel</option><option value="gym">Salle équipée</option></select></div><span class="pv-session-material-note">Propre à cette séance.</span></div><div class="pv-dose-format"><div class="pv-field"><label for="papRenfoDoseFormat">Organisation <button type="button" class="pv-assist" data-pv-help="papRenfoHelpFormat" aria-controls="papRenfoHelpFormat" aria-expanded="false" aria-label="Aide sur les organisations">i</button></label><select data-pap-organisation="format" id="papRenfoDoseFormat"><option value="">Non précisée</option><option value="classique">Exercices successifs</option><option value="circuit_enchaine">Circuit</option></select></div></div><div class="pv-dose-model"><div class="pv-dose-model-label">Modèle de dosage</div><div aria-label="Modèle de dosage de cette séance" class="pv-dose-levels" role="group">
-<button aria-pressed="false" data-pap-dose-level="decouverte" type="button">Découverte</button>
-<button aria-pressed="false" data-pap-dose-level="intermediaire" type="button">Intermédiaire</button>
-<button aria-pressed="false" data-pap-dose-level="avance" type="button">Avancé</button>
-</div></div></div><div class="pv-help" id="papRenfoHelpFormat">Exercices successifs : terminer les séries d’un exercice avant le suivant (pompes, pompes, planches, planches). Circuit : enchaîner les exercices dans chaque série (pompes, planches, puis pompes, planches) ; plusieurs séries par tour sont possibles, même avec un seul exercice. Le repos entre séries ou tours inclut la transition de reprise. Les dosages des autres organisations sont conservés, à réexaminer après changement.</div><details class="pv-dose-model-help"><summary>Repères sur les modèles de dosage</summary><p class="pv-exercise-note" id="papRenfoDoseLevelInfo">Aucun dosage proposé automatiquement. Le médecin choisit les valeurs.</p></details><div class="pv-dose-section-title pv-dose-live-head">Dosage commun de cette séance <span id="papRenfoLiveDuration" class="pv-dose-live-duration" hidden role="status" aria-live="polite"></span></div><p id="papRenfoCorrectionNote" class="pv-correction-note" role="status" hidden></p><div class="pv-dose-grid pv-dose-grid-common"><div class="pv-field" hidden="" id="papRenfoRoundsWrap"><label for="papRenfoDoseRounds">Tours de circuit</label><input data-pap-organisation="rounds" id="papRenfoDoseRounds" min="0" placeholder="—" step="1" type="number"/></div>
-<div class="pv-field" id="papRenfoCommonSeriesWrap"><label for="papRenfoCommonSeries">Séries / exercice</label><input data-pap-common="series" id="papRenfoCommonSeries" min="0" placeholder="—" step="1" type="number"/></div><div class="pv-field" hidden id="papRenfoCircuitSeriesWrap"><label for="papRenfoCircuitSeries">Séries / tour</label><input data-pap-organisation="series" id="papRenfoCircuitSeries" min="1" placeholder="—" step="1" type="number"/></div>
-<div class="pv-field"><label for="papRenfoCommonReps">Répétitions</label><input data-pap-common="reps" id="papRenfoCommonReps" min="0" placeholder="—" step="1" type="number"/></div>
-<div class="pv-field"><label for="papRenfoCommonHold">Tenue (s) <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDoseHold" aria-label="Aide : Tenue" aria-controls="papRenfoHelpDoseHold" aria-expanded="false">i</button></label><input data-pap-common="hold" id="papRenfoCommonHold" min="0" placeholder="—" step="1" type="number"/><div class="pv-help" id="papRenfoHelpDoseHold">Durée d’un maintien pour les exercices statiques ou dynamiques avec maintien.</div></div>
-<div class="pv-field"><label for="papRenfoCommonTimed">Durée / série (s) <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDoseTimed" aria-label="Aide : Durée / série" aria-controls="papRenfoHelpDoseTimed" aria-expanded="false">i</button></label><input data-pap-common="timedDuration" id="papRenfoCommonTimed" min="1" placeholder="—" step="1" type="number" title="Durée chronométrée pour exercices dosés en temps, pauses internes comprises"/><div class="pv-help" id="papRenfoHelpDoseTimed">Pour les exercices dynamiques prescrits en durée plutôt qu’en nombre de répétitions. Pauses internes comprises.</div></div>
+<section aria-labelledby="papRenfoDoseTitle" class="pv-dose-integrated" hidden="" id="papRenfoDosePanel"><span class="pv-visually-hidden" id="papRenfoDoseTitle">Dosage et organisation de la séance</span><div class="pv-help" id="papRenfoHelpFormat">Aucune organisation n’est choisie automatiquement. Exercices successifs : réaliser les passages d’un exercice avant le suivant ; les cycles répètent tout le programme. Circuit : enchaîner les exercices dans chaque série ; les tours répètent le groupe de séries. Les valeurs propres à chaque organisation sont conservées séparément et restent inactives tant que leur organisation n’est pas sélectionnée.</div><details class="pv-dose-model-help"><summary>Repères sur les modèles de dosage</summary><p class="pv-exercise-note" id="papRenfoDoseLevelInfo">Aucun dosage proposé automatiquement. Le médecin choisit les valeurs.</p></details><div class="pv-dose-section-title pv-dose-live-head">Dosage commun de cette séance <button type="button" class="pv-assist" data-pv-help="papRenfoHelpCommonDose" aria-label="Aide : dosage commun de la séance" aria-controls="papRenfoHelpCommonDose" aria-expanded="false">i</button><span id="papRenfoLiveDuration" class="pv-dose-live-duration" hidden role="status" aria-live="polite"></span></div><div class="pv-help" id="papRenfoHelpCommonDose">La durée de base s’applique aux exercices statiques et aux exercices dynamiques chronométrés. Les répétitions restent disponibles pour les exercices dynamiques. En « Durée + répétitions », les mouvements et leurs pauses éventuelles sont compris dans la durée totale. « Durée/rép. » et « Repos entre répétitions » ne sont utilisés qu’en « Répétitions seules ».</div><p id="papRenfoCorrectionNote" class="pv-correction-note" role="status" hidden></p><p class="pv-exercise-note pv-dose-common-legacy" id="papRenfoLegacyCommonDose" role="status" hidden></p><div class="pv-dose-temporal"><div class="pv-renfo-fields-grid" id="papRenfoFieldsGrid"><div class="pv-dose-grid pv-renfo-dose-row pv-renfo-dose-structure" id="papRenfoStructureRow"><div class="pv-session-material pv-dose-material"><div class="pv-field"><label for="papRenfoSessionEquipment">Matériel disponible</label><select id="papRenfoSessionEquipment"><option value="">Non renseigné</option><option value="no">Sans matériel</option><option value="small">Petit matériel</option><option value="gym">Salle équipée</option></select></div></div><div class="pv-field pv-dose-model"><label for="papRenfoDoseLevel">Modèle de dosage</label><select id="papRenfoDoseLevel"><option value="">Non précisé</option><option value="decouverte">Découverte</option><option value="intermediaire">Intermédiaire</option><option value="avance">Avancé</option></select></div><div class="pv-dose-format"><div class="pv-field"><label for="papRenfoDoseFormat">Organisation <button type="button" class="pv-assist" data-pv-help="papRenfoHelpFormat" aria-controls="papRenfoHelpFormat" aria-expanded="false" aria-label="Aide sur les organisations">i</button></label><select data-pap-organisation="format" id="papRenfoDoseFormat"><option value="">Non précisée</option><option value="classique">Exercices successifs</option><option value="circuit_enchaine">Circuit</option></select></div></div><div class="pv-field" hidden="" id="papRenfoRoundsWrap"><label for="papRenfoDoseRounds">Tours de circuit</label><input data-pap-organisation="rounds" id="papRenfoDoseRounds" min="1" placeholder="—" step="1" type="number"/></div><div class="pv-field" hidden id="papRenfoCyclesWrap"><label for="papRenfoDoseCycles">Cycles du programme</label><select data-pap-organisation="cycles" id="papRenfoDoseCycles"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
+<div class="pv-field" hidden id="papRenfoCommonSeriesWrap"><label for="papRenfoCommonSeries">Séries / exercice</label><input data-pap-common="series" id="papRenfoCommonSeries" min="1" placeholder="—" step="1" type="number"/></div><div class="pv-field" hidden id="papRenfoCircuitSeriesWrap"><label for="papRenfoCircuitSeries">Séries / tour</label><input data-pap-organisation="series" id="papRenfoCircuitSeries" min="1" placeholder="—" step="1" type="number"/></div></div><div class="pv-dose-grid pv-renfo-dose-row pv-renfo-dose-values" id="papRenfoDoseValuesRow">
+<div class="pv-field"><label for="papRenfoCommonBaseDuration">Durée de base (s) <button type="button" class="pv-assist" data-pv-help="papRenfoHelpBaseDuration" aria-label="Aide : durée de la dose de base" aria-controls="papRenfoHelpBaseDuration" aria-expanded="false">i</button></label><input data-pap-common="baseDuration" id="papRenfoCommonBaseDuration" min="1" placeholder="—" step="1" type="number"/><div class="pv-help" id="papRenfoHelpBaseDuration">Durée d’un passage de l’exercice : temps de travail pour un exercice dynamique chronométré ou durée du maintien pour un exercice statique. Les récupérations explicitement saisies sont ajoutées séparément.</div></div>
+<div class="pv-field"><label for="papRenfoCommonReps">Répétitions <button type="button" class="pv-assist" data-pv-help="papRenfoHelpCommonReps" aria-label="Aide : répétitions dynamiques" aria-controls="papRenfoHelpCommonReps" aria-expanded="false">i</button></label><input data-pap-common="reps" id="papRenfoCommonReps" min="0" placeholder="—" step="1" type="number" title="Nombre de mouvements : appliqué uniquement aux exercices dynamiques dont le dosage utilise les répétitions."/><div class="pv-help" id="papRenfoHelpCommonReps">Nombre de mouvements prévu pour les exercices dynamiques. Ce champ ne s’applique pas aux exercices statiques.</div></div>
+<div class="pv-field" id="papRenfoCommonDynamicBasisWrap"><label for="papRenfoCommonDynamicBasis">Mode dynamique <button type="button" class="pv-assist" data-pv-help="papRenfoHelpCommonDynamicBasis" aria-label="Aide : mode de dosage dynamique" aria-controls="papRenfoHelpCommonDynamicBasis" aria-expanded="false">i</button></label><select data-pap-common="dynamicBasis" id="papRenfoCommonDynamicBasis"><option value="">À préciser</option><option value="duration">Durée seule</option><option value="reps">Répétitions seules</option><option value="duration_reps">Durée + répétitions</option></select><div class="pv-help" id="papRenfoHelpCommonDynamicBasis">Détermine si un exercice dynamique utilise la durée seule, les répétitions seules, ou des répétitions à réaliser pendant la durée indiquée. Avec une seule donnée renseignée, le mode est déterminé et verrouillé. Si une durée et des répétitions sont renseignées, « Répétitions seules » réserve la durée commune aux exercices statiques ; « Durée + répétitions » signifie que les répétitions dynamiques sont à réaliser pendant cette durée. Le surlignage orange demande un choix explicite.</div></div>
+<div class="pv-field" hidden id="papRenfoCommonRepDurationWrap"><label for="papRenfoCommonRepDuration">Durée/rép. (s) <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRepDuration" aria-label="Aide : durée par répétition" aria-controls="papRenfoHelpRepDuration" aria-expanded="false">i</button></label><select data-pap-common="repDuration" id="papRenfoCommonRepDuration"><option value="">—</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="45">45</option><option value="60">60</option></select></div>
 
-</div><div class="pv-dose-temporal"><div class="pv-dose-grid pv-dose-grid-rest"><div class="pv-field" hidden="" id="papRenfoRestRoundsWrap"><label>Repos entre tours</label><div class="pv-dose-time" data-pap-time="restRounds" data-pap-time-kind="organisation"><label><input aria-label="Repos entre tours minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos entre tours secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field"><label>Repos entre séries <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRestSeries" aria-controls="papRenfoHelpRestSeries" aria-expanded="false" aria-label="Aide sur le repos entre séries">i</button></label><div class="pv-dose-time" data-pap-time="rest" data-pap-time-kind="common"><label><input aria-label="Repos commun entre séries minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos commun entre séries secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field"><label>Transition entre exercices <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRestEx" aria-controls="papRenfoHelpRestEx" aria-expanded="false" aria-label="Aide sur la transition entre exercices">i</button></label><div class="pv-dose-time" data-pap-time="restEx" data-pap-time-kind="organisation"><label><input aria-label="Transition entre exercices minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Transition entre exercices secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field" id="papRenfoCommonRestRepsWrap"><label>Repos entre répétitions</label><div class="pv-dose-time" data-pap-time="restReps" data-pap-time-kind="common"><label><input aria-label="Repos commun entre répétitions minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos commun entre répétitions secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div></div><div class="pv-dose-grid pv-dose-grid-prep"><div class="pv-field"><label for="papRenfoDoseWarmup">Échauffement (min) <button type="button" class="pv-assist" data-pv-help="papRenfoHelpWarmup" aria-controls="papRenfoHelpWarmup" aria-expanded="false" aria-label="Repère sur l’échauffement">i</button></label><input data-pap-organisation="warmup" id="papRenfoDoseWarmup" min="0" placeholder="—" step="1" type="number"/></div><div class="pv-field"><label for="papRenfoDoseCooldown">Retour au calme (min)</label><input data-pap-organisation="cooldown" id="papRenfoDoseCooldown" min="0" placeholder="—" step="1" type="number"/></div></div><div class="pv-dose-apply-cell"><button type="button" id="papRenfoValidateSimple" data-pap-progression-preparation hidden>Retenir le plan et calculer</button><button type="button" class="pv-dose-action" id="papRenfoObjectifsSeuls" title="Retenir les objectifs sans retenir les étapes ; annule une éventuelle retenue du calendrier sans effacer les valeurs." data-pap-progression-preparation hidden>Objectifs seuls</button><div aria-live="polite" class="pv-dose-inline-status" id="papRenfoDoseStatus" role="status"></div><button class="pv-dose-action" id="papRenfoApplyCommon" type="button" title="Complète les champs vides et actualise les valeurs issues du dosage commun ; préserve les adaptations personnelles.">Appliquer le dosage commun</button></div></div><div class="pv-help" id="papRenfoHelpRestSeries">Exercices successifs ou circuit historique : gabarit des repos entre séries de chaque exercice. Circuit enchaîné : repos commun effectif entre deux passages de tous les exercices, y compris si un seul exercice est sélectionné.</div><div class="pv-help" id="papRenfoHelpRestEx">Temps de changement d’exercice, de position ou de matériel, pouvant inclure une récupération. Une transition spécifique peut le remplacer. Pas de transition ajoutée après le dernier exercice d’une série enchaînée, ni aux frontières des séries ou des tours.</div><div class="pv-help" id="papRenfoHelpWarmup">Le manuel ACSM 2017 illustre 5–10 min d’activité aérobie légère à modérée avant une séance structurée ; adapter selon l’activité préalable et le contexte. Aucune durée imposée.</div></section>
+</div><div class="pv-dose-grid pv-renfo-dose-row pv-renfo-dose-recovery" id="papRenfoRecoveryRow"><div class="pv-field" hidden="" id="papRenfoRestRoundsWrap"><label>Repos entre tours</label><div class="pv-dose-time" data-pap-time="restRounds" data-pap-time-kind="organisation"><label><input aria-label="Repos entre tours minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos entre tours secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field" hidden id="papRenfoRestCyclesWrap"><label>Récup. entre cycles</label><div class="pv-dose-time" data-pap-time="restCycles" data-pap-time-kind="organisation"><label><input aria-label="Récupération entre cycles minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Récupération entre cycles secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field" id="papRenfoRestSeriesWrap"><label id="papRenfoRestSeriesLabel">Repos entre séries <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRestSeries" aria-controls="papRenfoHelpRestSeries" aria-expanded="false" aria-label="Aide sur le repos entre séries">i</button></label><div class="pv-dose-time" data-pap-time="rest" data-pap-time-kind="common"><label><input aria-label="Repos commun entre séries minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos commun entre séries secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-field" id="papRenfoRestExWrap"><label>Transition entre exercices <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRestEx" aria-controls="papRenfoHelpRestEx" aria-expanded="false" aria-label="Aide sur la transition entre exercices">i</button></label><div class="pv-dose-time" data-pap-time="restEx" data-pap-time-kind="organisation"><label><input aria-label="Transition entre exercices minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Transition entre exercices secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div></div><div class="pv-renfo-prep-pair" id="papRenfoPreparationPair"><div class="pv-field"><label for="papRenfoDoseWarmup">Échauffement (min) <button type="button" class="pv-assist" data-pv-help="papRenfoHelpWarmup" aria-controls="papRenfoHelpWarmup" aria-expanded="false" aria-label="Repère sur l’échauffement">i</button></label><input data-pap-organisation="warmup" id="papRenfoDoseWarmup" min="0" placeholder="—" step="1" type="number"/></div><div class="pv-field"><label for="papRenfoDoseCooldown">Retour au calme (min)</label><input data-pap-organisation="cooldown" id="papRenfoDoseCooldown" min="0" placeholder="—" step="1" type="number"/></div></div></div></div><div class="pv-dose-apply-cell"><button type="button" id="papRenfoValidateSimple" data-pap-progression-preparation hidden>Retenir le plan et calculer</button><button type="button" class="pv-dose-action" id="papRenfoObjectifsSeuls" title="Retenir les objectifs sans retenir les étapes ; annule une éventuelle retenue du calendrier sans effacer les valeurs." data-pap-progression-preparation hidden>Objectifs seuls</button><div aria-live="polite" class="pv-dose-inline-status" id="papRenfoDoseStatus" role="status"></div><button class="pv-dose-action" id="papRenfoApplyCommon" type="button" title="Complète les champs vides et actualise les valeurs issues du dosage commun ; préserve les adaptations personnelles.">Appliquer le dosage commun</button></div></div><div class="pv-field" hidden id="papRenfoCommonRestRepsWrap"><label>Récup. entre répétitions <button type="button" class="pv-assist" data-pv-help="papRenfoHelpCommonRestReps" aria-label="Aide : repos entre répétitions dynamiques" aria-controls="papRenfoHelpCommonRestReps" aria-expanded="false">i</button></label><div class="pv-dose-time" data-pap-time="restReps" data-pap-time-kind="common"><label><input aria-label="Repos commun entre répétitions minutes" data-pap-time-part="min" min="0" placeholder="—" step="1" type="number"/><span>min</span></label><label><input aria-label="Repos commun entre répétitions secondes" data-pap-time-part="sec" max="59" min="0" placeholder="—" step="1" type="number"/><span>s</span></label></div><div class="pv-help" id="papRenfoHelpCommonRestReps">Temps facultatif entre deux répétitions dynamiques, jamais après la dernière. Il est ajouté séparément uniquement en « Répétitions seules ».</div></div><div class="pv-help" id="papRenfoHelpRestSeries">En successif : récupération après une exécution, avant de recommencer le même exercice. En circuit : repos entre deux séries complètes. Jamais après la dernière.</div><div class="pv-help" id="papRenfoHelpRestEx">Temps de changement d’exercice, de position ou de matériel, pouvant inclure une récupération. Une transition spécifique peut le remplacer.</div><div class="pv-help" id="papRenfoHelpWarmup">Le manuel ACSM 2017 illustre 5–10 min d’activité aérobie légère à modérée avant une séance structurée ; adapter selon l’activité préalable et le contexte. Aucune durée imposée.</div></section>
     <div class="pv-field pv-notes"><label for="papRenfoNotes">Adaptations complémentaires</label><textarea id="papRenfoNotes" placeholder="Précisions ou adaptations choisies par le médecin (facultatif)…"></textarea></div>
 </div>
 </section>
@@ -7178,7 +7254,7 @@ Aucune
           </div>
           <div id="papRenfoSelectedEmpty" class="pv-exercise-note">Aucun exercice sélectionné. La prescription peut rester synthétique.</div>
           <ol id="papRenfoSelectedList" class="pv-exercise-selected" aria-label="Exercices choisis avec dosages et adaptations"></ol>
-          <section id="papRenfoDurationPanel" class="pv-detail-card" hidden aria-label="Bilan temporel de la séance" style="margin:8px 0;padding:9px"><div class="pv-duration-values"><strong>Durée de la séance :</strong> <span id="papRenfoDurationValues" aria-live="polite"></span> <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDuration" aria-label="Aide sur le calcul de durée">i</button></div><div id="papRenfoHelpDuration" class="pv-help">Si la durée par répétition n’est pas précisée, le calcul utilise 3 s par répétition à titre d’estimation. Les deux côtés successifs sont comptés séparément si le dosage est par côté. En cas d’incertitude, la durée reste estimative. Les transitions non renseignées ne sont pas estimées.</div><div id="papRenfoDurationReport" aria-live="polite"></div></section>
+          <section id="papRenfoDurationPanel" class="pv-detail-card" hidden aria-label="Bilan temporel de la séance" style="margin:8px 0;padding:9px"><div class="pv-duration-values"><strong>Durée de la séance :</strong> <span id="papRenfoDurationValues" aria-live="polite"></span> <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDuration" aria-label="Aide sur le calcul de durée">i</button></div><div id="papRenfoHelpDuration" class="pv-help">Si la durée par répétition n’est pas précisée, le calcul utilise 3 s par répétition à titre d’estimation. Les deux côtés successifs sont comptés séparément si le dosage est par côté. En cas d’incertitude, la durée reste estimative. Les transitions non renseignées ne sont pas estimées.</div><div id="papRenfoHelpRepDuration" class="pv-help">Durée estimée d’un mouvement dynamique. Si ce champ reste vide alors que des répétitions sont renseignées, le calcul utilise 3 s par répétition uniquement pour estimer la durée de séance. Cette estimation n’est pas une consigne de tempo.</div><div id="papRenfoHelpDetailReps" class="pv-help">Nombre de mouvements prévu pour cet exercice dynamique. Ce champ ne s’applique pas aux exercices statiques.</div><div id="papRenfoHelpDetailRestReps" class="pv-help">Champ réservé aux exercices dynamiques dosés en répétitions. Temps facultatif entre deux répétitions, jamais après la dernière. Il est ajouté séparément à la durée de travail. Vide : non renseigné ; 0 : aucun repos.</div><div id="papRenfoDurationReport" aria-live="polite"></div></section>
           <div id="papRenfoDetailStatus" class="pv-session-remark" role="status" aria-live="polite"></div>
           <div class="pv-session-retain"><span id="papRenfoPlanStatusSimple" data-pap-progression-preparation hidden role="status" tabindex="-1"></span><button type="button" id="papRenfoCollapseDetails" hidden aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-expanded="true">▴ Replier les détails</button><button type="button" id="papRenfoRetainSession">Retenir cette séance</button><button type="button" class="pv-session-action" id="papRenfoAddSessionBottom" aria-expanded="false" aria-controls="papRenfoCreateChoices" hidden>+ Ajouter une séance</button><button type="button" id="papRenfoHideSelectedBottom" class="pv-disclosure-mark pv-hide-bottom" aria-controls="papRenfoSelectedList" aria-label="Masquer le dosage et les adaptations par exercice" hidden>▴ Masquer</button></div>
         </section>
@@ -7240,12 +7316,14 @@ Aucune
   </div></div>
   <div class="pv-help" id="papSouplesseHelpEx-kind">Nature choisie pour cet exercice. Aucun changement de technique automatique.</div>
 <div class="pv-help" id="papSouplesseHelpEx-variant">Préciser librement la variante ou l’appui utilisé.</div>
+<div class="pv-help" id="papSouplesseHelpEx-dynamicBasis">Durée seule : durée totale du passage. Durée + répétitions : nombre de mouvements à réaliser pendant cette même durée (pauses éventuelles incluses). Répétitions seules : préciser la durée de chaque mouvement si nécessaire.</div>
+<div class="pv-help" id="papSouplesseHelpEx-repDuration">Durée d’un mouvement en répétitions seules. Si absente, estimation de 3 secondes par répétition, comme en Renforcement.</div>
 <div class="pv-help" id="papSouplesseHelpEx-side">Préciser le côté ou les deux côtés. Les dosages distincts D/G restent possibles.</div>
 <div class="pv-help" id="papSouplesseHelpEx-timeSides">Successifs : les temps des côtés sont additionnés. Simultanés : la durée dépend du dosage et reste estimative si incertaine.</div>
 <div class="pv-help" id="papSouplesseHelpEx-series">Nombre de séries pour cet exercice, par tour si circuit.</div>
 <div class="pv-help" id="papSouplesseHelpEx-reps">Nombre de répétitions par série.</div>
-<div class="pv-help" id="papSouplesseHelpEx-timedDuration">Durée d’exécution, selon la convention par série ou par répétition. Les repos sont saisis séparément.</div>
-<div class="pv-help" id="papSouplesseHelpEx-durationBasis">Par série : durée de travail de la série entière. Par répétition : durée de travail de chaque répétition.</div>
+<div class="pv-help" id="papSouplesseHelpEx-timedDuration">Pour un exercice statique : durée du maintien. Pour un exercice dynamique ou fonctionnel : durée d’exécution. La durée peut être rapportée à la série entière ou à chaque répétition / maintien. Les repos sont saisis séparément.</div>
+<div class="pv-help" id="papSouplesseHelpEx-durationBasis">Série entière : durée totale du travail de la série. Chaque répétition / maintien : durée de chaque mouvement ou maintien. Aucun tempo n’est estimé automatiquement.</div>
 <div class="pv-help" id="papSouplesseHelpEx-rest">Repos entre séries, jamais après la dernière série. Indiquer 0 si aucun repos.</div>
 <div class="pv-help" id="papSouplesseHelpEx-restReps">Repos entre répétitions, jamais après la dernière répétition. Indiquer 0 si aucun repos.</div>
 <div class="pv-help" id="papSouplesseHelpEx-note">Précisions et adaptations choisies par le médecin.</div>
@@ -7265,7 +7343,34 @@ Aucune
       <label class="pv-zone"><input type="checkbox" value="MS"><span class="pv-label-long">Membres supérieurs</span><span class="pv-label-short">Mb sup</span></label>
       <label class="pv-zone"><input type="checkbox" value="Tronc"><span>Tronc</span></label>
       <label class="pv-zone"><input type="checkbox" value="Tout" id="papSouplesseWhole"><span>Ensemble du corps</span></label><span class="pv-presetgroup"><button type="button" class="pv-preset" id="papSouplessePreset" title="Ajouter volontairement les candidats prioritaires des zones choisies">+ Ajouter un programme type</button><button type="button" class="pv-assist" data-pv-help="papSouplessePresetHelp" aria-label="Aide sur les programmes types" aria-controls="papSouplessePresetHelp" aria-expanded="false">i</button><span id="papSouplessePresetHelp" class="pv-help pv-preset-help" role="note">Ajout volontaire des six candidats prioritaires des zones choisies, sans dosage imposé. Examiner les variantes, appuis et adaptations.</span></span>
-      </div><section class="pv-dose-integrated" aria-labelledby="papSouplesseDoseTitle"><div class="pv-dose-section-title pv-dose-live-head" id="papSouplesseDoseTitle">Dosage commun de cette séance <span id="papSouplesseLiveDuration" class="pv-dose-live-duration" hidden role="status" aria-live="polite"></span></div><div class="pv-dose-grid pv-dose-grid-common" id="papSouplesseCommonGrid"><div class="pv-field"><label for="papSouplesseDoseFormat">Organisation <button type="button" class="pv-assist" data-pv-help="papSouplesseHelpFormat" aria-label="Aide : organisation">i</button></label><select id="papSouplesseDoseFormat" data-pap-sm-dose="Format"><option value="">Non précisée</option><option value="successive">Exercices successifs</option><option value="circuit">Circuit</option></select></div><div class="pv-field" id="papSouplesseToursWrap" hidden><label for="papSouplesseDoseTours">Tours</label><input id="papSouplesseDoseTours" data-pap-sm-dose="Tours" type="number" min="1" step="1" placeholder="—"></div><div class="pv-field"><label for="papSouplesseDoseSeries" id="papSouplesseSeriesLabel">Séries / exercice</label><input id="papSouplesseDoseSeries" data-pap-sm-dose="Series" type="number" min="1" step="1" placeholder="—"></div><div class="pv-field"><label for="papSouplesseDoseReps">Répétitions</label><input id="papSouplesseDoseReps" data-pap-sm-dose="Reps" type="number" min="1" step="1" placeholder="—"></div><div class="pv-field"><label for="papSouplesseDoseTime">Durée (s)</label><input id="papSouplesseDoseTime" data-pap-sm-dose="Time" type="number" min="1" step="1" placeholder="—"></div><div class="pv-field"><label for="papSouplesseDoseBasis">Convention de durée</label><select id="papSouplesseDoseBasis" data-pap-sm-dose="Basis"><option value="per_set">Par série</option><option value="per_rep">Par répétition</option></select></div></div><div class="pv-help" id="papSouplesseHelpFormat">Organisation facultative. En circuit, les séries sont comptées par tour. La durée correspond à une série entière, sauf choix explicite par répétition.</div><div class="pv-dose-temporal pv-sm-temporal"><div class="pv-dose-grid pv-dose-grid-rest" id="papSouplesseRestGrid"><div class="pv-field" id="papSouplesseRestToursWrap" hidden><label>Repos entre tours</label><div class="pv-dose-time"><label><input data-pap-sm-dose="RestToursMin" data-pap-time-part="min" aria-label="Repos entre tours minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="RestToursSec" data-pap-time-part="sec" aria-label="Repos entre tours secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div><div class="pv-field" id="papSouplesseRestSeriesWrap"><label>Repos entre séries</label><div class="pv-dose-time"><label><input data-pap-sm-dose="RestSeriesMin" data-pap-time-part="min" aria-label="Repos entre séries minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="RestSeriesSec" data-pap-time-part="sec" aria-label="Repos entre séries secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div><div class="pv-field" id="papSouplesseTransitionWrap"><label>Transition entre exercices</label><div class="pv-dose-time"><label><input data-pap-sm-dose="TransitionMin" data-pap-time-part="min" aria-label="Transition entre exercices minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="TransitionSec" data-pap-time-part="sec" aria-label="Transition entre exercices secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div><div class="pv-field" id="papSouplesseRestRepsWrap"><label>Repos entre répétitions</label><div class="pv-dose-time"><label><input data-pap-sm-dose="RestRepsMin" data-pap-time-part="min" aria-label="Repos entre répétitions minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="RestRepsSec" data-pap-time-part="sec" aria-label="Repos entre répétitions secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div></div><div class="pv-dose-grid pv-dose-grid-prep"><div class="pv-field"><label for="papSouplesseDoseWarmup">Échauffement (min)</label><input id="papSouplesseDoseWarmup" data-pap-sm-dose="Warmup" type="number" min="0" step="1" placeholder="—"></div><div class="pv-field"><label for="papSouplesseDoseCooldown">Retour au calme (min)</label><input id="papSouplesseDoseCooldown" data-pap-sm-dose="Cooldown" type="number" min="0" step="1" placeholder="—"></div></div></div><div class="pv-dose-apply-cell"><div id="papSouplesseDoseStatus" class="pv-sm-status" role="status"></div><button class="pv-dose-action" id="papSouplesseCancelPrepared" type="button" hidden>Annuler la reprise future</button><button class="pv-dose-action" id="papSouplesseApplyCommon" type="button">Appliquer le dosage commun</button></div></section><div class="pv-field pv-sm-wide"><label id="papSouplesseNotesLabel" for="papSouplesseNotes">Adaptations complémentaires</label><textarea id="papSouplesseNotes" rows="2" placeholder="Précisions ou adaptations choisies par le médecin (facultatif)…"></textarea></div></div>
+      </div><section class="pv-dose-integrated" aria-labelledby="papSouplesseDoseTitle">
+        <div class="pv-dose-section-title pv-dose-live-head" id="papSouplesseDoseTitle">Dosage commun de cette séance <span id="papSouplesseLiveDuration" class="pv-dose-live-duration" hidden role="status" aria-live="polite"></span></div>
+        <div class="pv-dose-temporal pv-sm-temporal"><div class="pv-sm-fields-grid" id="papSouplesseFieldsGrid">
+          <div class="pv-sm-dose-row pv-sm-dose-structure" id="papSouplesseCommonGrid">
+            <div class="pv-field"><label for="papSouplesseDoseFormat">Organisation <button type="button" class="pv-assist" data-pv-help="papSouplesseHelpFormat" aria-label="Aide : organisation">i</button></label><select id="papSouplesseDoseFormat" data-pap-sm-dose="Format"><option value="">Non précisée</option><option value="successive">Exercices successifs</option><option value="circuit">Circuit</option></select></div>
+            <div class="pv-field" id="papSouplesseToursWrap"><label id="papSouplesseToursLabel" for="papSouplesseDoseTours">Tours / cycles</label><input id="papSouplesseDoseTours" data-pap-sm-dose="Tours" type="number" min="1" step="1" placeholder="—" disabled></div>
+            <div class="pv-field" id="papSouplesseCyclesWrap" hidden><label for="papSouplesseDoseCycles">Cycles du programme</label><input id="papSouplesseDoseCycles" data-pap-sm-dose="Cycles" type="number" min="1" max="10" step="1" placeholder="—" inputmode="numeric"></div><div class="pv-field"><label for="papSouplesseDoseSeries" id="papSouplesseSeriesLabel">Séries</label><input id="papSouplesseDoseSeries" data-pap-sm-dose="Series" type="number" min="1" step="1" placeholder="—"></div>
+            <div class="pv-field"><label for="papSouplesseDoseTime">Durée de base (s)</label><input id="papSouplesseDoseTime" data-pap-sm-dose="Time" type="number" min="1" step="1" placeholder="—"></div>
+            <div class="pv-field"><label for="papSouplesseDoseReps">Répétitions</label><input id="papSouplesseDoseReps" data-pap-sm-dose="Reps" type="number" min="1" step="1" placeholder="—"></div>
+            <div class="pv-field" id="papSouplesseDynamicBasisWrap"><label for="papSouplesseDoseDynamicBasis">Mode dynamique <button type="button" class="pv-assist" data-pv-help="papSouplesseHelpEx-dynamicBasis" aria-label="Aide : mode dynamique">i</button></label><select id="papSouplesseDoseDynamicBasis" data-pap-sm-dose="DynamicBasis" disabled><option value="">À préciser</option><option value="duration">Durée seule</option><option value="reps">Répétitions seules</option><option value="duration_reps">Durée + répétitions</option></select></div>
+          </div>
+          <div class="pv-help" id="papSouplesseHelpFormat">Organisation facultative. Les cycles répètent le programme successif. En circuit, les séries sont comptées par tour. La durée de base vaut pour les exercices statiques et les exercices dynamiques chronométrés. En durée + répétitions, les mouvements et pauses éventuelles sont compris dans la durée. En répétitions seules, la durée de base reste réservée aux exercices statiques.</div>
+          <div class="pv-sm-dose-row pv-sm-dose-recovery" id="papSouplesseRestGrid">
+<div class="pv-field" id="papSouplesseRepDurationWrap" hidden><label for="papSouplesseDoseRepDuration">Durée/rép. (s) <button type="button" class="pv-assist" data-pv-help="papSouplesseHelpEx-repDuration" aria-label="Aide : durée par répétition">i</button></label><select id="papSouplesseDoseRepDuration" data-pap-sm-dose="RepDuration"><option value="">—</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="45">45</option><option value="60">60</option></select></div>
+<div class="pv-field" id="papSouplesseRestRepsWrap" hidden><label>Récup. entre répétitions</label><div class="pv-dose-time"><label><input data-pap-sm-dose="RestRepsMin" data-pap-time-part="min" aria-label="Repos entre répétitions ou maintiens minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="RestRepsSec" data-pap-time-part="sec" aria-label="Repos entre répétitions ou maintiens secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div>
+<div class="pv-field" id="papSouplesseTransitionWrap"><label>Transition entre exercices</label><div class="pv-dose-time"><label><input data-pap-sm-dose="TransitionMin" data-pap-time-part="min" aria-label="Transition entre exercices minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="TransitionSec" data-pap-time-part="sec" aria-label="Transition entre exercices secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div>
+<div class="pv-field" id="papSouplesseRestSeriesWrap"><label id="papSouplesseRestSeriesLabel">Repos entre séries</label><div class="pv-dose-time"><label><input data-pap-sm-dose="RestSeriesMin" data-pap-time-part="min" aria-label="Repos entre séries minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="RestSeriesSec" data-pap-time-part="sec" aria-label="Repos entre séries secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div>
+<div class="pv-field" id="papSouplesseRestToursWrap" hidden><label>Repos entre tours</label><div class="pv-dose-time"><label><input data-pap-sm-dose="RestToursMin" data-pap-time-part="min" aria-label="Repos entre tours minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="RestToursSec" data-pap-time-part="sec" aria-label="Repos entre tours secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div>
+<div class="pv-field" id="papSouplesseRestCyclesWrap" hidden><label>Récup. entre cycles</label><div class="pv-dose-time"><label><input data-pap-sm-dose="RestCyclesMin" data-pap-time-part="min" aria-label="Récupération entre cycles minutes" type="number" min="0" step="1" placeholder="—"><span>min</span></label><label><input data-pap-sm-dose="RestCyclesSec" data-pap-time-part="sec" aria-label="Récupération entre cycles secondes" type="number" min="0" max="59" step="1" placeholder="—"><span>s</span></label></div></div>
+            
+            
+            
+            
+            <div class="pv-sm-prep-pair" id="papSouplessePreparationPair"><div class="pv-field"><label for="papSouplesseDoseWarmup">Échauffement (min)</label><input id="papSouplesseDoseWarmup" data-pap-sm-dose="Warmup" type="number" min="0" step="1" placeholder="—"></div><div class="pv-field"><label for="papSouplesseDoseCooldown">Retour au calme (min)</label><input id="papSouplesseDoseCooldown" data-pap-sm-dose="Cooldown" type="number" min="0" step="1" placeholder="—"></div></div>
+          </div>
+        </div></div>
+        <div class="pv-dose-apply-cell"><div id="papSouplesseDoseStatus" class="pv-sm-status" role="status"></div><button class="pv-dose-action" id="papSouplesseCancelPrepared" type="button" hidden>Annuler la reprise future</button><button class="pv-dose-action" id="papSouplesseApplyCommon" type="button">Appliquer le dosage commun</button></div>
+      </section><div class="pv-field pv-sm-wide"><label id="papSouplesseNotesLabel" for="papSouplesseNotes">Adaptations complémentaires</label><textarea id="papSouplesseNotes" rows="2" placeholder="Précisions ou adaptations choisies par le médecin (facultatif)…"></textarea></div></div>
     </section>
 <section id="papSouplesseExercisePanel" class="pv-detail-card pv-exercise-card" aria-labelledby="papSouplesseExerciseTitle" hidden>
           <div class="pv-exercise-head pv-catalog-commandbar">
@@ -20697,7 +20802,8 @@ function initPapRenfoSynthesis() {
       if(exercises.length){
         const o=session.organisation||{},enchaine=papRenfoDoseEnchaine(session),circuit=papRenfoEstCircuit(o.format),organisation=document.createElement('div');
         const temps=(k,label)=>String(o[k]??'').trim()!==''&&Number.isFinite(Number(o[k]))&&Number(o[k])>=0?`${label} : ${papRenfoFormatDuration(Number(o[k]))}`:'';
-        organisation.textContent=[enchaine?'Circuit':circuit?'Ancienne organisation — séries par exercice dans chaque tour':papRenfoOrganisationEffective(o)==='classique'?'Exercices successifs':'Organisation non précisée',circuit?`${o.rounds||'—'} tour(s)`:'',enchaine?`${o.series||'—'} séries / tour`:'',circuit?temps('restRounds','Repos entre tours'):'',enchaine?temps('restSeries','Repos entre séries'):'',exercises.length>1?temps('restEx','Transition commune'):'',String(o.warmup??'').trim()!==''&&Number.isFinite(Number(o.warmup))&&Number(o.warmup)>=0?'Échauffement : '+papRenfoFormatDuration(Number(o.warmup)*60):'',String(o.cooldown??'').trim()!==''&&Number.isFinite(Number(o.cooldown))&&Number(o.cooldown)>=0?'Retour au calme : '+papRenfoFormatDuration(Number(o.cooldown)*60):''].filter(Boolean).join(' · ');
+        const successif=o.format==='classique';
+        organisation.textContent=[enchaine?'Circuit':circuit?'Ancienne organisation — séries par exercice dans chaque tour':successif?'Exercices successifs':'Organisation non précisée',circuit?`${o.rounds||'—'} tour(s)`:successif?`${o.cycles||'—'} cycle(s)`:'',enchaine?`${o.series||'—'} séries / tour`:'',circuit?temps('restRounds','Repos entre tours'):successif?temps('restCycles','Récup. entre cycles'):'',enchaine?temps('restSeries','Repos entre séries'):'',exercises.length>1&&papRenfoOrganisationEffective(o)?temps('restEx','Transition commune'):'',String(o.warmup??'').trim()!==''&&Number.isFinite(Number(o.warmup))&&Number(o.warmup)>=0?'Échauffement : '+papRenfoFormatDuration(Number(o.warmup)*60):'',String(o.cooldown??'').trim()!==''&&Number.isFinite(Number(o.cooldown))&&Number(o.cooldown)>=0?'Retour au calme : '+papRenfoFormatDuration(Number(o.cooldown)*60):''].filter(Boolean).join(' · ');
         line.append(organisation);
         const list=document.createElement('ul');
         exercises.forEach(item=>{
@@ -20774,7 +20880,7 @@ function initPapRenfoSynthesis() {
   const papRenfoSuggestions={
     papRenfoFrequency:papRenfoCounts,papRenfoDuration:papRenfoDurations,papRenfoProgressionHorizon:papRenfoCounts,
     papRenfoDoseRounds:papRenfoCounts,papRenfoCommonSeries:papRenfoCounts,papRenfoCircuitSeries:papRenfoCounts,
-    papRenfoCommonReps:papRenfoCounts,papRenfoCommonHold:papRenfoDurations,papRenfoCommonTimed:papRenfoDurations,
+    papRenfoCommonReps:papRenfoCounts,papRenfoCommonBaseDuration:papRenfoDurations,
     papRenfoDoseWarmup:papRenfoDurations,papRenfoDoseCooldown:papRenfoDurations,
     papRenfoPractice:['Poids du corps','Exercices sur machines','Haltères / charges libres','Élastiques','Circuit de renforcement','Exercices fonctionnels','Autre','Effacer la modalité']
   };
@@ -20802,7 +20908,7 @@ function initPapRenfoSynthesis() {
       if(input.dataset.papSmProgressionSuggest){const k=input.dataset.papSmProgressionSuggest;return (k==='count'?papRenfoCounts:k==='min'?['0',...papRenfoCounts]:k==='sec'?['0',...papRenfoDurations.filter(v=>Number(v)<60)]:['0',...papRenfoDurations]).filter(v=>(!input.min||Number(v)>=Number(input.min))&&(!input.max||Number(v)<=Number(input.max)));}
       if(input.id==='papSouplesseFrequency')return ['— Non renseigné',...papRenfoCounts];
       if(input.id==='papSouplesseDuration')return ['— Non renseigné',...papRenfoDurations];
-      if(input.type==='number'&&(input.dataset.papSmDose||input.dataset.papSmIndividual)){const k=input.dataset.papSmDose||input.dataset.papSmIndividual;return ['— Non renseigné',...((['Series','Tours','Reps','series','reps','rightReps','leftReps'].includes(k))?papRenfoCounts:k.endsWith('Min')?['0',...papRenfoCounts]:k.endsWith('Sec')?['0',...papRenfoDurations.filter(v=>Number(v)<60)]:['Warmup','Cooldown'].includes(k)?['0',...papRenfoDurations]:papRenfoDurations)];}
+      if(input.type==='number'&&(input.dataset.papSmDose||input.dataset.papSmIndividual)){const k=input.dataset.papSmDose||input.dataset.papSmIndividual;return ['— Non renseigné',...((['Series','CircuitSeries','Tours','Cycles','Reps','series','reps','rightReps','leftReps'].includes(k))?papRenfoCounts:k.endsWith('Min')?['0',...papRenfoCounts]:k.endsWith('Sec')?['0',...papRenfoDurations.filter(v=>Number(v)<60)]:['Warmup','Cooldown'].includes(k)?['0',...papRenfoDurations]:papRenfoDurations)];}
       return null;
     }
     if(papEnduranceMenuHost?.contains(input)){
@@ -20839,7 +20945,7 @@ function initPapRenfoSynthesis() {
     if(['series','reps','rightReps','leftReps'].includes(key))return papRenfoCounts;
     if(key==='repDuration')return papRenfoCounts;
     if(key==='restReps')return ['0',...papRenfoDurations.filter(v=>String(v)!=='0')];
-    if(['hold','rightHold','leftHold','workDuration','timedDuration'].includes(key))return papRenfoDurations;
+    if(['baseDuration','hold','rightHold','leftHold','workDuration','timedDuration'].includes(key))return papRenfoDurations;
     return null;
   }
   function papRenfoRestoreMobileInput(input){
@@ -21111,72 +21217,102 @@ function initPapRenfoSynthesis() {
   const papRenfoExpandedDoses=new Set();
   const papRenfoVisibleLists=new Set();
   const papRenfoPresetPreviewSessions=new Set();
-  const papRenfoDoseFields=['mode','series','reps','hold','timedDuration','workDuration','repDuration','restReps','rest','restAfter','load','loadDetail','effort','side','perSide','rightReps','leftReps','rightHold','leftHold','timeSides','note'];
+  const papRenfoDoseFields=['mode','series','baseDuration','reps','hold','timedDuration','workDuration','repDuration','restReps','rest','restAfter','load','loadDetail','effort','side','perSide','rightReps','leftReps','rightHold','leftHold','timeSides','note'];
+  const PAP_RENFO_REP_DURATION_OPTIONS=['1','2','3','5','10','15','20','25','30','45','60'];
   const papRenfoSideExercises=PAP_RENFO_SIDE_IDS;
   const papRenfoStaticExercises=PAP_RENFO_STATIC_IDS;
   function papRenfoDoseOf(item){return item?.dosage&&typeof item.dosage==='object'?item.dosage:{};}
   function papRenfoDoseMode(item){return papRenfoModeDose(item);}
   function papRenfoDoseValue(item,key){
+    if(key==='baseDuration')return String(papRenfoLireDureeBase(papRenfoDoseOf(item),papRenfoDoseMode(item))??'');
     if(papRenfoDoseMode(item)==='iso'){
       if(['reps','rightReps','leftReps'].includes(key))return '1';
       if(key==='restReps')return '';
     }
     return String(papRenfoDoseOf(item)[key]??'');
   }
-  // Deux axes indépendants : répétitions et maintien, dans les modes explicites R2.
-  const papRenfoDoseReps=mode=>mode==='dyn'||mode==='iso'||papRenfoMaintienRepete(mode);
-  const papRenfoDoseHold=mode=>mode==='iso'||papRenfoMaintienRepete(mode);
+  // Répétitions = mouvements dynamiques. Les maintiens statiques simples sont
+  // répétés par les séries, jamais par activation implicite d'un autre mode.
+  const papRenfoDoseReps=mode=>papRenfoModeRepetitionsDynamiques(mode)||mode==='iso_repete';
+  const papRenfoDoseHold=mode=>papRenfoMaintienRepete(mode);
   const papRenfoDoseEnchaine=session=>session?.organisation?.format===PAP_RENFO_CIRCUIT_ENCHAINE;
-  function papRenfoDoseHelp(key){
-    if(['hold','rightHold','leftHold'].includes(key))return ` <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDoseHold" aria-label="Aide : Tenue" aria-controls="papRenfoHelpDoseHold" aria-expanded="false">i</button>`;
-    if(key==='timedDuration')return ` <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDoseTimed" aria-label="Aide : Durée / série" aria-controls="papRenfoHelpDoseTimed" aria-expanded="false">i</button>`;
+  const papRenfoDoseSuccessif=session=>session?.organisation?.format==='classique';
+  function papRenfoDoseHelp(item,key){
+    const mode=papRenfoDoseMode(item);
+    if(['baseDuration','hold','rightHold','leftHold','timedDuration'].includes(key))return ` <button type="button" class="pv-assist" data-pv-help="papRenfoHelpBaseDuration" aria-label="Aide : durée de la dose de base" aria-controls="papRenfoHelpBaseDuration" aria-expanded="false">i</button>`;
+    if(key==='repDuration')return ` <button type="button" class="pv-assist" data-pv-help="papRenfoHelpRepDuration" aria-label="Aide : durée par répétition" aria-controls="papRenfoHelpRepDuration" aria-expanded="false">i</button>`;
+    if(key==='reps'&&papRenfoModeRepetitionsDynamiques(mode))return ` <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDetailReps" aria-label="Aide : répétitions dynamiques" aria-controls="papRenfoHelpDetailReps" aria-expanded="false">i</button>`;
+    if(key==='restReps'&&(mode==='dyn'||papRenfoMaintienRepete(mode)))return ` <button type="button" class="pv-assist" data-pv-help="papRenfoHelpDetailRestReps" aria-label="Aide : récupération entre répétitions dynamiques" aria-controls="papRenfoHelpDetailRestReps" aria-expanded="false">i</button>`;
     return '';
   }
-  function papRenfoDoseField(item,index,key,label,type='number'){
+  function papRenfoDoseField(item,index,key,label,type='number',disabled=false){
     const numeric=type==='number'?' min="0" step="1"':'';
-    return `<div class="pv-field"><label for="papRenfoDose-${index}-${key}">${escapeHTML(label)}${papRenfoDoseHelp(key)}</label><input id="papRenfoDose-${index}-${key}" type="${type}" data-pap-dose-index="${index}" data-pap-dose-field="${key}"${numeric}${key==='restReps'?' title="Repos entre deux répétitions, hors dernière répétition et changement de côté. Vide : non renseigné ; 0 : aucun repos. En durée chronométrée, les pauses sont comprises dans la durée."':''} value="${escapeHTML(papRenfoDoseValue(item,key))}" placeholder="—"></div>`;
+    return `<div class="pv-field"><label for="papRenfoDose-${index}-${key}">${escapeHTML(label)}${papRenfoDoseHelp(item,key)}</label><input id="papRenfoDose-${index}-${key}" type="${type}" data-pap-dose-index="${index}" data-pap-dose-field="${key}"${numeric}${disabled?' disabled aria-disabled="true"':''}${key==='restReps'?' title="Repos entre deux répétitions, jamais après la dernière. Vide : non renseigné ; 0 : aucun repos. Ce temps est ajouté à la durée de travail de la dose de base."':''} value="${escapeHTML(papRenfoDoseValue(item,key))}" placeholder="—"></div>`;
+  }
+  function papRenfoRepDurationOptions(value){
+    const current=String(value??''),legacy=current&&!PAP_RENFO_REP_DURATION_OPTIONS.includes(current);
+    const values=legacy?[current,...PAP_RENFO_REP_DURATION_OPTIONS]:PAP_RENFO_REP_DURATION_OPTIONS;
+    return '<option value="">—</option>'+values.map(v=>`<option value="${escapeHTML(v)}"${v===current?' selected':''}>${escapeHTML(v)}${legacy&&v===current?' (valeur existante)':''}</option>`).join('');
+  }
+  function papRenfoSyncRepDurationSelect(select,value){
+    if(!select)return;
+    const current=String(value??'');
+    select.querySelectorAll('[data-pap-existing-value]').forEach(option=>option.remove());
+    if(current&&!PAP_RENFO_REP_DURATION_OPTIONS.includes(current)){
+      const option=document.createElement('option');
+      option.value=current;option.textContent=current+' (valeur existante)';option.dataset.papExistingValue='1';
+      select.prepend(option);
+    }
+    select.value=current;
   }
   function renderPapRenfoUnitDuration(item,index,mode){
     const d=papRenfoDoseOf(item),key=mode==='iso'?'hold':'repDuration';
-    const label=mode==='iso'?(papRenfoMaintienRepete(papRenfoDoseMode(item))?'Tenue / répétition':'Tenue'):mode==='dyn_maintien'?'Durée / répétition hors maintien':'Durée / répétition';
+    const label=mode==='iso'?(papRenfoMaintienRepete(papRenfoDoseMode(item))?'Tenue / répétition':'Tenue'):mode==='dyn_maintien'?'Durée / rép. hors maintien':'Durée / rép.';
     const legacy=mode==='dyn'&&!Object.hasOwn(d,'repDuration')&&String(d.workDuration??'').trim()!=='';
-    const hint=mode!=='iso'?(legacy?'ancienne durée / série conservée : '+d.workDuration+' s':'3 s estimées si vide'):'';
-    const placeholder=mode!=='iso'&&!legacy?String(PAP_RENFO_ESTIMATED_REP_SECONDS):'—';
-    return `<div class="pv-field"><label for="papRenfoDose-${index}-${key}">${label}${papRenfoDoseHelp(key)}${hint?' <span class="pv-dose-estimate">('+escapeHTML(hint)+')</span>':''}</label><div class="pv-dose-time pv-dose-unit"><label><input id="papRenfoDose-${index}-${key}" type="number" min="1" step="1" data-pap-dose-index="${index}" data-pap-dose-field="${key}" value="${escapeHTML(papRenfoDoseValue(item,key))}" placeholder="${placeholder}" aria-label="${label} en secondes" title="${mode==='iso'?'Durée de tenue en secondes.':'Temps du mouvement seul, hors maintien. Si vide, estimation temporelle, pas de consigne de tempo.'}"><span>s</span></label></div></div>`;
+    const repetitionsRenseignees=[d.reps,d.rightReps,d.leftReps].some(value=>String(value??'').trim()!==''&&Number(value)>0);
+    const estimationActive=mode!=='iso'&&!legacy&&repetitionsRenseignees;
+    const hint=mode!=='iso'&&legacy?'ancienne durée / série conservée : '+d.workDuration+' s':'';
+    const estimateHint=estimationActive?' <span class="pv-dose-estimate">(estimation de calcul : '+PAP_RENFO_ESTIMATED_REP_SECONDS+' s, non prescrite)</span>':'';
+    const control=mode==='iso'
+      ?`<input id="papRenfoDose-${index}-${key}" type="number" min="1" step="1" data-pap-dose-index="${index}" data-pap-dose-field="${key}" value="${escapeHTML(papRenfoDoseValue(item,key))}" placeholder="—" aria-label="${label} en secondes" title="Durée de tenue en secondes.">`
+      :`<select id="papRenfoDose-${index}-${key}" data-pap-dose-index="${index}" data-pap-dose-field="${key}" aria-label="${label} en secondes" title="Temps du mouvement seul, hors maintien. Si vide, l'estimation temporelle n'est pas enregistrée comme prescription.">${papRenfoRepDurationOptions(papRenfoDoseValue(item,key))}</select>`;
+    return `<div class="pv-field"><label for="papRenfoDose-${index}-${key}">${label}${papRenfoDoseHelp(item,key)}${hint?' <span class="pv-dose-estimate">('+escapeHTML(hint)+')</span>':''}${estimateHint}</label><div class="pv-dose-time pv-dose-unit"><label>${control}<span>s</span></label></div></div>`;
   }
   function papRenfoExerciseMeta(item,ex,session=currentSession(),compact=false){
     const d=papRenfoDoseOf(item),mode=papRenfoDoseMode(item),values=[];
     const quick=compact?papRenfoQuickDoseFields(item):[];
     const has=k=>String(d[k]??'').trim()!==''&&d[k]!=='-1';
-    if(!papRenfoDoseEnchaine(session)&&has('series'))values.push(`${d.series} ${Number(d.series)===1?'série':'séries'}`);
+    if(papRenfoDoseSuccessif(session)&&has('series'))values.push(`${d.series} ${Number(d.series)===1?'série':'séries'}`);
     const side=papRenfoSideEnabled(item)?(papRenfoDoseValue(item,'side')||'Les deux'):'';
     if(side==='Les deux'&&d.perSide===true){
-      if(mode!=='iso'&&papRenfoDoseReps(mode))values.push(`D : ${d.rightReps||'—'} / G : ${d.leftReps||'—'} rép.`);
+      if(papRenfoDoseReps(mode))values.push(`D : ${d.rightReps||'—'} / G : ${d.leftReps||'—'} ${mode==='iso_repete'?'maintiens':'rép.'}`);
       if(papRenfoDoseHold(mode))values.push(`D : ${d.rightHold||'—'} / G : ${d.leftHold||'—'} s de tenue`);
     }else{
-      if(mode!=='iso'&&papRenfoDoseReps(mode)&&has('reps')&&!quick.includes('reps'))values.push(`${d.reps} rép.`);
-      if(papRenfoDoseHold(mode)&&has('hold')&&!quick.includes('hold'))values.push(`${d.hold} s de tenue${papRenfoMaintienRepete(mode)?'/rép.':''}`);
+      if(papRenfoDoseReps(mode)&&has('reps')&&!quick.includes('reps'))values.push(`${d.reps} ${mode==='iso_repete'?'maintiens':'rép.'}`);
+      if(papRenfoDoseHold(mode)&&has('hold')&&!quick.includes('hold'))values.push(`${d.hold} s de tenue${mode==='iso_repete'?'/maintien':papRenfoMaintienRepete(mode)?'/rép.':''}`);
     }
     if((mode==='dyn'||mode==='dyn_maintien')&&has('repDuration'))values.push(`${d.repDuration} s/rép.${mode==='dyn_maintien'?' hors maintien':''}`);
     else if(mode==='dyn'&&!Object.hasOwn(d,'repDuration')&&has('workDuration'))values.push(`${d.workDuration} s/série (ancienne saisie)`);
-    if(mode==='dyn_duree'&&has('timedDuration'))values.push(quick.includes('timedDuration')?'durée/série, pauses comprises':`${d.timedDuration} s/série, pauses comprises`);
-    if(mode!=='iso'&&(papRenfoDoseReps(mode)||mode==='dyn_duree')&&has('restReps'))values.push(`repos/rép. ${d.restReps} s${mode==='dyn_duree'?' (compris dans la durée)':''}`);
-    if(!papRenfoDoseEnchaine(session)&&Number(d.series)>1&&has('rest'))values.push(`repos ${d.rest} s`);
+    const baseDuration=papRenfoDoseValue(item,'baseDuration');
+    if(papRenfoModeDureeBase(mode)&&baseDuration!=='')values.push(quick.includes('baseDuration')?'durée de base':`${baseDuration} s de dose de base`);
+    if((mode==='dyn'||papRenfoMaintienRepete(mode))&&has('restReps'))values.push(`${mode==='iso_repete'?'récupération/maintien':'repos/rép.'} ${d.restReps} s (ajouté)`);
+    if(papRenfoDoseSuccessif(session)&&Number(d.series)>1&&has('rest'))values.push(`récup. post-ex. ${d.rest} s`);
     if(session?.exercices.indexOf(item)<session?.exercices.length-1&&has('restAfter'))values.push(`transition spécifique ${d.restAfter} s`);
     if(side)values.push(side==='Les deux'?'deux côtés':`côté : ${side}`);
-    if(mode!=='dyn_duree'&&side==='Les deux'&&has('timeSides'))values.push(d.timeSides==='each'?'successivement':'simultanés / total');
+    if(!['dyn_duree','dyn_duree_reps'].includes(mode)&&side==='Les deux'&&has('timeSides'))values.push(d.timeSides==='each'?'successivement':'simultanés / total');
     if(has('load'))values.push(`résistance : ${d.load}${has('loadDetail')?' ('+d.loadDetail+')':''}`);
     return [regionName[ex.region]||ex.region||'Zone à préciser',values.join(' · ')||(compact&&quick.some(has)?'':'Dosage facultatif non renseigné')].filter(Boolean).join(' · ');
   }
   function papRenfoQuickDoseFields(item){
-    if(papRenfoDoseMode(item)==='dyn_duree')return ['timedDuration'];
+    if(papRenfoModeDureeBase(papRenfoDoseMode(item))&&!papRenfoDoseReps(papRenfoDoseMode(item)))return ['baseDuration'];
     if(papRenfoSideEnabled(item)&&papRenfoDoseOf(item).perSide===true&&(papRenfoDoseValue(item,'side')||'Les deux')==='Les deux')return [];
-    const mode=papRenfoDoseMode(item);return [...(papRenfoDoseReps(mode)?['reps']:[]),...(papRenfoDoseHold(mode)?['hold']:[])];
+    const mode=papRenfoDoseMode(item);return [...(papRenfoModeDureeBase(mode)?['baseDuration']:[]),...(papRenfoDoseReps(mode)?['reps']:[]),...(papRenfoDoseHold(mode)?['hold']:[])];
   }
   function renderPapRenfoQuickDose(item,index,ex){
     const keys=papRenfoQuickDoseFields(item);
     if(!keys.length)return '<span class="pv-dose-quick">D/G dans Adapter</span>';
-    return keys.map(key=>{const label=key==='hold'?'Tenue':key==='timedDuration'?'Durée':'Rép.';return `<label class="pv-dose-quick"><span>${label}</span><input type="number" min="0" step="1" data-pap-dose-index="${index}" data-pap-dose-field="${key}" data-pap-quick-dose="1" aria-label="${label} — ${escapeHTML(ex.name)}" value="${escapeHTML(papRenfoDoseValue(item,key))}" placeholder="—">${['hold','timedDuration'].includes(key)?'<span>s</span>':''}</label>`;}).join('');
+    const mode=papRenfoDoseMode(item);
+    return keys.map(key=>{const label=key==='baseDuration'?'Durée':key==='hold'?'Maintien':mode==='iso_repete'?'Maintiens':'Rép.';return `<label class="pv-dose-quick"><span>${label}</span><input type="number" min="0" step="1" data-pap-dose-index="${index}" data-pap-dose-field="${key}" data-pap-quick-dose="1" aria-label="${label} — ${escapeHTML(ex.name)}" value="${escapeHTML(papRenfoDoseValue(item,key))}" placeholder="—">${['baseDuration','hold'].includes(key)?'<span>s</span>':''}</label>`;}).join('');
   }
   function renderPapRenfoExerciseTime(item,index,key,label){
     const [minutes,seconds]=papRenfoSecondsToParts(papRenfoDoseValue(item,key));
@@ -21184,41 +21320,40 @@ function initPapRenfoSynthesis() {
   }
   function renderPapRenfoDoseEditor(item,index,ex){
     const mode=papRenfoDoseMode(item),dosage=papRenfoDoseOf(item);
+    const dynamiqueSimple=['dyn','dyn_duree','dyn_duree_reps'].includes(mode);
     const load=papRenfoDoseValue(item,'load');
     const option=(value,label,selected)=>`<option value="${escapeHTML(value)}"${selected===value?' selected':''}>${escapeHTML(label)}</option>`;
     const sideEnabled=papRenfoSideEnabled(item);
     const side=papRenfoDoseValue(item,'side')||'Les deux';
     const perSide=dosage.perSide===true;
-    const splitMaintien=(papRenfoMaintienRepete(mode)||mode==='iso')&&sideEnabled&&side==='Les deux'&&perSide;
+    const splitMaintien=papRenfoMaintienRepete(mode)&&sideEnabled&&side==='Les deux'&&perSide;
     const variantes=papRenfoVariantesInitiales(item),session=currentSession();
     const variante=variantes.length>1?`<div class="pv-field pv-dose-wide pv-variant-initial" data-pap-progression-preparation><label for="papRenfoVariant-${index}">Variante de l’exercice</label><div class="pv-variant-line"><select id="papRenfoVariant-${index}" data-pap-variant-choice>${variantes.map(id=>`<option value="${escapeHTML(id)}"${id===item.id?' selected':''}${id!==item.id&&exerciseSelected(session).some(e=>e.id===id)?' disabled':''}>${escapeHTML(catalogById.get(id)?.name||id)}</option>`).join('')}</select><button type="button" class="pv-dose-action" data-pap-variant-apply data-seance="${escapeHTML(session.id)}" data-occurrence="${escapeHTML(item.occurrenceId)}" data-source="${escapeHTML(item.id)}" disabled>Changer la variante</button></div><small>Dosages conservés, à réexaminer pour la variante choisie.</small><span role="status" data-pap-variant-status></span></div>`:'';
     const autorisation=papRenfoAutorisationVariante(session,item),a=autorisation.autorisation;
     const alternatives=variantes.filter(id=>id!==item.id&&!exerciseSelected(session).some(e=>e.id===id));
     const choixAutorise=alternatives.includes(a?.idCible)?a.idCible:'';
     const blocAutorisation=alternatives.length||autorisation.etat!=='absente'?`<details class="pv-field pv-dose-wide pv-variant-authorisation" data-pap-progression-preparation${autorisation.etat!=='absente'?' open':''}><summary>Évolution conditionnelle de la variante (facultatif)${autorisation.etat!=='absente'?' — '+(autorisation.etat==='a_reexaminer'?'À réexaminer':'Renseignée'):''}</summary>${autorisation.etat==='a_reexaminer'?`<small>Autorisation précédente : ${escapeHTML(catalogById.get(a?.idDepart)?.name||a?.idDepart||'—')} → ${escapeHTML(catalogById.get(a?.idCible)?.name||a?.idCible||'—')}. Réexaminer ou effacer explicitement.</small>`:''}<div class="pv-variant-line"><label for="papRenfoAlt-${index}">Variante alternative</label><select id="papRenfoAlt-${index}" data-pap-variant-alt><option value="">Choisir…</option>${alternatives.map(id=>option(id,catalogById.get(id)?.name||id,choixAutorise)).join('')}</select></div><label for="papRenfoAltCond-${index}">Conditions du changement</label><textarea id="papRenfoAltCond-${index}" rows="2" data-pap-variant-conditions>${escapeHTML(a?.conditions||'')}</textarea><label for="papRenfoAltDose-${index}">Consignes de dosage pour cette variante</label><textarea id="papRenfoAltDose-${index}" rows="2" data-pap-variant-dose>${escapeHTML(a?.dosage||'')}</textarea><div class="pv-variant-line"><button type="button" class="pv-dose-action" data-pap-variant-authorize="save" data-seance="${escapeHTML(session.id)}" data-occurrence="${escapeHTML(item.occurrenceId)}" data-source="${escapeHTML(item.id)}"${alternatives.length?'':' disabled'}>Enregistrer l’autorisation</button>${autorisation.etat!=='absente'?`<button type="button" class="pv-dose-action" data-pap-variant-authorize="delete" data-seance="${escapeHTML(session.id)}" data-occurrence="${escapeHTML(item.occurrenceId)}" data-source="${escapeHTML(item.id)}">Effacer</button>`:''}</div><small>Ne change pas l’exercice initial ni son dosage. Aucun déclenchement automatique.</small><span role="status" data-pap-variant-auth-status></span></details>`:'';
-    return `${variante}${blocAutorisation}<div class="pv-field"><label for="papRenfoMode-${index}">Exécution</label><select id="papRenfoMode-${index}" data-pap-dose-index="${index}" data-pap-dose-field="mode"><option value="dyn"${['dyn','dyn_duree'].includes(mode)?' selected':''}>Dynamique</option><option value="iso_repete"${['iso','iso_repete'].includes(mode)?' selected':''}>Statique</option><option value="dyn_maintien"${mode==='dyn_maintien'?' selected':''}>Dynamique avec maintien</option></select></div>
+    return `${variante}${blocAutorisation}<div class="pv-field"><label for="papRenfoMode-${index}">Exécution</label><select id="papRenfoMode-${index}" data-pap-dose-index="${index}" data-pap-dose-field="mode"><option value="dyn"${['dyn','dyn_duree','dyn_duree_reps'].includes(mode)?' selected':''}>Dynamique</option><option value="iso"${mode==='iso'?' selected':''}>Statique</option>${mode==='iso_repete'?'<option value="iso_repete" selected>Statique — ancien maintien répété</option>':''}<option value="dyn_maintien"${mode==='dyn_maintien'?' selected':''}>Dynamique avec maintien</option></select></div>
       <div class="pv-field"><label>Résistance / assistance</label><select data-pap-dose-index="${index}" data-pap-dose-field="load">${option('','Non précisée',load)}${option('Poids du corps','Poids du corps',load)}${option('Élastique','Élastique',load)}${option('Charge / lest','Charge / lest',load)}${option('Machine','Machine',load)}${option('Assistance','Assistance',load)}${option('Autre','Autre',load)}</select></div>
-      ${papRenfoDoseField(item,index,'loadDetail','Précision (charge, bande, appui…)','text')}
-      ${papRenfoDoseField(item,index,'effort','Effort / tempo','text')}
-      ${papRenfoDoseEnchaine(session)?'':papRenfoDoseField(item,index,'series','Séries / exercice')}
-      ${['dyn','dyn_duree'].includes(mode)?`<div class="pv-field"><label>Dosage dynamique</label><select data-pap-dose-index="${index}" data-pap-dose-field="basis">${option('duration','En durée',mode==='dyn_duree'?'duration':'reps')}${option('reps','En répétitions',mode==='dyn_duree'?'duration':'reps')}</select></div>`:''}
-      ${mode==='dyn_duree'?papRenfoDoseField(item,index,'timedDuration','Durée / série (s)'):''}
-      ${mode==='dyn_duree'?'<small class="pv-dose-wide">Durée totale chronométrée, tous côtés et pauses entre répétitions compris. Aucun nombre de répétitions déduit.</small>':''}
-      ${papRenfoDoseReps(mode)&&!splitMaintien?papRenfoDoseField(item,index,'reps','Répétitions'):'<div class="pv-dose-spacer" aria-hidden="true"></div>'}
+      ${papRenfoDoseField(item,index,'loadDetail','Préciser (charge, matériel…)','text')}
+      ${papRenfoDoseSuccessif(session)?papRenfoDoseField(item,index,'series','Séries / exercice'):''}
+      ${dynamiqueSimple?`<div class="pv-field"><label>Dosage dynamique</label><select data-pap-dose-index="${index}" data-pap-dose-field="basis">${option('duration','Durée seule',mode==='dyn_duree'?'duration':mode==='dyn_duree_reps'?'duration_reps':'reps')}${option('reps','Répétitions seules',mode==='dyn_duree'?'duration':mode==='dyn_duree_reps'?'duration_reps':'reps')}${option('duration_reps','Durée + répétitions',mode==='dyn_duree'?'duration':mode==='dyn_duree_reps'?'duration_reps':'reps')}</select></div>`:''}
+      ${dynamiqueSimple?papRenfoDoseField(item,index,'baseDuration','Durée dose base (s)','number',!papRenfoModeDureeBase(mode)):papRenfoModeDureeBase(mode)?papRenfoDoseField(item,index,'baseDuration','Durée dose base (s)'):''}
+      ${dynamiqueSimple?papRenfoDoseField(item,index,'reps','Répétitions','number',!papRenfoModeRepetitionsDynamiques(mode)):papRenfoDoseReps(mode)&&!splitMaintien?papRenfoDoseField(item,index,'reps',mode==='iso_repete'?'Nombre de maintiens (ancien dosage)':'Répétitions'):'<div class="pv-dose-spacer" aria-hidden="true"></div>'}
+      ${dynamiqueSimple?`<small class="pv-dose-wide">${mode==='dyn_duree'?'Les répétitions ne sont pas comptabilisées.':mode==='dyn'?'La durée de la dose de base n’est pas comptabilisée.':'Les répétitions sont à réaliser pendant la durée indiquée.'}</small>`:papRenfoModeDureeBase(mode)?`<small class="pv-dose-wide">Durée du maintien réalisé lors d’un passage.</small>`:''}
       ${papRenfoDoseHold(mode)&&!splitMaintien?renderPapRenfoUnitDuration(item,index,'iso'):''}
       ${mode==='dyn'||mode==='dyn_maintien'?renderPapRenfoUnitDuration(item,index,mode):''}
-      ${papRenfoDoseField(item,index,'restReps','Repos entre rép. (s)')}
-      ${mode==='iso'&&enProgressif()?'<small class="pv-dose-wide">Tenue unique historique : renseigner les répétitions en Détaillée pour modifier leur cible.</small>':''}
-      ${papRenfoDoseEnchaine(session)?'':renderPapRenfoExerciseTime(item,index,'rest','Repos entre séries')}
-      ${renderPapRenfoExerciseTime(item,index,'restAfter','Transition spécifique après cet exercice')}
+      ${mode==='dyn'||papRenfoMaintienRepete(mode)?papRenfoDoseField(item,index,'restReps',mode==='iso_repete'?'Récupération entre maintiens (s)':'Récup. entre rép. (s)'):''}
+      ${['classique',PAP_RENFO_CIRCUIT_ENCHAINE].includes(session?.organisation?.format)?renderPapRenfoExerciseTime(item,index,'restAfter','Transition spécifique après cet exercice'):''}
+      ${papRenfoDoseSuccessif(session)?renderPapRenfoExerciseTime(item,index,'rest','Récup. post-ex.') :''}
       ${sideEnabled?`<div class="pv-field"><label>Côté(s)</label><select data-pap-dose-index="${index}" data-pap-dose-field="side">${['Les deux','Droit','Gauche','Alterné'].map(v=>option(v,v==='Alterné'?(papRenfoDoseReps(mode)?'Alterné (répétitions au total)':'Alterné (tenue totale)'):v,side)).join('')}</select></div>`:''}
-      ${mode!=='dyn_duree'&&sideEnabled&&side==='Les deux'?`<div class="pv-field"><label>Réalisation des deux côtés</label><select data-pap-dose-index="${index}" data-pap-dose-field="timeSides">${option('',papRenfoTimeSides(item)==='each'?'Estimation : par côté, successivement':'À préciser',dosage.timeSides||'')}${option('total',perSide?'Simultanés (départ commun)':papRenfoDoseReps(mode)?'Répétitions comptées pour les deux côtés':'Tenue totale des deux côtés',dosage.timeSides||'')}${option('each',perSide?'Successifs':papRenfoDoseReps(mode)?'Répétitions par côté, successivement':'Même tenue par côté, successivement',dosage.timeSides||'')}</select></div>`:''}
-      ${mode!=='dyn_duree'&&sideEnabled&&side==='Les deux'?`<label class="pv-dose-per-side pv-dose-wide"><input type="checkbox" data-pap-dose-index="${index}" data-pap-dose-field="perSide" ${perSide?'checked':''}> Distinguer les dosages côté droit / gauche</label>`:''}
-      ${mode!=='dyn_duree'&&sideEnabled&&side==='Les deux'&&perSide?`${papRenfoDoseHold(mode)?papRenfoDoseField(item,index,'rightHold','Tenue droite (s)')+papRenfoDoseField(item,index,'leftHold','Tenue gauche (s)'):''}${papRenfoDoseReps(mode)?papRenfoDoseField(item,index,'rightReps','Répétitions côté droit')+papRenfoDoseField(item,index,'leftReps','Répétitions côté gauche'):''}`:''}
+      ${!['dyn_duree','dyn_duree_reps'].includes(mode)&&sideEnabled&&side==='Les deux'?`<div class="pv-field"><label>Réalisation des deux côtés</label><select data-pap-dose-index="${index}" data-pap-dose-field="timeSides">${option('',papRenfoTimeSides(item)==='each'?'Estimation : par côté, successivement':'À préciser',dosage.timeSides||'')}${option('total',perSide?'Simultanés (départ commun)':papRenfoDoseReps(mode)?'Répétitions comptées pour les deux côtés':'Durée totale des deux côtés',dosage.timeSides||'')}${option('each',perSide?'Successifs':papRenfoDoseReps(mode)?'Répétitions par côté, successivement':'Même durée par côté, successivement',dosage.timeSides||'')}</select></div>`:''}
+      ${!['dyn_duree','dyn_duree_reps'].includes(mode)&&sideEnabled&&side==='Les deux'&&papRenfoMaintienRepete(mode)?`<label class="pv-dose-per-side pv-dose-wide"><input type="checkbox" data-pap-dose-index="${index}" data-pap-dose-field="perSide" ${perSide?'checked':''}> Distinguer les dosages côté droit / gauche</label>`:''}
+      ${!['dyn_duree','dyn_duree_reps'].includes(mode)&&sideEnabled&&side==='Les deux'&&perSide&&papRenfoMaintienRepete(mode)?`${papRenfoDoseHold(mode)?papRenfoDoseField(item,index,'rightHold','Tenue droite (s)')+papRenfoDoseField(item,index,'leftHold','Tenue gauche (s)'):''}${papRenfoDoseReps(mode)?papRenfoDoseField(item,index,'rightReps',mode==='iso_repete'?'Maintiens côté droit':'Répétitions côté droit')+papRenfoDoseField(item,index,'leftReps',mode==='iso_repete'?'Maintiens côté gauche':'Répétitions côté gauche'):''}`:''}
       <div class="pv-field pv-dose-wide"><label for="papRenfoNote-${index}">Consignes / adaptations</label><textarea id="papRenfoNote-${index}" rows="2" data-pap-dose-index="${index}" data-pap-dose-field="note" placeholder="Précisions facultatives…">${escapeHTML(papRenfoDoseValue(item,'note'))}</textarea></div>
       <div class="pv-dose-wide pv-dose-toolbar pv-renfo-exercise-footer"><p class="pv-exercise-note pv-renfo-variant-note">Variantes à examiner : ${escapeHTML(ex.variants||'À préciser')}. À valider par le médecin.</p><div class="pv-renfo-exercise-actions"><button type="button" class="pv-dose-action" data-pap-use-common="${index}" title="Actualiser les valeurs reprises du dosage commun et compléter les champs vides ; conserver les adaptations personnelles.">Appliquer le dosage commun</button><label class="pv-dose-per-side"><input type="checkbox" data-pap-overwrite-common> Remplacer les valeurs déjà renseignées</label></div></div>
       ${papRenfoDoseEnchaine(session)&&['series','rest'].some(k=>String(dosage[k]??'').trim()!=='')?`<p class="pv-exercise-note pv-dose-wide">Ancien dosage individuel conservé, inactif dans ce circuit : ${escapeHTML(dosage.series??'—')} série(s), repos ${escapeHTML(dosage.rest??'—')} s. Les séries et leur repos relèvent du tour.</p>`:''}
-      ${(papRenfoMaintienRepete(mode)||mode==='dyn_duree')&&String(dosage.workDuration??'').trim()!==''?`<p class="pv-exercise-note pv-dose-wide">Ancienne durée par série conservée, non utilisée : ${escapeHTML(dosage.workDuration)} s.</p>`:''}
+      ${(papRenfoMaintienRepete(mode)||['dyn_duree','dyn_duree_reps'].includes(mode))&&String(dosage.workDuration??'').trim()!==''?`<p class="pv-exercise-note pv-dose-wide">Ancienne durée par série conservée, non utilisée : ${escapeHTML(dosage.workDuration)} s.</p>`:''}
       `;
   }
   function papRenfoSecondsToParts(value){
@@ -21243,30 +21378,94 @@ function initPapRenfoSynthesis() {
       group.querySelector('[data-pap-time-part="sec"]').value=s;
     });
   }
+  function papRenfoArbitrageDynamiqueCommunRequis(session){
+    const etat=papRenfoEtatDosageDynamiqueCommun(session?.dosageCommun||{});
+    return etat.ambigu&&(session?.exercices||[]).some(item=>['dyn','dyn_duree','dyn_duree_reps'].includes(papRenfoModeDose(item)));
+  }
+  function papRenfoSyncCommonDynamicBasis(session=currentSession()){
+    const common=session?.dosageCommun||{},etat=papRenfoEtatDosageDynamiqueCommun(common);
+    const select=$('papRenfoCommonDynamicBasis');
+    if(!select)return etat;
+    const coexistence=etat.duree&&etat.repetitions,requis=etat.ambigu;
+    select.disabled=!coexistence;
+    select.querySelector('option[value="duration"]').disabled=coexistence;
+    select.value=etat.choix;
+    select.toggleAttribute('data-pap-correction-manquante',requis);
+    select.setAttribute('aria-invalid',String(requis));
+    const repetitionsSeules=etat.mode==='dyn';
+    $('papRenfoCommonRepDurationWrap').hidden=!repetitionsSeules;
+    $('papRenfoCommonRestRepsWrap').hidden=!repetitionsSeules;
+    return etat;
+  }
+  function papRenfoConfigurerOrganisationUX(session){
+    const org=session?.organisation||{},successif=org.format==='classique',enchainee=papRenfoDoseEnchaine(session),choisie=successif||enchainee;
+    const plusieursCycles=successif&&Number.isSafeInteger(Number(org.cycles??1))&&Number(org.cycles??1)>1;
+    const plusieursTours=enchainee&&Number.isSafeInteger(Number(org.rounds))&&Number(org.rounds)>1;
+    const structureRow=$('papRenfoStructureRow'),doseRow=$('papRenfoDoseValuesRow'),recoveryRow=$('papRenfoRecoveryRow');
+    const roundsWrap=$('papRenfoRoundsWrap'),cyclesWrap=$('papRenfoCyclesWrap');
+    const commonSeriesWrap=$('papRenfoCommonSeriesWrap'),circuitSeriesWrap=$('papRenfoCircuitSeriesWrap');
+    const roundsInput=$('papRenfoDoseRounds'),commonSeriesInput=$('papRenfoCommonSeries');
+    const roundsLabel=roundsWrap.querySelector('label'),commonSeriesLabel=commonSeriesWrap.querySelector('label');
+    if(roundsLabel.firstChild?.nodeType===Node.TEXT_NODE)roundsLabel.firstChild.nodeValue=enchainee?'Tours de circuit':'Tours / cycles';
+    if(commonSeriesLabel.firstChild?.nodeType===Node.TEXT_NODE)commonSeriesLabel.firstChild.nodeValue=successif?'Séries / exercice':'Séries';
+    roundsInput.disabled=!enchainee;roundsInput.title=enchainee?'':'Choisir d’abord une organisation.';
+    commonSeriesInput.disabled=!successif;commonSeriesInput.title=successif?'':'Choisir d’abord une organisation.';
+    const restRoundsWrap=$('papRenfoRestRoundsWrap'),restCyclesWrap=$('papRenfoRestCyclesWrap');
+    const restSeriesWrap=$('papRenfoRestSeriesWrap'),restSeries=restSeriesWrap.querySelector('[data-pap-time]');
+    const restSeriesLabel=$('papRenfoRestSeriesLabel');
+    const labelText=enchainee?'Repos entre séries ':'Récup. post-ex. ';
+    if(restSeriesLabel.firstChild?.nodeType===Node.TEXT_NODE)restSeriesLabel.firstChild.nodeValue=labelText;
+    const restAssist=restSeriesLabel.querySelector('.pv-assist');if(restAssist)restAssist.setAttribute('aria-label',enchainee?'Aide sur le repos entre séries':'Aide sur la récupération post-exercice');
+    restSeries.dataset.papTime=enchainee?'restSeries':'rest';restSeries.dataset.papTimeKind=enchainee?'organisation':'common';
+    for(const input of restSeries.querySelectorAll('input'))input.setAttribute('aria-label',(enchainee?'Repos entre séries ':'Récupération post-exercice ')+(input.dataset.papTimePart==='min'?'minutes':'secondes'));
+    const restExWrap=$('papRenfoRestExWrap');
+    const restRepsWrap=$('papRenfoCommonRestRepsWrap');
+    roundsWrap.hidden=successif;cyclesWrap.hidden=!successif;
+    commonSeriesWrap.hidden=enchainee;circuitSeriesWrap.hidden=!enchainee;
+    restRoundsWrap.hidden=!plusieursTours;restCyclesWrap.hidden=!plusieursCycles;restSeriesWrap.hidden=false;restExWrap.hidden=false;
+    $('papRenfoHelpRestSeries').textContent=enchainee
+      ?'Repos entre deux séries du circuit. Non ajouté après la dernière série d’un tour.'
+      :'Après chaque exécution de l’exercice, avant de le recommencer. Non ajoutée après la dernière exécution.';
+    if(successif){structureRow.append(cyclesWrap,commonSeriesWrap);recoveryRow.prepend(restExWrap,restSeriesWrap,restCyclesWrap);}
+    else if(enchainee){structureRow.append(roundsWrap,circuitSeriesWrap);recoveryRow.prepend(restExWrap,restSeriesWrap,restRoundsWrap);}
+    else{structureRow.append(roundsWrap,commonSeriesWrap);recoveryRow.prepend(restExWrap,restSeriesWrap);}
+    doseRow.append($('papRenfoCommonRepDurationWrap'),restRepsWrap);
+    return {successif,enchainee,choisie,plusieursCycles,plusieursTours};
+  }
   function renderPapRenfoSessionDose(){
     papRenfoCloseMenu();
     const session=currentSession();$('papRenfoDosePanel').hidden=!session||!detail.open;
     if(!session)return;
-    const common=session.dosageCommun||{},org=session.organisation||{},enchainee=papRenfoDoseEnchaine(session);
-    $('papRenfoCommonSeriesWrap').hidden=enchainee;$('papRenfoCircuitSeriesWrap').hidden=!enchainee;
-    const rest=$('papRenfoDosePanel').querySelector('[data-pap-time="rest"],[data-pap-time="restSeries"]');
-    rest.dataset.papTime=enchainee?'restSeries':'rest';rest.dataset.papTimeKind=enchainee?'organisation':'common';
-    $('papRenfoDosePanel').querySelectorAll('[data-pap-common]').forEach(input=>input.value=common[input.dataset.papCommon]??'');
+    const common=session.dosageCommun||{},org=session.organisation||{};
+    const {successif,enchainee}=papRenfoConfigurerOrganisationUX(session);
+    $('papRenfoDosePanel').querySelectorAll('[data-pap-common]').forEach(input=>{
+      const value=common[input.dataset.papCommon]??'';
+      if(input.dataset.papCommon==='repDuration')papRenfoSyncRepDurationSelect(input,value);
+      else input.value=value;
+    });
+    papRenfoSyncCommonDynamicBasis(session);
+    const legacyCommon=$('papRenfoLegacyCommonDose');
+    const legacyCommonValues=[['dynamique',common.timedDuration],['statique',common.hold]]
+      .filter(([,value])=>String(value??'').trim()!=='');
+    const hasCanonicalCommon=String(common.baseDuration??'').trim()!=='';
+    legacyCommon.hidden=hasCanonicalCommon||legacyCommonValues.length===0;
+    legacyCommon.textContent=legacyCommon.hidden?'':`Ancien dosage commun conservé (${legacyCommonValues.map(([type,value])=>`${type} : ${value} s`).join(' ; ')}), mais non réappliqué automatiquement. Saisir une durée de dose de base pour utiliser le nouveau gabarit commun.`;
     // Compatibilité de lecture uniquement : jamais un choix pour une nouvelle prescription.
     const formatSelect=$('papRenfoDoseFormat');
     let ancienFormat=formatSelect.querySelector('option[value="circuit"]');
     if(org.format==='circuit'){
       if(!ancienFormat){ancienFormat=document.createElement('option');ancienFormat.value='circuit';ancienFormat.disabled=true;ancienFormat.textContent='Ancienne organisation (à réexaminer)';formatSelect.append(ancienFormat);}
     }else ancienFormat?.remove();
-    $('papRenfoDosePanel').querySelectorAll('[data-pap-organisation]').forEach(input=>input.value=org[input.dataset.papOrganisation]??'');
+    $('papRenfoDosePanel').querySelectorAll('[data-pap-organisation]').forEach(input=>{
+      const key=input.dataset.papOrganisation;
+      input.value=key==='cycles'&&org.format==='classique'&&!Object.hasOwn(org,'cycles')?'1':org[key]??'';
+    });
     const level=org.niveau||'';
-    $('papRenfoDosePanel').querySelectorAll('[data-pap-dose-level]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.papDoseLevel===level)));
+    $('papRenfoDoseLevel').value=level;
     $('papRenfoDoseLevelInfo').textContent=level==='decouverte'
-      ?'Découverte : repères illustratifs 1 série et 15 s de tenue. Nombre de répétitions et durée choisis par le médecin. Pour les nouveaux exercices dynamiques, saisie en durée proposée ; choix modifiable. Dosage commun appliqué seulement sur demande.'
+      ?'Découverte : repères illustratifs 1 série et 15 s de dose de base. Pour un dynamique, choisir durée, répétitions ou les deux ; pour un statique, renseigner la durée. Dosage commun appliqué seulement sur demande.'
       :level?'Modèle '+(level==='avance'?'Avancé':'Intermédiaire')+' : aucun dosage préétabli ; les paramètres sont choisis par le médecin.'
       :'Aucun modèle imposé. Un niveau peut être choisi volontairement ; ne remplace pas les valeurs des exercices.';
-    const circuit=papRenfoEstCircuit(org.format);
-    $('papRenfoRoundsWrap').hidden=!circuit;$('papRenfoRestRoundsWrap').hidden=!circuit;
     papRenfoUpdateTimeGroups(session);
     $('papRenfoDoseStatus').textContent='';
     progressionRapide?.refresh();
@@ -21286,8 +21485,6 @@ function initPapRenfoSynthesis() {
     if(!session||!selected[index]||!papRenfoDoseFields.includes(field))return;
     const next=selected.map((item,i)=>{
       if(i!==index)return item;
-      const activation=papRenfoDoseMode(item)==='iso'&&['reps','rightReps','leftReps','restReps'].includes(field)&&String(value).trim()!=='';
-      if(activation)item=papRenfoActiverStatiqueRepete(item);
       const dosage={...(item.dosage||{}),[field]:value},provenance={...(item.dosageCommunApplique||{})};
       if(['mode','side','perSide'].includes(field)&&item.dosage?.[field]!==value)delete dosage.timeSides;
       if(field==='mode'&&value==='dyn'&&!Object.hasOwn(dosage,'repDuration'))dosage.repDuration='';
@@ -21302,7 +21499,13 @@ function initPapRenfoSynthesis() {
   }
   function papRenfoWriteCommon(field,value){
     const session=currentSession();if(!session)return;
-    papRenfoChangeDose({dosageCommun:{...(session.dosageCommun||{}),[field]:value}});
+    const next={...(session.dosageCommun||{}),[field]:value};
+    const etat=papRenfoEtatDosageDynamiqueCommun(next);
+    if(etat.duree&&etat.repetitions){
+      if(!['reps','duration_reps'].includes(next.dynamicBasis))next.dynamicBasis='';
+    }else delete next.dynamicBasis;
+    papRenfoChangeDose({dosageCommun:next});
+    papRenfoSyncCommonDynamicBasis(currentSession());
   }
   function papRenfoWriteOrganisation(field,value){
     const session=currentSession();if(!session)return;
@@ -21431,7 +21634,7 @@ function initPapRenfoSynthesis() {
     // Nouveau choix d'exercice : type d'exécution du catalogue, jamais de dose imposée.
     // Découverte propose le chronomètre par défaut sans changer les exercices existants.
     const deja=new Set(exerciseSelected(session).map(e=>e.id));
-    next=next.map(e=>deja.has(e.id)||e.dosage?e:{...e,dosage:{mode:papRenfoStaticExercises.has(e.id)?'iso_repete':session.organisation?.niveau==='decouverte'?'dyn_duree':'dyn'}});
+    next=next.map(e=>deja.has(e.id)||e.dosage?e:{...e,dosage:{mode:papRenfoStaticExercises.has(e.id)?'iso':session.organisation?.niveau==='decouverte'?'dyn_duree':'dyn'}});
     const programmeType=papRenfoSelectionProvenance(session,next,mode);
     const retainedIds=new Set(next.map(item=>item.id));
     for(const item of exerciseSelected(session))if(!retainedIds.has(item.id))papRenfoExpandedDoses.delete(`${session.id}:${item.id}`);
@@ -21564,7 +21767,17 @@ function initPapRenfoSynthesis() {
     if(enProgressif())return;
     const el=event.target;
     if(el.dataset.papCommon){papRenfoWriteCommon(el.dataset.papCommon,el.value);return;}
-    if(el.dataset.papOrganisation){if(el.dataset.papOrganisation!=='format')papRenfoWriteOrganisation(el.dataset.papOrganisation,el.value);return;}
+    if(el.dataset.papOrganisation){
+      if(el.dataset.papOrganisation!=='format'){
+        papRenfoWriteOrganisation(el.dataset.papOrganisation,el.value);
+        if(['rounds','cycles'].includes(el.dataset.papOrganisation)){
+          const org=currentSession()?.organisation||{};
+          $('papRenfoRestRoundsWrap').hidden=org.format!==PAP_RENFO_CIRCUIT_ENCHAINE||!(Number.isSafeInteger(Number(org.rounds))&&Number(org.rounds)>1);
+          $('papRenfoRestCyclesWrap').hidden=org.format!=='classique'||!(Number.isSafeInteger(Number(org.cycles))&&Number(org.cycles)>1);
+        }
+      }
+      return;
+    }
     const group=el.closest('[data-pap-time]');
     if(group){
       const value=papRenfoReadTime(group);
@@ -21581,29 +21794,26 @@ function initPapRenfoSynthesis() {
     if(old!==next){
       if(!['','classique',PAP_RENFO_CIRCUIT_ENCHAINE].includes(next)){event.target.value=old;return;}
       if(old&&(old==='circuit'||old===PAP_RENFO_CIRCUIT_ENCHAINE||next===PAP_RENFO_CIRCUIT_ENCHAINE)&&exerciseSelected(session).length&&!window.confirm('Changer l’organisation ? Les dosages historiques sont conservés ; vérifiez les séries et les repos actifs dans la nouvelle organisation.')){event.target.value=old;return;}
-      if(!old&&next===PAP_RENFO_CIRCUIT_ENCHAINE){
-        // Premier choix explicite : reprendre uniquement les valeurs déjà saisies,
-        // sans écraser un dosage de circuit conservé ni convertir les doses individuelles.
-        const organisation={...(session.organisation||{}),format:next},common=session.dosageCommun||{};
-        for(const [from,to,min] of [['series','series',1],['rest','restSeries',0]]){
-          const value=common[from];
-          if(String(organisation[to]??'').trim()===''&&String(value??'').trim()!==''&&Number.isSafeInteger(Number(value))&&Number(value)>=min)organisation[to]=String(value);
-        }
-        papRenfoChangeDose({organisation});
-      }else papRenfoWriteOrganisation('format',next);
+      // Le choix d'une organisation n'importe aucune valeur de l'autre : les
+      // séries et récupérations restent attachées à leur structure d'origine.
+      const organisation={...(session.organisation||{}),format:next};
+      // Le choix explicite d'une organisation crée sa première unité de parcours.
+      // L'absence de choix continue à ne produire aucune organisation.
+      if(next==='classique'&&!Object.hasOwn(organisation,'cycles'))organisation.cycles='1';
+      if(next===PAP_RENFO_CIRCUIT_ENCHAINE&&!Object.hasOwn(organisation,'rounds'))organisation.rounds='1';
+      papRenfoChangeDose({organisation});
     }
     renderPapRenfoSessionDose();renderExerciseLibrary();
   });
-  $('papRenfoDosePanel').addEventListener('click',event=>{
-    const button=event.target.closest('[data-pap-dose-level]');
-    if(!button)return;
+  $('papRenfoDoseLevel').addEventListener('change',event=>{
+    if(enProgressif())return;
     const session=currentSession();if(!session)return;
-    const level=button.dataset.papDoseLevel;
+    const level=event.target.value;
     papRenfoWriteOrganisation('niveau',level);
     if(level==='decouverte'){
       const common=session.dosageCommun||{};
       const next={...common};
-      for(const [key,val] of Object.entries({series:'1',hold:'15'}))if(!String(next[key]??'').trim())next[key]=val;
+      for(const [key,val] of Object.entries({series:'1',baseDuration:'15'}))if(!String(next[key]??'').trim())next[key]=val;
       papRenfoChangeDose({dosageCommun:next});
     }
     renderPapRenfoSessionDose();
@@ -21614,6 +21824,12 @@ function initPapRenfoSynthesis() {
   $('papRenfoApplyCommon').addEventListener('click',()=>{
     if(enProgressif()){if(host.classList.contains('pv-progression-active'))progressionRapide?.appliquerCollectifs();return;}
     const session=currentSession();if(!session)return;
+    if(papRenfoArbitrageDynamiqueCommunRequis(session)){
+      papRenfoSyncCommonDynamicBasis(session);
+      $('papRenfoDoseStatus').textContent='Choisir « Répétitions seules » ou « Durée + répétitions » avant d’appliquer le dosage commun aux exercices dynamiques.';
+      $('papRenfoCommonDynamicBasis').focus();
+      return;
+    }
     const p=papRenfoPreparerApplicationDosageCommun(session);
     if(p.change)papRenfoChangeDose({exercices:p.exercices});
     renderExerciseLibrary();
@@ -21706,10 +21922,9 @@ function initPapRenfoSynthesis() {
       if(enProgressif())return;
       const index=Number(event.target.dataset.papDoseIndex),item=exerciseSelected(currentSession())[index];if(!item)return;
       const old=papRenfoDoseMode(item),isBasis=event.target.dataset.papDoseField==='basis';
-      let next=isBasis?(event.target.value==='duration'?'dyn_duree':'dyn'):event.target.value;
-      if(!isBasis&&next==='dyn'&&old==='dyn_duree')next=old;
-      if(!isBasis&&next==='iso_repete'&&old==='iso')next=old;
-      if(!['dyn','dyn_duree','iso_repete','iso','dyn_maintien'].includes(next)){renderExerciseLibrary();return;}
+      let next=isBasis?(event.target.value==='duration'?'dyn_duree':event.target.value==='duration_reps'?'dyn_duree_reps':'dyn'):event.target.value;
+      if(!isBasis&&next==='dyn'&&['dyn','dyn_duree','dyn_duree_reps'].includes(old))next=old;
+      if(!['dyn','dyn_duree','dyn_duree_reps','iso_repete','iso','dyn_maintien'].includes(next)){renderExerciseLibrary();return;}
       if(old!==next&&!window.confirm('Changer le mode de dosage ou d’exécution ? Vérifiez les valeurs actives. Les autres dosages sont conservés sans conversion automatique.')){renderExerciseLibrary();return;}
       if(old!==next)papRenfoWriteDose(index,'mode',next);renderExerciseLibrary();
     }else if(event.target.dataset.papDoseField==='side')renderExerciseLibrary();
@@ -21718,6 +21933,12 @@ function initPapRenfoSynthesis() {
     const button=event.target.closest('[data-pap-use-common]');if(!button)return;
     const session=currentSession(),index=Number(button.dataset.papUseCommon);
     const selected=exerciseSelected(session),item=selected[index];if(!item)return;
+    if(['dyn','dyn_duree','dyn_duree_reps'].includes(papRenfoModeDose(item))&&papRenfoEtatDosageDynamiqueCommun(session.dosageCommun||{}).ambigu){
+      papRenfoSyncCommonDynamicBasis(session);
+      $('papRenfoDetailStatus').textContent='Choisir le mode de dosage dynamique commun avant de l’appliquer à cet exercice.';
+      $('papRenfoCommonDynamicBasis').focus();
+      return;
+    }
     const overwrite=button.closest('.pv-dose-editor')?.querySelector('[data-pap-overwrite-common]')?.checked===true;
     if(overwrite&&!window.confirm('Remplacer les valeurs renseignées de cet exercice et les rattacher au dosage commun ?'))return;
     const p=papRenfoPreparerApplicationDosageCommun(session,{occurrenceId:item.occurrenceId,remplacer:overwrite});
@@ -21728,7 +21949,7 @@ function initPapRenfoSynthesis() {
   $('papRenfoClearExerciseDoses').addEventListener('click',()=>{
     const session=currentSession();if(!session)return;
     const selected=exerciseSelected(session);
-    const keys=['series','reps','hold','timedDuration','workDuration','repDuration','restReps','rest','restAfter','rightReps','leftReps','rightHold','leftHold'];
+    const keys=['series','baseDuration','reps','hold','timedDuration','workDuration','repDuration','restReps','rest','restAfter','rightReps','leftReps','rightHold','leftHold'];
     if(!selected.some(item=>keys.some(key=>String(item.dosage?.[key]??'')!=='')))return;
     if(!window.confirm('Effacer les valeurs numériques individuelles de cette séance ? Les exercices, variantes et consignes restent conservés.'))return;
     papRenfoDosageAppliqueUI.delete(session.id);
@@ -21778,6 +21999,7 @@ function initPapRenfoSynthesis() {
       if(change)renderExerciseLibrary();
     }
     const fields=new Set();
+    if(papRenfoArbitrageDynamiqueCommunRequis(s))fields.add($('papRenfoCommonDynamicBasis'));
     for(const d of refs){
       const k=d.champ;if(!k)continue;
       if(d.occurrenceId){const row=[...$('papRenfoSelectedList').querySelectorAll('[data-pap-occurrence-id]')].find(x=>x.dataset.papOccurrenceId===d.occurrenceId);if(!row)continue;
@@ -21797,7 +22019,8 @@ function initPapRenfoSynthesis() {
     let projet=null,projection=null;if(!enProgressif()){const q=papRenfoPreparerApplicationDosageCommun(session);const copie=structuredClone(r);papRenfoTrouverSeance(copie,session.id).exercices=q.exercices;projet=papRenfoCalculDuree(copie,session.id);projection=q;}
     papAfficherDureeDirecte($('papRenfoLiveDuration'),enProgressif()?null:c,projet,papRenfoFormatDuration,projection);
     const names=messages=>messages.map(msg=>escapeHTML(msg.replace(/^Exercice (\d+)/,(_,i)=>{const e=exerciseSelected(session)[Number(i)-1];return e?(findExercise(e)?.name||e.nom||e.id):'Exercice '+i;})));
-    papRendreBilanTemporel({c,chosen,arbitrage,desired:positive(c.desired)?Math.round(Number(c.desired)*60):null,souhaiteeRetenue:papRenfoDureeSouhaiteeArbitreeRetenue(r,session.id,arbitrage),report,values:$('papRenfoDurationValues'),names,fmt:papRenfoFormatDuration,esc:escapeHTML,attr:'renfo'});
+    const successif=session.organisation?.format==='classique';
+    papRendreBilanTemporel({c,chosen,arbitrage,desired:positive(c.desired)?Math.round(Number(c.desired)*60):null,souhaiteeRetenue:papRenfoDureeSouhaiteeArbitreeRetenue(r,session.id,arbitrage),report,values:$('papRenfoDurationValues'),names,fmt:papRenfoFormatDuration,esc:escapeHTML,attr:'renfo',partLabels:successif?{series:'Récupérations post-exercice',rounds:'Récupérations entre cycles'}:{}});
     const common=$('papRenfoCommonSeries'),ids=new Set(manques.filter(d=>d.reference?.parametre==='exercice.series').map(d=>d.reference.occurrenceId));
     const communPossible=ids.size>1&&!enProgressif()&&!papRenfoDoseEnchaine(session)&&session.exercices.filter(e=>ids.has(e.occurrenceId)).every(e=>String(e.dosage?.series??'').trim()==='');
     common.toggleAttribute('data-sm-duration-mark',communPossible&&detail.open&&String(session.dosageCommun?.series??'').trim()==='');
@@ -21975,7 +22198,7 @@ function initPapRenfoSynthesis() {
     for(const key of [...papRenfoExpandedDoses])if(key.startsWith(session.id+':')){papRenfoExpandedDoses.delete(key);change=true;}
     if(change)renderExerciseLibrary();
   }
-  progressionRapide=papRenfoInstallerProgressifRapide(host,{champsCorrectionDuree,actualiserFeedbackDosageCommun,afficherExercicesProgression,replierExercicesProgression,lireEtat:papRenfoState,lireSeance:currentSession,definirDetail,protegerDepart,syntheseInitiale:{ouvrir:openSummary,fermer:closeSummary,ouverte:()=>summary.classList.contains('pv-open')},fermerMenus:()=>{closeRenfoHelp();papRenfoCloseMenu();papRenfoEndManual(true);},menuSuggestions:input=>papRenfoMenuValues(input,true)||[],ouvrirMenu:input=>{papRenfoSyncMobileInputs();if(!papRenfoTouchMenu.matches)input.focus({preventScroll:true});papRenfoShowMenu(input);},repositionnerMenu:papRenfoPositionMenu,suggestionsParametre:id=>{const key=PAP_RENFO_PROGRESSION_REGISTRE[id]?.champ;if(['warmup','cooldown'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.duree'||['hold','rightHold','leftHold','timedDuration'].includes(key))return papRenfoDurations;if(['restReps','rest','restRounds','restEx','restAfter','restSeries'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.frequence'||['rounds','series','reps','rightReps','leftReps','repDuration'].includes(key))return papRenfoCounts;return [];},lireNomExercice:item=>findExercise(item)?.name||item.nom||item.id});
+  progressionRapide=papRenfoInstallerProgressifRapide(host,{champsCorrectionDuree,actualiserFeedbackDosageCommun,afficherExercicesProgression,replierExercicesProgression,lireEtat:papRenfoState,lireSeance:currentSession,definirDetail,protegerDepart,syntheseInitiale:{ouvrir:openSummary,fermer:closeSummary,ouverte:()=>summary.classList.contains('pv-open')},fermerMenus:()=>{closeRenfoHelp();papRenfoCloseMenu();papRenfoEndManual(true);},menuSuggestions:input=>papRenfoMenuValues(input,true)||[],ouvrirMenu:input=>{papRenfoSyncMobileInputs();if(!papRenfoTouchMenu.matches)input.focus({preventScroll:true});papRenfoShowMenu(input);},repositionnerMenu:papRenfoPositionMenu,suggestionsParametre:id=>{const key=PAP_RENFO_PROGRESSION_REGISTRE[id]?.champ;if(['warmup','cooldown'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.duree'||['baseDuration','hold','rightHold','leftHold','timedDuration'].includes(key))return papRenfoDurations;if(['restReps','rest','restRounds','restCycles','restEx','restAfter','restSeries'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.frequence'||['rounds','cycles','series','reps','rightReps','leftReps','repDuration'].includes(key))return papRenfoCounts;return [];},lireNomExercice:item=>findExercise(item)?.name||item.nom||item.id});
   renderDetail();
 }
 
@@ -22098,8 +22321,8 @@ function papAfficherDureeDirecte(el,c,projet,fmt,projection=null){
   el.classList.toggle('pv-live-discordant',desired!==null&&Boolean(exceeds(c)||exceeds(projet)));
   el.title=diff||changement?'Simulation du clic Appliquer le dosage commun, sans modification des exercices. Les personnalisations sont conservées.':protection?'Les valeurs individuelles personnalisées ou de provenance inconnue ne sont pas remplacées par le dosage commun. Pour les modifier, utiliser les doses individuelles.':'Durée issue des dosages effectifs. L’arbitrage et la retenue restent séparés.';
 }
-function papRendreBilanTemporel({c,chosen,arbitrage,desired,souhaiteeRetenue,report,values,names,fmt,esc,attr,corrections=[]}){
-    const labels={warmup:'Échauffement',work:'Exécution',repetitions:'Repos entre répétitions',series:'Repos entre séries',exercises:'Transitions entre exercices',rounds:'Repos entre tours',cooldown:'Retour au calme'};
+function papRendreBilanTemporel({c,chosen,arbitrage,desired,souhaiteeRetenue,report,values,names,fmt,esc,attr,corrections=[],partLabels={}}){
+    const labels={warmup:'Échauffement',work:'Exécution',repetitions:'Repos entre répétitions',series:'Repos entre séries',exercises:'Transitions entre exercices',rounds:'Repos entre tours',cooldown:'Retour au calme',...partLabels};
 
     const detailOpen=report.querySelector('details')?.open===true;
     const approx=c.estimated?'≈ ':'';
@@ -22152,7 +22375,7 @@ function papInstallerCorrectionDureeSM(host,{get,session,ouvert,afficherExercice
     const [scope,k]=ref.parametre.split('.');
     if(scope==='commun')return [...host.querySelectorAll('[data-pap-sm-dose]')].filter(n=>n.dataset.papSmDose===k);
     if(scope==='organisation'){
-      const p=({rounds:'Tours',restRounds:'RestTours',restEx:'Transition',warmup:'Warmup',cooldown:'Cooldown'})[k];
+      const p=({series:'CircuitSeries',restSeries:'CircuitRestSeries',rounds:'Tours',cycles:'Cycles',restCycles:'RestCycles',restRounds:'RestTours',restEx:'Transition',warmup:'Warmup',cooldown:'Cooldown'})[k];
       if(!p)return [];return [...host.querySelectorAll('[data-pap-sm-dose]')].filter(n=>[p,p+'Min',p+'Sec'].includes(n.dataset.papSmDose));
     }
     if(scope==='exercice'){
@@ -22198,8 +22421,14 @@ function initPapSouplesseSynthese(){
   }
   const jours=[...host.querySelectorAll('[data-pap-sm-day]')];
   const doseInputs=[...host.querySelectorAll('[data-pap-sm-dose]')],zoneInputs=[...$('Zones').querySelectorAll('input')];
-  function doseMutation(k,v){if(enP())return;const avant=signature();if(papSouplesseModifierDosage(lire(),session().id,k,v)){render();signaler(avant);}}
-  for(const el of doseInputs)for(const ev of ['input','change'])el.addEventListener(ev,()=>doseMutation(el.dataset.papSmDose,el.value));
+  function doseMutation(k,v){if(enP())return;const s=session();if(k==='Format'&&s.dosage.Format!==v&&s.dosage.Format&&(s.dosage.Format==='circuit'||v==='circuit')&&s.exercices.length&&!window.confirm('Changer l’organisation ? Les dosages historiques sont conservés ; vérifiez les séries et les repos actifs dans la nouvelle organisation.')){render();return;}const avant=signature();if(papSouplesseModifierDosage(lire(),session().id,k,v)){render();signaler(avant);}}
+  for(const el of doseInputs)for(const ev of ['input','change'])el.addEventListener(ev,()=>{
+    if(el.dataset.papSmDose==='Cycles'&&(el.validity.badInput||el.value!==''&&!el.validity.valid)){
+      if(ev==='change'){el.reportValidity();el.value=session().dosage.Cycles??'';}
+      return;
+    }
+    doseMutation(el.dataset.papSmDose,el.value);
+  });
   for(const el of zoneInputs)el.addEventListener('change',()=>choisir('zones',el.value));
   $('AllZones').addEventListener('click',()=>choisir('zones','Tout'));
   $('ResetDose').addEventListener('click',()=>{if(bloque()||!detail||!window.confirm('Réinitialiser les dosages et l’organisation de cette séance ? Les autres paramètres sont conservés.'))return;const avant=signature();if(papSouplesseResetDosage(lire(),session().id)){render();signaler(avant);}});
@@ -22248,16 +22477,16 @@ function initPapSouplesseSynthese(){
   $('ExerciseLibrary').addEventListener('change',ev=>{const el=ev.target.closest('[data-pap-exercise-id]');if(!el)return;smAction(s=>el.checked?addSM(s,el.dataset.papExerciseId):papSouplesseRetirerExercice(lire(),s.id,s.exercices.find(x=>x.id===el.dataset.papExerciseId)?.occurrenceId));});
   $('AddFreeExercise').addEventListener('click',()=>smAction(s=>{const name=$('FreeExerciseName').value.trim(),region=$('FreeExerciseRegion').value;if(!name){$('FreeExerciseName').focus();return false;}const ok=addSM(s,null,{name,region});if(ok){$('FreeExerciseName').value='';$('FreeExerciseRegion').value='';}return ok;}));
   $('ResetExercises').addEventListener('click',()=>smAction(s=>{if(!s.exercices.length||!window.confirm('Réinitialiser les exercices de cette séance et leurs dosages ? Le dosage commun est conservé.'))return false;s.exercices=[];s.exclusionsProgramme=[];papSouplesseInvaliderRetenue(s);smApplied.delete(s.id);smVisible.delete(s.id);return true;}));
-  $('ClearExerciseDoses').addEventListener('click',()=>smAction(s=>{if(!s.exercices.length||!window.confirm('Effacer les dosages individuels de cette séance ? Les exercices et les adaptations textuelles sont conservés.'))return false;for(const e of s.exercices){const d=papSouplesseDoseExVierge();for(const k of ['side','timeSides','variant','effort','note'])d[k]=e.dosage[k];e.dosage=d;e.dosageCommunApplique={};}papSouplesseInvaliderRetenue(s);smApplied.delete(s.id);return true;}));
+  $('ClearExerciseDoses').addEventListener('click',()=>smAction(s=>{if(!s.exercices.length||!window.confirm('Effacer les dosages individuels de cette séance ? Les exercices et les adaptations textuelles sont conservés.'))return false;for(const e of s.exercices){const d=papSouplesseDoseExVierge(true);for(const k of ['side','timeSides','variant','effort','note'])d[k]=e.dosage[k];e.dosage=d;e.dosageCommunApplique={};}papSouplesseInvaliderRetenue(s);smApplied.delete(s.id);return true;}));
   function toggleList(set,open){const id=session().id;open?set.add(id):set.delete(id);renderCatalogueSouplesse();if(enP())progression.refresh();}
   for(const id of ['ExerciseHeadingToggle','ToggleExerciseChoice','HideExerciseChoiceBottom'])$(id).addEventListener('click',()=>{toggleList(smClosed,!smClosed.has(session().id));if(id==='HideExerciseChoiceBottom'){$('ToggleExerciseChoice').focus({preventScroll:true});papRenfoVisibiliteMinimale($('ToggleExerciseChoice'));}});
   for(const id of ['SelectedHeadingToggle','ToggleSelected','HideSelectedBottom'])$(id).addEventListener('click',()=>{toggleList(smVisible,!smVisible.has(session().id));if(id==='HideSelectedBottom'){$('ToggleSelected').focus({preventScroll:true});papRenfoVisibiliteMinimale($('ToggleSelected'));}});
   for(const [id,open] of [['ExpandAll',true],['CollapseAll',false]])$(id).addEventListener('click',()=>{if(open)smVisible.add(session().id);for(const e of session().exercices)open?smExpanded.add(e.occurrenceId):smExpanded.delete(e.occurrenceId);renderCatalogueSouplesse();if(enP())progression.refresh();});
   const esc=escapePrescriptionHtmlText;
   function smFieldHelp(k,label){const base=k.endsWith('Duration')?'timedDuration':k.endsWith('Reps')&&k!=='restReps'?'reps':k;const id='papSouplesseHelpEx-'+base;return document.getElementById(id)?` <button type="button" class="pv-assist" data-pv-help="${id}" aria-label="Aide : ${esc(label)}" aria-controls="${id}" aria-expanded="false">i</button>`:'';}
-  function smField(e,k,label,type='number',options=null){const value=k==='kind'?e.kind:e.dosage[k]??'',id='sm-'+e.occurrenceId+'-'+k,attrs=`id="${id}" data-sm-occ="${e.occurrenceId}" data-pap-sm-individual="${k}" aria-label="${esc(label)} — ${esc(e.name)}"`;return `<div class="pv-field" data-sm-editor-field="${k}"><label for="${id}">${label}${smFieldHelp(k,label)}</label>${options?`<select ${attrs}>${Object.entries(options).map(([v,l])=>`<option value="${esc(v)}"${v===value?' selected':''}>${esc(l)}</option>`).join('')}</select>`:type==='textarea'?`<textarea ${attrs} rows="1">${esc(value)}</textarea>`:`<input ${attrs} type="${type}" ${type==='number'?'min="1" step="1" placeholder="—"':'placeholder="À préciser"'} value="${esc(value)}">`}</div>`;}
-  function smTime(e,k,label){const val=e.dosage[k],parts=val===''?['','']:val.startsWith('invalid:')?val.split(':').slice(1):[String(Math.floor(Number(val)/60)),String(Number(val)%60)];return `<div class="pv-field" data-sm-editor-field="${k}"><label>${label}${smFieldHelp(k,label)}</label><div class="pv-dose-time">${['Min','Sec'].map((part,i)=>`<label><input data-sm-occ="${e.occurrenceId}" data-pap-sm-individual="${k}${part}" data-pap-time-part="${i?'sec':'min'}" aria-label="${label} ${i?'secondes':'minutes'} — ${esc(e.name)}" type="number" min="0" ${i?'max="59"':''} step="1" placeholder="—" value="${esc(parts[i])}"><span>${i?'s':'min'}</span></label>`).join('')}</div></div>`;}
-  function smQuick(e,k,label){return `<label class="pv-dose-quick"><span>${label}</span><input aria-label="${label} — ${esc(e.name)}" data-sm-occ="${e.occurrenceId}" data-pap-sm-individual="${k}" type="number" min="1" step="1" placeholder="—" value="${esc(e.dosage[k])}"></label>`;}
+  function smField(e,k,label,type='number',options=null){const value=k==='kind'?e.kind:k==='dynamicBasis'?(e.dosage.dynamicBasis||papSMModeExercice(e.dosage)):e.dosage[k]??'',id='sm-'+e.occurrenceId+'-'+k,attrs=`id="${id}" data-sm-occ="${e.occurrenceId}" data-pap-sm-individual="${k}" aria-label="${esc(label)} — ${esc(e.name)}"`;return `<div class="pv-field" data-sm-editor-field="${k}"><label for="${id}">${label}${smFieldHelp(k,label)}</label>${options?`<select ${attrs}>${Object.entries(options).map(([v,l])=>`<option value="${esc(v)}"${v===value?' selected':''}>${esc(l)}</option>`).join('')}</select>`:type==='textarea'?`<textarea ${attrs} rows="1">${esc(value)}</textarea>`:`<input ${attrs} type="${type}" ${type==='number'?'min="1" step="1" placeholder="—"':'placeholder="À préciser"'} value="${esc(value)}">`}</div>`;}
+  function smTime(e,k,label){const val=e.dosage[k]??'',parts=val===''?['','']:val.startsWith('invalid:')?val.split(':').slice(1):[String(Math.floor(Number(val)/60)),String(Number(val)%60)];return `<div class="pv-field" data-sm-editor-field="${k}"><label>${label}${smFieldHelp(k,label)}</label><div class="pv-dose-time">${['Min','Sec'].map((part,i)=>`<label><input data-sm-occ="${e.occurrenceId}" data-pap-sm-individual="${k}${part}" data-pap-time-part="${i?'sec':'min'}" aria-label="${label} ${i?'secondes':'minutes'} — ${esc(e.name)}" type="number" min="0" ${i?'max="59"':''} step="1" placeholder="—" value="${esc(parts[i])}"><span>${i?'s':'min'}</span></label>`).join('')}</div></div>`;}
+  function smQuick(e,k,label){return `<label class="pv-dose-quick"><span>${label}</span><input id="sm-quick-${e.occurrenceId}-${k}" aria-label="${label} — ${esc(e.name)}" data-sm-occ="${e.occurrenceId}" data-pap-sm-individual="${k}" type="number" min="1" step="1" placeholder="—" value="${esc(e.dosage[k])}"></label>`;}
   function renderCatalogueSouplesse(){
     const s=session(),selected=s.exercices,ids=new Set(selected.map(e=>e.id)),allowed=smAllowed(s),query=$('ExerciseSearch').value.trim().toLocaleLowerCase('fr');
     const shown=smCatalog.filter(e=>allowed.includes(e.region)&&(smAll||query||e.featured||ids.has(e.id))&&(!query||[e.id,e.name,e.category,e.note].join(' ').toLocaleLowerCase('fr').includes(query)));
@@ -22274,11 +22503,12 @@ function initPapSouplesseSynthese(){
     if(list.dataset.smRenderKey===key){correctionDuree.mark();return;}list.dataset.smRenderKey=key;
     list.replaceChildren();
     selected.forEach((e,i)=>{const li=document.createElement('li');li.className='pv-dose-selected-card';li.dataset.smOccurrence=e.occurrenceId;const top=document.createElement('div');top.className='pv-dose-selected-top';const name=document.createElement('div');name.className='pv-ex-name';const strong=document.createElement('strong');strong.textContent=`${i+1}. ${e.name}${e.libre?' (libre)':''}`;const id=document.createElement('span');id.className='pv-ex-id';id.textContent=e.libre?'':e.id;strong.append(id);const meta=document.createElement('small');meta.className='pv-ex-meta';meta.textContent=[PAP_SM_KIND[e.kind],e.dosage.side?PAP_SM_SIDE[e.dosage.side]:'',e.dosage.variant].filter(Boolean).join(' · ');name.append(strong,meta);top.append(name);
-      if(e.dosage.side!=='separate')top.insertAdjacentHTML('beforeend',smQuick(e,'reps','Rép.')+smQuick(e,'timedDuration',e.dosage.durationBasis==='per_rep'?'s/rép.':'s/série'));
+      const statique=e.kind==='static',dynamique=papSMDynamique(e),libelleDuree=statique?'Durée du maintien':'Durée de base',uniteDuree=statique?'s/maintien':'s/base';
+      if(e.dosage.side!=='separate'){const m=papSMModeExercice(e.dosage);top.insertAdjacentHTML('beforeend',(dynamique&&m==='duration'?'':smQuick(e,'reps',statique?'Maintiens':'Rép.'))+(dynamique&&m==='reps'?'':smQuick(e,'timedDuration',uniteDuree)));}
       for(const [action,symbol,title] of [['up','↑','Monter'],['down','↓','Descendre'],['adapt',smExpanded.has(e.occurrenceId)?'Réduire':'Adapter','Adapter'],['remove','×','Retirer']]){const b=document.createElement('button');b.type='button';b.dataset.smExAction=action;b.textContent=symbol;b.setAttribute('aria-label',`${title} ${e.name}`);b.disabled=action==='up'&&i===0||action==='down'&&i===selected.length-1;if(action==='adapt')b.setAttribute('aria-expanded',String(smExpanded.has(e.occurrenceId)));top.append(b);}li.append(top);
       const editor=document.createElement('div');editor.className='pv-dose-editor';editor.hidden=!smExpanded.has(e.occurrenceId);
       const cat=smCatalog.find(x=>x.id===e.id),d=e.dosage;
-      const split=d.side==='separate';editor.classList.toggle('pv-sm-side-organization',['both','separate'].includes(d.side));editor.classList.toggle('pv-sm-side-split',split);editor.innerHTML=`<p class="pv-sm-ex-help">${esc(cat?cat.note+' · Candidat documentaire, fiche patient non validée.':'Exercice libre : technique à préciser.')}${d.effort?' · Tolérance antérieure conservée : '+esc(d.effort):''}</p>`+smField(e,'kind','Nature du mouvement','select',{'':'Non précisée',...PAP_SM_KIND})+smField(e,'variant','Variante / appui','text')+smField(e,'side','Côté(s)','select',{'':'Non précisé',...PAP_SM_SIDE})+(['both','separate'].includes(d.side)?smField(e,'timeSides','Organisation des côtés','select',{'':'Non précisée',each:'Successifs',total:'Simultanés'}):'')+smField(e,'series',s.dosage.Format==='circuit'?'Séries / tour':'Séries / exercice')+(split?smField(e,'rightReps','Répétitions D')+smField(e,'rightDuration','Durée D (s)')+smField(e,'leftReps','Répétitions G')+smField(e,'leftDuration','Durée G (s)'):smField(e,'reps','Répétitions')+smField(e,'timedDuration','Durée (s)'))+smField(e,'durationBasis','Convention de durée','select',{per_set:'Par série',per_rep:'Par répétition'})+smTime(e,'rest','Repos entre séries')+smTime(e,'restReps','Repos entre répétitions')+smField(e,'note','Adaptations','textarea')+`<div class="pv-dose-wide pv-dose-toolbar"><button type="button" class="pv-dose-action" data-sm-use-common>Appliquer le dosage commun</button> <label><input type="checkbox" data-sm-overwrite> Remplacer les valeurs déjà renseignées</label></div>`;
+      const split=d.side==='separate',mode=papSMModeExercice(d),hasReps=split?!!(d.rightReps||d.leftReps):!!d.reps,repOnly=dynamique&&mode==='reps'&&hasReps,modeOpts={'':'À préciser',duration:'Durée seule',reps:'Répétitions seules',duration_reps:'Durée + répétitions'},repOpts=Object.fromEntries(['',...['1','2','3','5','10','15','20','25','30','45','60']].map(v=>[v,v||'—']));editor.classList.toggle('pv-sm-side-organization',['both','separate'].includes(d.side));editor.classList.toggle('pv-sm-side-split',split);editor.innerHTML=`<p class="pv-sm-ex-help">${esc(cat?cat.note+' · Candidat documentaire, fiche patient non validée.':'Exercice libre : technique à préciser.')}${d.effort?' · Tolérance antérieure conservée : '+esc(d.effort):''}</p>`+smField(e,'kind','Nature du mouvement','select',{'':'Non précisée',...PAP_SM_KIND})+smField(e,'variant','Variante / appui','text')+smField(e,'side','Côté(s)','select',{'':'Non précisé',...PAP_SM_SIDE})+(['both','separate'].includes(d.side)?smField(e,'timeSides','Organisation des côtés','select',{'':'Non précisée',each:'Successifs',total:'Simultanés'}):'')+(!papSMCircuitEnchaine(s.dosage)?smField(e,'series',s.dosage.Format==='circuit'?'Séries / tour':'Séries / exercice'):'')+(split?((!dynamique||d.dynamicBasis!=='duration')?smField(e,'rightReps',statique?'Maintiens D':'Répétitions D'):'')+(!dynamique||d.dynamicBasis!=='reps'?smField(e,'rightDuration',libelleDuree+' D (s)'):'')+((!dynamique||d.dynamicBasis!=='duration')?smField(e,'leftReps',statique?'Maintiens G':'Répétitions G'):'')+(!dynamique||d.dynamicBasis!=='reps'?smField(e,'leftDuration',libelleDuree+' G (s)'):''):((!dynamique||d.dynamicBasis!=='duration')?smField(e,'reps',statique?'Nombre de maintiens':'Répétitions'):'')+(!dynamique||d.dynamicBasis!=='reps'?smField(e,'timedDuration',libelleDuree+' (s)'):''))+ (dynamique?smField(e,'dynamicBasis','Mode dynamique','select',modeOpts):'')+(repOnly?smField(e,'repDuration','Durée/rép. (s)','select',repOpts)+smTime(e,'restReps','Récup. entre répétitions'):'')+(!papSMCircuitEnchaine(s.dosage)?smTime(e,'rest',s.dosage.Format==='successive'?'Récup. post-ex.':'Repos entre séries'):'')+(!dynamique&&(d.durationBasis==='per_rep'||hasReps)?smTime(e,'restReps','Repos entre maintiens'):'')+smField(e,'note','Adaptations','textarea')+`<div class="pv-dose-wide pv-dose-toolbar"><button type="button" class="pv-dose-action" data-sm-use-common>Appliquer le dosage commun</button> <label><input type="checkbox" data-sm-overwrite> Remplacer les valeurs déjà renseignées</label></div>`;
       li.append(editor);list.append(li);
     });
     correctionDuree.mark();
@@ -22286,9 +22516,9 @@ function initPapSouplesseSynthese(){
   }
   $('SelectedList').addEventListener('click',ev=>{const row=ev.target.closest('[data-sm-occurrence]');if(!row)return;const occ=row.dataset.smOccurrence,action=ev.target.closest('[data-sm-ex-action]')?.dataset.smExAction;if(ev.target.closest('[data-sm-use-common]')){appliquerSM(occ,row.querySelector('[data-sm-overwrite]').checked);return;}if(action==='adapt'){smExpanded.has(occ)?smExpanded.delete(occ):smExpanded.add(occ);renderCatalogueSouplesse();if(enP())progression.refresh();return;}if(!action)return;smAction(s=>{const i=s.exercices.findIndex(e=>e.occurrenceId===occ);if(i<0)return false;if(action==='remove')return papSouplesseRetirerExercice(lire(),s.id,occ);const j=i+(action==='up'?-1:1);if(j<0||j>=s.exercices.length)return false;[s.exercices[i],s.exercices[j]]=[s.exercices[j],s.exercices[i]];papSouplesseInvaliderRetenue(s);return true;});});
   // Update canonical field without replacing the input during typing. Re-render on structural change only.
-  $('SelectedList').addEventListener('input',ev=>{const el=ev.target.closest('[data-pap-sm-individual]');if(!el||bloque()||enP())return;const occ=el.dataset.smOcc,k=el.dataset.papSmIndividual;let field=k,value=el.value;const s=session(),before=signature();
+  $('SelectedList').addEventListener('input',ev=>{const el=ev.target.closest('[data-pap-sm-individual]');if(!el||bloque()||enP())return;const occ=el.dataset.smOcc,k=el.dataset.papSmIndividual;let field=k,value=el.value;const s=session(),before=signature(),old=papSouplesseExercice(s,occ)?.dosage?.[k];
     if(/^(rest|restReps)(Min|Sec)$/.test(k)){field=k.replace(/(Min|Sec)$/,'');const group=el.closest('.pv-dose-time'),parts=[...group.querySelectorAll('input')].map(x=>x.value);const bad=parts.some(x=>x!==''&&(!Number.isSafeInteger(Number(x))||Number(x)<0))||Number(parts[1])>59;el.setCustomValidity(bad?'Vérifier minutes et secondes (0–59).':'');value=bad?'invalid:'+parts.join(':'):parts.every(x=>x==='')?'':String(Number(parts[0])*60+Number(parts[1]));}
-    if(!papSouplesseModifierExercice(lire(),s.id,occ,field,value))return;const active=document.activeElement,structural=['side','durationBasis','kind'].includes(field);if(structural){render();if(el.id)document.getElementById(el.id)?.focus({preventScroll:true});}else{const list=$('SelectedList');list.dataset.smRenderKey=JSON.stringify([s.id,s.exercices,s.exercices.map(e=>smExpanded.has(e.occurrenceId)),s.dosage.Format]);for(const other of list.querySelectorAll('[data-pap-sm-individual]'))if(other!==el&&other.dataset.smOcc===occ&&other.dataset.papSmIndividual===k)other.value=el.value;const item=papSouplesseExercice(s,occ),meta=el.closest('[data-sm-occurrence]')?.querySelector('.pv-ex-meta');if(meta)meta.textContent=[PAP_SM_KIND[item.kind],item.dosage.side?PAP_SM_SIDE[item.dosage.side]:'',item.dosage.variant].filter(Boolean).join(' · ');render();}signaler(before);
+    if(!papSouplesseModifierExercice(lire(),s.id,occ,field,value))return;const active=document.activeElement,structural=['side','durationBasis','kind','dynamicBasis'].includes(field)||['reps','rightReps','leftReps','timedDuration','rightDuration','leftDuration'].includes(field)&&!!old!==!!value;if(structural){render();if(el.id)document.getElementById(el.id)?.focus({preventScroll:true});}else{const list=$('SelectedList');list.dataset.smRenderKey=JSON.stringify([s.id,s.exercices,s.exercices.map(e=>smExpanded.has(e.occurrenceId)),s.dosage.Format]);for(const other of list.querySelectorAll('[data-pap-sm-individual]'))if(other!==el&&other.dataset.smOcc===occ&&other.dataset.papSmIndividual===k)other.value=el.value;const item=papSouplesseExercice(s,occ),meta=el.closest('[data-sm-occurrence]')?.querySelector('.pv-ex-meta');if(meta)meta.textContent=[PAP_SM_KIND[item.kind],item.dosage.side?PAP_SM_SIDE[item.dosage.side]:'',item.dosage.variant].filter(Boolean).join(' · ');render();}signaler(before);
   });
 
 
@@ -22339,8 +22569,22 @@ function initPapSouplesseSynthese(){
     for(const el of zoneInputs)el.checked=el.value==='Tout'?s.zones.length===3:s.zones.includes(el.value);
     $('AllZones').textContent=s.zones.length===3?'Tout désélectionner':'Tout sélectionner';
     const dose=s.dosage,circuit=dose.Format==='circuit';
-    for(const el of doseInputs)if(el.value!==dose[el.dataset.papSmDose])el.value=dose[el.dataset.papSmDose];
-    $('ToursWrap').hidden=!circuit;$('RestToursWrap').hidden=!circuit;$('CommonGrid').classList.toggle('pv-sm-circuit',circuit);$('RestGrid').classList.toggle('pv-sm-circuit',circuit);$('SeriesLabel').textContent=circuit?'Séries / tour':'Séries / exercice';
+    const enchaine=papSMCircuitEnchaine(dose);
+    for(const el of doseInputs){const k=el.dataset.papSmDose.replace(/^CircuitSeries$/,'Series').replace(/^CircuitRestSeries/,'RestSeries');if(['Series','RestSeriesMin','RestSeriesSec'].includes(k))el.dataset.papSmDose=enchaine?'Circuit'+k:k;}
+    for(const el of doseInputs){const v=dose[el.dataset.papSmDose]??'';if(el.value!==v)el.value=v;}
+    const successive=dose.Format==='successive',mode=papSMModeCommun(dose),both=!!dose.Time&&!!dose.Reps;
+    $('ToursWrap').hidden=successive;$('ToursLabel').textContent=circuit?'Tours de circuit':'Tours / cycles';
+    $('DoseTours').disabled=!circuit||off;$('DoseTours').title=circuit?'':'Choisir d’abord une organisation.';
+    if(!circuit)$('DoseTours').value='';
+    $('RestToursWrap').hidden=!circuit||Number(dose.Tours)<=1;
+    $('CyclesWrap').hidden=!successive;$('DoseCycles').disabled=!successive||off;$('RestCyclesWrap').hidden=!successive||Number(dose.Cycles)<=1;
+    $('RestSeriesLabel').textContent=circuit?'Repos entre séries':'Récup. post-ex.';
+    $('DynamicBasisWrap').hidden=false;
+    $('DoseDynamicBasis').value=mode;$('DoseDynamicBasis').disabled=!both||off;
+    $('DoseDynamicBasis').querySelector('option[value="duration"]').disabled=both;
+    $('DoseDynamicBasis').setAttribute('aria-invalid',String(both&&!mode));
+    $('DoseDynamicBasis').classList.toggle('pv-sm-choice-required',both&&!mode);
+    $('RepDurationWrap').hidden=!(dose.Reps&&mode==='reps');$('RestRepsWrap').hidden=$('RepDurationWrap').hidden;$('CommonGrid').classList.toggle('pv-sm-circuit',circuit);$('RestGrid').classList.toggle('pv-sm-circuit',circuit);$('SeriesLabel').textContent=circuit?'Séries / tour':successive?'Séries / exercice':'Séries';
     actualiserFeedbackSouplesse();renderCatalogueSouplesse();renderSouplesseDuration(r,s);
 
     const c=papRenfoCoherenceJours(s.frequence.valeur,s.jours);for(const b of jours){const on=s.jours.includes(b.dataset.papSmDay);b.setAttribute('aria-pressed',String(on));b.disabled=off||(!on&&c.nombre>=c.maximum);}

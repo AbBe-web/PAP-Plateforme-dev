@@ -62,7 +62,7 @@ function papProgressionSynchroniserDureeRetenue(r,id){
   if(changed)s.sources=papProgressionCapture(r,s);
   return changed;
 }
-const PAP_PROGRESSION_TEMPS=new Set(['organisation.restRounds','organisation.restEx','organisation.restSeries','organisation.warmup','organisation.cooldown','exercice.hold','exercice.rightHold','exercice.leftHold','exercice.timedDuration','exercice.repDuration','exercice.restReps','exercice.rest','exercice.restAfter','commun.hold','commun.timedDuration','commun.rest','commun.restReps']);
+const PAP_PROGRESSION_TEMPS=new Set(['organisation.restRounds','organisation.restCycles','organisation.restEx','organisation.restSeries','organisation.warmup','organisation.cooldown','exercice.baseDuration','exercice.hold','exercice.rightHold','exercice.leftHold','exercice.timedDuration','exercice.repDuration','exercice.restReps','exercice.rest','exercice.restAfter','commun.baseDuration','commun.hold','commun.timedDuration','commun.rest','commun.restReps']);
 function papProgressionModeAutorise(mode,parametre){return mode==='souhaitee'?!PAP_PROGRESSION_TEMPS.has(parametre):mode==='calculee'?parametre!=='seance.duree':true;}
 function papProgressionParametreAutorise(r,ref){
   const p=papProgressionPlan(r),s=p&&papProgressionSeance(p,ref.seanceId);
@@ -675,15 +675,15 @@ function papEnduranceProgressionObserver(e){
 // Aucun calendrier retenu, aucune publication documentaire à ce jalon.
 const PAP_SM_PROGRESSION_SPEC=Object.freeze({...Object.fromEntries([
  ['seance.frequence','Séances/semaine','entier',1,10,''],['seance.duree','Durée souhaitée','decimal',Number.MIN_VALUE,600,'min'],
- ['organisation.rounds','Tours','entier',1,null,''],['organisation.restRounds','Repos entre tours','entier',0,null,'s'],['organisation.restEx','Transition entre exercices','entier',0,null,'s'],['organisation.warmup','Échauffement','entier',0,null,'min'],['organisation.cooldown','Retour au calme','entier',0,null,'min'],
- ['exercice.series','Séries','entier',1,null,''],['exercice.reps','Répétitions','entier',1,null,''],['exercice.timedDuration','Durée','entier',1,null,'s'],['exercice.rest','Repos entre séries','entier',0,null,'s'],['exercice.restReps','Repos entre répétitions','entier',0,null,'s'],['exercice.rightReps','Répétitions D','entier',1,null,''],['exercice.leftReps','Répétitions G','entier',1,null,''],['exercice.rightDuration','Durée D','entier',1,null,'s'],['exercice.leftDuration','Durée G','entier',1,null,'s']
+ ['organisation.series','Séries / tour','entier',1,null,''],['organisation.restSeries','Repos entre séries','entier',0,null,'s'],['organisation.rounds','Tours','entier',1,null,''],['organisation.cycles','Cycles du programme','entier',1,10,''],['organisation.restCycles','Récup. entre cycles','entier',0,null,'s'],['organisation.restRounds','Repos entre tours','entier',0,null,'s'],['organisation.restEx','Transition entre exercices','entier',0,null,'s'],['organisation.warmup','Échauffement','entier',0,null,'min'],['organisation.cooldown','Retour au calme','entier',0,null,'min'],
+ ['exercice.series','Séries','entier',1,null,''],['exercice.reps','Répétitions','entier',1,null,''],['exercice.timedDuration','Durée','entier',1,null,'s'],['exercice.repDuration','Durée/rép.','entier',1,null,'s'],['exercice.rest','Repos entre séries','entier',0,null,'s'],['exercice.restReps','Repos entre répétitions','entier',0,null,'s'],['exercice.rightReps','Répétitions D','entier',1,null,''],['exercice.leftReps','Répétitions G','entier',1,null,''],['exercice.rightDuration','Durée D','entier',1,null,'s'],['exercice.leftDuration','Durée G','entier',1,null,'s']
 ].map(([id,label,type,min,max,unite])=>[id,Object.freeze({id,label,type,min,max,unite})])),
  'exercice.variant':Object.freeze({id:'exercice.variant',label:'Variante / appui',type:'texte',unite:''}),
  'seance.tolerance':Object.freeze({id:'seance.tolerance',label:'Tolérance / amplitude',type:'choix',unite:'',choix:Object.freeze(['Amplitude confortable, sans douleur recherchée','Légère tension musculaire, sans douleur recherchée','À préciser dans les consignes'])})
 });
 // 7.10d-4 : même contrat temporel pour Souplesse et Équilibre. Les identifiants
 // de séance sont canoniques ; aucune inférence clinique. En Équilibre, cibles uniquement numériques.
-const PAP_EQ_PROGRESSION_SPEC=Object.freeze(Object.fromEntries(Object.entries(PAP_SM_PROGRESSION_SPEC).filter(([,spec])=>!['texte','choix'].includes(spec.type))));
+const PAP_EQ_PROGRESSION_SPEC=Object.freeze(Object.fromEntries(Object.entries(PAP_SM_PROGRESSION_SPEC).filter(([id,spec])=>!['texte','choix'].includes(spec.type)&&!['organisation.cycles','organisation.restCycles','organisation.series','organisation.restSeries','exercice.repDuration'].includes(id))));
 function papProgressionEstEquilibre(r){return !!r?.seances?.length&&r.seances.every(s=>typeof s.id==='string'&&s.id.startsWith('equilibre-seance-'));}
 function papSouplesseProgressionSpec(r){return papProgressionEstEquilibre(r)?PAP_EQ_PROGRESSION_SPEC:PAP_SM_PROGRESSION_SPEC;}
 function papSouplesseProgressionRetenueInitiale(r,s){return papProgressionEstEquilibre(r)?papEquilibreRetenueValide(r,s):papSouplesseRetenueValide(r,s);}
@@ -719,13 +719,20 @@ function papSouplesseProgressionSource(r,reference){
  if(p==='seance.duree'&&mode!=='souhaitee')return non('source_duree_incompatible');
  if((PAP_PROGRESSION_TEMPS.has(p)||['exercice.rightDuration','exercice.leftDuration'].includes(p))&&mode!=='calculee')return non('source_duree_incompatible');
  if(p.startsWith('exercice.')&&(!e||(d.side==='separate'?['reps','timedDuration'].includes(k):/^(right|left)/.test(k))))return non('non_eligible');
+ if(['organisation.series','organisation.restSeries'].includes(p)&&!papSMCircuitEnchaine(s.dosage)||papSMCircuitEnchaine(s.dosage)&&['exercice.series','exercice.rest'].includes(p))return non('non_eligible');
  if(['organisation.rounds','organisation.restRounds'].includes(p)&&s.dosage.Format!=='circuit'||p==='organisation.restEx'&&s.exercices.length<2)return non('non_eligible');
- const pair=key=>{const a=s.dosage[key+'Min'],b=s.dosage[key+'Sec'];return a===''&&b===''?'':String(Number(a)*60+Number(b));};
- const brut=e?d[k]:p==='seance.tolerance'?s.tolerance:p.startsWith('seance.')?s[k].valeur:({rounds:s.dosage.Tours,restRounds:pair('RestTours'),restEx:pair('Transition'),warmup:s.dosage.Warmup,cooldown:s.dosage.Cooldown})[k];
+ if(['organisation.cycles','organisation.restCycles'].includes(p)&&(s.dosage.Format!=='successive'||!Object.hasOwn(s.dosage,'Cycles')||p==='organisation.restCycles'&&Number(s.dosage.Cycles)<=1))return non('non_eligible');
+ if(e&&papSMDynamique(e)&&Object.hasOwn(d,'dynamicBasis')){
+   const m=papSMModeExercice(d);
+   if(!m||m==='reps'&&['timedDuration','rightDuration','leftDuration'].includes(k)||m==='duration'&&['reps','rightReps','leftReps','restReps','repDuration'].includes(k)||m==='duration_reps'&&['restReps','repDuration'].includes(k))return non('non_eligible');
+ }else if(p==='exercice.repDuration')return non('non_eligible');
+ 
+ const pair=key=>{const a=s.dosage[key+'Min']??'',b=s.dosage[key+'Sec']??'';return a===''&&b===''?'':String(Number(a)*60+Number(b));};
+ const brut=e?d[k]:p==='seance.tolerance'?s.tolerance:p.startsWith('seance.')?s[k].valeur:({series:s.dosage.CircuitSeries??'',restSeries:pair('CircuitRestSeries'),rounds:s.dosage.Tours,cycles:s.dosage.Cycles,restCycles:pair('RestCycles'),restRounds:pair('RestTours'),restEx:pair('Transition'),warmup:s.dosage.Warmup,cooldown:s.dosage.Cooldown})[k];
  const v=brut===''?null:['texte','choix'].includes(spec.type)?brut:Number(brut),valide=v!==null&&papSouplesseProgressionValeurValide(spec,v);
  if(v!==null&&!valide)return non('depart_invalide');
- const label=spec.label+(e&&['timedDuration','rightDuration','leftDuration'].includes(k)?(d.durationBasis==='per_rep'?' / répétition':' / série'):'');
- return {reference:ref,spec,etat:valide?'renseigne':'non_renseigne',valeur:valide?v:null,label,signature:JSON.stringify([ref,s.revisionInitiale??0,r.revisionExclusion??0,mode,v,e?[e.id,d.durationBasis,d.side,d.timeSides]:null])};
+ const label=spec.label+(e&&['timedDuration','rightDuration','leftDuration'].includes(k)?(e.kind==='static'&&Object.hasOwn(d,'dynamicBasis')?' / maintien':d.durationBasis==='per_rep'?' / répétition':' / série'):'');
+ return {reference:ref,spec,etat:valide?'renseigne':'non_renseigne',valeur:valide?v:null,label,signature:JSON.stringify([ref,s.revisionInitiale??0,r.revisionExclusion??0,mode,v,e?[e.id,d.durationBasis,d.side,d.timeSides,...(Object.hasOwn(d,'dynamicBasis')?[d.dynamicBasis]:[])]:null])};
 }
 function papSouplesseProgressionCible(r,ref){return papSouplesseProgressionPlan(r)?.seances.find(s=>s.seanceId===ref.seanceId)?.cibles.find(c=>papSouplesseProgressionCle(c.reference)===papSouplesseProgressionCle(ref))??null;}
 function papSouplesseProgressionCibleActuelle(r,c){const src=papSouplesseProgressionSource(r,c.reference);return src.signature!==null&&src.signature===c.sourceSignature;}
@@ -775,8 +782,8 @@ function papSouplesseProgressionProjeterLignes(r,id,g,retouches=[]){
      if(p==='seance.tolerance')s.tolerance=String(v);
      else if(p.startsWith('seance.'))s[k].valeur=String(v);
      else if(p.startsWith('exercice.'))papSouplesseExercice(s,l.reference.occurrenceId).dosage[k]=String(v);
-     else if(k==='restRounds'||k==='restEx'){const f=k==='restRounds'?'RestTours':'Transition';s.dosage[f+'Min']=String(Math.floor(v/60));s.dosage[f+'Sec']=String(v%60);}
-     else s.dosage[{rounds:'Tours',warmup:'Warmup',cooldown:'Cooldown'}[k]]=String(v);
+     else if(k==='restRounds'||k==='restEx'||k==='restCycles'||k==='restSeries'){const f=k==='restSeries'?'CircuitRestSeries':k==='restRounds'?'RestTours':k==='restCycles'?'RestCycles':'Transition';s.dosage[f+'Min']=String(Math.floor(v/60));s.dosage[f+'Sec']=String(v%60);}
+     else s.dosage[{series:'CircuitSeries',rounds:'Tours',cycles:'Cycles',warmup:'Warmup',cooldown:'Cooldown'}[k]]=String(v);
    }
    const c=papSouplesseCalculDuree({...r,seances:[s]},id),f=Number(s.frequence.valeur);
    const sec=w===1?papSouplesseDureeRetenue(r,id)??Number(initiale.duree.valeur)*60:source==='calculee'?(c.complete?c.total:null):Number(s.duree.valeur)*60;
@@ -791,10 +798,10 @@ function papSouplesseProgressionProjeterLignes(r,id,g,retouches=[]){
 // Aucun dosage clinique ni départ ne sont modifiés par une cible ou une retenue.
 function papSouplesseProgressionRefs(r,id,group){
  const s=papSouplesseSeance(r,id);if(!s)return [];
- const keys={series:['series'],reps:['reps','rightReps','leftReps'],per_set:['timedDuration','rightDuration','leftDuration'],per_rep:['timedDuration','rightDuration','leftDuration'],rest:['rest'],restReps:['restReps']}[group];
+ const keys={series:['series'],reps:['reps','rightReps','leftReps'],per_set:['timedDuration','rightDuration','leftDuration'],per_rep:['timedDuration','rightDuration','leftDuration','repDuration'],rest:['rest'],restReps:['restReps']}[group];
  if(!keys)return [];
  return s.exercices.flatMap(e=>{
-   if(['per_set','per_rep'].includes(group)&&e.dosage.durationBasis!==group)return [];
+   if(['per_set','per_rep'].includes(group)){const dynamic=papSMDynamique(e)&&Object.hasOwn(e.dosage,'dynamicBasis');if(dynamic?(papSMModeExercice(e.dosage)==='reps'?'per_rep':'per_set')!==group:e.kind==='static'&&Object.hasOwn(e.dosage,'dynamicBasis')?group!=='per_rep':e.dosage.durationBasis!==group)return [];}
    return keys.map(k=>({seanceId:id,occurrenceId:e.occurrenceId,parametre:'exercice.'+k})).filter(ref=>['renseigne','non_renseigne'].includes(papSouplesseProgressionSource(r,ref).etat));
  });
 }

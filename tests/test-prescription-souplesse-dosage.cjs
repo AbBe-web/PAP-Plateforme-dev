@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx=vm.createContext({structuredClone,window:{},document:{querySelector(){return null},querySelectorAll(){return []},getElementById(){return null}}});
 vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../core/prescriptionModel.js'),'utf8'),ctx);
-const make=()=>ctx.createPrescriptionModel().souplesse,edit=ctx.papSouplesseModifierDosage,prep=ctx.papSouplessePreparerDosage,reset=ctx.papSouplesseResetDosage,desc=ctx.papSouplesseDescriptionDosage;
+const make=()=>{const r=ctx.createPrescriptionModel().souplesse;r.seances[0].dosage=ctx.papSouplesseDosageVierge();return r;},edit=ctx.papSouplesseModifierDosage,prep=ctx.papSouplessePreparerDosage,reset=ctx.papSouplesseResetDosage,desc=ctx.papSouplesseDescriptionDosage;
 let n=0;function test(label,fn){fn();n++;console.log('OK '+label);}
 const init=()=>{const r=make(),s=r.seances[0];ctx.papSouplesseModifier(r,'frequence','2');ctx.papSouplesseModifier(r,'duree','15');return [r,s];};
 test('Dosage vierge : pas de préparation ni prescription automatique',()=>{const r=make(),s=r.seances[0];assert.equal(prep(r,s.id),false);assert.equal(desc(s.dosage),'');assert.equal(ctx.papSouplesseRetenir(r,s.id).ok,false);});

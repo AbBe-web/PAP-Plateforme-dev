@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const c=vm.createContext({structuredClone,window:{},document:{querySelector(){return null},querySelectorAll(){return []},getElementById(){return null}}});
 vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../core/prescriptionModel.js'),'utf8'),c);
 const call=(n,...args)=>c[n](...args),plain=x=>JSON.parse(JSON.stringify(x));
-const setup=(duration='20')=>{const r=call('createPrescriptionModel').souplesse,s=r.seances[0];call('papSouplesseModifier',r,'frequence','2',s.id);call('papSouplesseModifier',r,'duree',duration,s.id);return {r,s};};
+const setup=(duration='20')=>{const r=call('createPrescriptionModel').souplesse,s=r.seances[0];s.dosage=call('papSouplesseDosageVierge');call('papSouplesseModifier',r,'frequence','2',s.id);call('papSouplesseModifier',r,'duree',duration,s.id);return {r,s};};
 const dose=(r,s,k,v)=>call('papSouplesseModifierDosage',r,s.id,k,String(v));
 const ex=(r,s,ref='SM-02',d={})=>{const e=call('papSouplesseAjouterExercice',r,s.id,ref);for(const [k,v] of Object.entries({series:'2',reps:'4',timedDuration:'15',rest:'10',restReps:'0',...d}))call('papSouplesseModifierExercice',r,s.id,e.occurrenceId,k,String(v));return e;};
 const edit=(r,s,e,k,v)=>call('papSouplesseModifierExercice',r,s.id,e.occurrenceId,k,String(v));
