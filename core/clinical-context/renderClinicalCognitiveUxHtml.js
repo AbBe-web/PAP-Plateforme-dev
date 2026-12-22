@@ -807,11 +807,13 @@
                 audience
             );
 
+        const local = audience === "clinician" &&
+            sectionClass.includes("pap-cognitive-ux-section-clinician") &&
+            options?.localRepers instanceof Map;
+        const localState = local ? options.localRepers.get(section.id) : null;
         const shouldRenderClinicianChecks =
             audience !== "clinician" ||
-            options
-                ?.showAllClinicalSituations !==
-                false;
+            (localState?.checks ?? (options?.showAllClinicalSituations !== false));
 
         // T6.3b : un seul repere arthrose reste accessible au niveau 1,
         // meme lorsque les autres clinicianCheck sont masques.
@@ -820,6 +822,7 @@
                 return (
                     shouldRenderClinicianChecks ||
                     (
+                        localState?.checks !== false &&
                         options?.alwaysVisibleClinicianCheckIds
                             ?.includes(getItemIdentity(item)) === true
                     )
@@ -902,7 +905,7 @@ ${renderPatientGroupedContentHtml(
             const alwaysBlock =
                 alwaysHtml
                     ? `
-<ul class="pap-cognitive-ux-list pap-cognitive-ux-list-always">
+<ul class="pap-cognitive-ux-list pap-cognitive-ux-list-always"${local && localState?.always === false ? " hidden" : ""}>
   ${alwaysHtml}
 </ul>`
                     : "";
@@ -912,7 +915,7 @@ ${renderPatientGroupedContentHtml(
                     ? `
 <div class="pap-cognitive-ux-clinician-check">
   <h4 class="pap-cognitive-ux-subsection-title">
-    À vérifier selon la situation clinique
+    ${local ? '<button type="button" class="pap-repers-collapse" data-pap-repers-kind="checks" aria-label="Masquer les repères à vérifier">À vérifier selon la situation clinique <span class="pap-repers-collapse-mark" aria-hidden="true" title="Masquer les repères à vérifier">▴</span></button>' : 'À vérifier selon la situation clinique'}
   </h4>
 
   <ul class="pap-cognitive-ux-list pap-cognitive-ux-list-clinician-check">
@@ -927,9 +930,12 @@ ${clinicianCheckBlock}`;
         }
 
         const openAttribute =
-            options?.isQuickMode === true
-                ? ""
-                : " open";
+            (localState?.open ?? (options?.isQuickMode !== true)) ? " open" : "";
+        const localCount = (kind, count, expanded, label) => count ? `<button type="button" class="pap-repers-count pap-repers-count-${kind}" data-pap-repers-kind="${kind}" aria-expanded="${expanded}" aria-label="${expanded ? 'Masquer' : 'Afficher'} ${count} ${label}" title="${expanded ? 'Masquer' : 'Afficher'} ${label}">${count}</button>` : "";
+        const counts = local
+            ? localCount("always", partition.always.length, localState?.always !== false, "repères généraux") +
+              localCount("checks", partition.clinicianCheck.length, visibleClinicianCheckItems.length === partition.clinicianCheck.length, "repères à vérifier")
+            : `<span class="pap-cognitive-ux-section-count">${renderedItemCount}</span>`;
 
         const sectionToggleLabel =
             audience === "patient"
@@ -951,16 +957,14 @@ ${clinicianCheckBlock}`;
         return `
 <details
   class="${sectionClass}"
-  ${sectionIdAttribute}${openAttribute}
+  ${sectionIdAttribute}${openAttribute}${local ? " data-pap-local-repers" : ""}
 >
   <summary class="pap-cognitive-ux-section-summary">
     <span class="pap-cognitive-ux-section-title">
       ${title}
     </span>
 
-    <span class="pap-cognitive-ux-section-count">
-      ${renderedItemCount}
-    </span>
+    ${counts}
 
     ${sectionToggleLabel}
   </summary>

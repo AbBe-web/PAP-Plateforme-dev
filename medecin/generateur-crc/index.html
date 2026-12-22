@@ -822,6 +822,32 @@ label:has(input[type="radio"]) .info-icon{
         flex-wrap:wrap;gap:6px 10px;margin:4px 0 0!important;white-space:normal;
       }
       body.pap-quick-mode #papSedentariteHoursRow:not(.pap-quick-optional-open) {display:none!important}
+      #papSedentariteHoursRow[hidden], #papSedentariteHoursRow input[hidden]{display:none!important}
+      .pap-sedentary-duration{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+      .pap-sedentary-duration select{box-sizing:border-box;width:62px;height:30px;margin:0;padding:3px 19px 3px 8px;font-size:13px;color:#24517a;border:1px solid #b9d6ec;border-radius:7px;background-color:#fff;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='m2 2 3 3 3-3' fill='none' stroke='%23748da3' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;cursor:pointer}
+      #papSedHeures{width:72px}
+      .pap-sedentary-duration select:focus-visible{outline:2px solid #8eb6d9;outline-offset:1px}
+      .pap-sedentary-duration select:disabled{opacity:.55;cursor:default}
+      @supports (appearance:base-select){
+        .pap-sedentary-duration select,.pap-sedentary-duration select::picker(select){appearance:base-select}
+        .pap-sedentary-duration select{padding:3px 7px;background-image:none;align-items:center}
+        .pap-sedentary-duration select::picker-icon{color:#748da3;font-size:10px}
+        .pap-sedentary-duration select::picker(select){margin-top:3px;border:1px solid #b9d6ec;border-radius:7px;background:#fff;box-shadow:0 7px 16px #233b5526;padding:3px;max-height:min(420px,65vh);overflow:auto}
+        .pap-sedentary-duration select option{min-height:24px;padding:4px 8px;color:#24517a;font-size:13px}
+        .pap-sedentary-duration select option:hover,.pap-sedentary-duration select option:focus-visible{background:#e8f3ff}
+        .pap-sedentary-duration select option::checkmark{display:none}
+      }
+      .pap-cognitive-ux-host .pap-repers-count{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:26px;min-width:26px;height:26px;margin:0;padding:0;border:1px solid transparent;border-radius:50%;font-size:.72rem;font-weight:700;line-height:1;cursor:pointer;background:#eef2f7;color:#475569}
+      .pap-cognitive-ux-host .pap-repers-count[aria-expanded="true"]{border-color:#64748b}
+      .pap-cognitive-ux-host .pap-repers-count-checks{background:#ffedd5;color:#92400e}
+      .pap-cognitive-ux-host .pap-repers-count-checks[aria-expanded="true"]{background:#b45309;color:#fff;border-color:#b45309}
+      .pap-cognitive-ux-host .pap-repers-collapse{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+      .pap-cognitive-ux-host .pap-repers-collapse .pap-repers-collapse-mark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;height:25px;margin-left:8px;border:1px solid #d59a45;border-radius:6px;background:#ffedd5;color:#92400e;font-size:18px;font-weight:700;line-height:1}
+      .pap-cognitive-ux-host .pap-repers-collapse:hover .pap-repers-collapse-mark,.pap-cognitive-ux-host .pap-repers-collapse:focus-visible .pap-repers-collapse-mark{background:#b45309;color:#fff}
+      .pap-cognitive-ux-host [data-pap-local-repers] [hidden]{display:none!important}
+      .pap-cognitive-ux-host [data-pap-local-repers] .pap-cognitive-ux-clinician-check{cursor:pointer}
+      #papHasGuideStop{margin:4px 0;padding:3px 8px}
+      .pap-has-guide-start{display:block;width:auto;margin:8px 0 0;padding:4px 8px}
       #papSedentariteHoursRow input[name="heures_assises"] {
         flex:0 0 90px;width:90px;max-width:90px;height:30px;margin:0!important;
         padding:4px 8px;font-size:13px;border-radius:8px;box-sizing:border-box;
@@ -3729,6 +3755,7 @@ Maladie respiratoire chronique
 <label><input type="checkbox" class="patho" value="dt1"> Diabète type 1</label>
 <label><input type="checkbox" class="patho" value="dt2"> Diabète type 2</label>
 <label><input type="checkbox" class="patho" value="obesite"> Surpoids / Obésité</label>
+<span id="papImcDiscordance" role="status" hidden style="color:#92400e;font-size:0.85em;">IMC inférieur à 25 : case maintenue selon votre saisie.</span>
 </div>
 
 <div>
@@ -3989,10 +4016,14 @@ Apixaban 5 mg x2/j">
       </label>
     </div>
 
-<label id="papSedentariteHoursRow" class="pap-quick-hide pap-quick-ap-detail">
+<div id="papSedentariteHoursRow" class="pap-quick-hide pap-quick-ap-detail">
         <span>Nombre moyen d’heures assises par jour :</span>
-        <input type="number" name="heures_assises" placeholder="Ex : 8">
-      </label>
+        <input type="text" name="heures_assises" hidden>
+        <span class="pap-sedentary-duration">
+          <select id="papSedHeures" aria-label="Heures assises par jour"></select><span> h</span>
+          <select id="papSedMinutes" aria-label="Minutes assises par jour"></select><span> min</span>
+        </span>
+      </div>
     </div>
 
     <div class="sub-group pap-ap-current-block">
@@ -8111,7 +8142,7 @@ Aucune
 <script src="../../core/clinical-context/buildClinicalCognitiveClinicianMessages.js"></script>
 <script src="../../core/clinical-context/renderClinicalCognitiveMessageHtml.js"></script>
 <script src="../../core/clinical-context/renderClinicalCognitiveClinicianMessagesPreviewHtml.js"></script>
-<script src="../../core/clinical-context/renderClinicalCognitiveUxHtml.js"></script>
+<script src="../../core/clinical-context/renderClinicalCognitiveUxHtml.js?v=p18-ux1"></script>
 
 <script src="../../core/clinical-context/resource-registry.js"></script>
 <script src="../../core/clinical-context/medication-vigilance-registry.js"></script>
@@ -8147,6 +8178,23 @@ let clinicalCognitivePatientDocumentDestination =
   "allReportsAndPatient";
 
 let showAllClinicalSituations = false;
+const papLocalRepers = new Map();
+let papRepersSkipCapture = false, papRepersMode = null;
+function papRepersCaptureOpen(){
+  const mode=document.body?.classList.contains("pap-quick-mode")?"quick":document.body?.classList.contains("pap-direct-mode")?"direct":"full";
+  if(papRepersMode!==null&&mode!==papRepersMode){
+    for(const [id,state] of papLocalRepers){const {open,...rest}=state;papLocalRepers.set(id,rest);}
+    papRepersMode=mode;papRepersSkipCapture=false;return;
+  }
+  papRepersMode=mode;
+  if(papRepersSkipCapture){papRepersSkipCapture=false;return;}
+  document.querySelectorAll('details[data-pap-local-repers][data-section-id]').forEach(section=>{
+    if(!section.closest('[hidden]')){
+      const id=section.dataset.sectionId;
+      papLocalRepers.set(id,{...papLocalRepers.get(id),open:section.open});
+    }
+  });
+}
 
 const consultationState = {
   reportGenerated: false,
@@ -10370,7 +10418,14 @@ window.resetClinicalCognitivePatientSelectionV2 =
 
 function resetClinicalSituationsDisplayV2() {
 
+  papHasGuideStop();
+  papImcMesureQualifiante = false;
+  papImcObesiteOrigine = null;
+  document.getElementById("papImcDiscordance").hidden = true;
+  papSedAssisesSync();
   showAllClinicalSituations = false;
+  papLocalRepers.clear();
+  papRepersSkipCapture = true;
 
   if (
     typeof renderClinicalCognitiveAidV2 ===
@@ -10973,6 +11028,30 @@ function initClinicalSituationsToggle() {
     "click",
     function(event) {
 
+      const localButton = event.target?.closest?.("[data-pap-repers-kind]");
+      const yellow = !localButton && event.target?.closest?.(".pap-cognitive-ux-clinician-check");
+      const section = (localButton || yellow)?.closest?.("details[data-pap-local-repers]");
+      // Les liens, commandes d'information et le texte sélectionné restent utilisables.
+      if(section && (localButton || (yellow && !event.target.closest("a,button,input,label,select,textarea") && !window.getSelection()?.toString()))){
+        event.preventDefault();
+        event.stopPropagation();
+        const kind=localButton?.dataset.papRepersKind || "checks";
+        const id=section.dataset.sectionId;
+        const count=section.querySelector(`.pap-repers-count-${kind}`);
+        if(!count)return;
+        const collapseYellow=!!yellow||localButton?.classList.contains("pap-repers-collapse");
+        const visible=section.open && (collapseYellow||count.getAttribute("aria-expanded")==="true");
+        const state={...papLocalRepers.get(id),[kind]:!visible,open:true};
+        if(!section.open)state[kind==="always"?"checks":"always"]=false;
+        papLocalRepers.set(id,state);
+        section.open=true;
+        const y=section.getBoundingClientRect().top;
+        renderClinicalCognitiveAidV2();
+        const next=document.querySelector(`details[data-pap-local-repers][data-section-id="${CSS.escape(id)}"]`);
+        if(next){window.scrollBy(0,next.getBoundingClientRect().top-y);next.querySelector(`.pap-repers-count-${kind}`)?.focus({preventScroll:true});}
+        return;
+      }
+
       const button =
         event.target?.closest?.(
           ".pap-clinical-situations-toggle-button"
@@ -10999,7 +11078,11 @@ function initClinicalSituationsToggle() {
 
       showAllClinicalSituations =
         !showAllClinicalSituations;
-
+      papRepersCaptureOpen();
+      for(const [id,state] of papLocalRepers){
+        const {checks,...rest}=state;
+        papLocalRepers.set(id,rest);
+      }
       renderClinicalCognitiveAidV2();
 
       previouslyOpenSectionIds.forEach(
@@ -11457,6 +11540,16 @@ function removeRedundantSevereOrientationCueT4Comp1(container, severeRegulatoryA
       const remaining = section.querySelectorAll('.pap-cognitive-ux-item').length;
       const count = section.querySelector('.pap-cognitive-ux-section-count');
       if (remaining > 0 && count) count.textContent = String(remaining);
+      const localCount = section.querySelector('.pap-repers-count-always');
+      if(localCount){
+        const n=section.querySelectorAll('.pap-cognitive-ux-list-always .pap-cognitive-ux-item').length;
+        if(n===0)localCount.remove();
+        else{
+          localCount.textContent=String(n);
+          localCount.setAttribute("aria-label",`${localCount.getAttribute("aria-expanded")==="true"?"Masquer":"Afficher"} ${n} repères généraux`);
+        }
+        if(!section.querySelector('.pap-repers-count'))section.remove();
+      }
       if (remaining === 0) {
         const content = section.querySelector('.pap-cognitive-ux-section-content');
         if (content && !(content.textContent || '').trim()) section.remove();
@@ -11468,6 +11561,7 @@ function removeRedundantSevereOrientationCueT4Comp1(container, severeRegulatoryA
 }
 
 function renderClinicalCognitiveAidV2() {
+  papRepersCaptureOpen();
 
   const safetyContainer =
     document.getElementById(
@@ -12062,7 +12156,8 @@ const objectiveClinicalUsesV2 =
               clinicalCognitivePatientSelectionMode,
             patientDocumentDestination:
               clinicalCognitivePatientDocumentDestination,
-            showAllClinicalSituations
+            showAllClinicalSituations,
+            localRepers: papLocalRepers
           }
         )
       : null;
@@ -13979,9 +14074,7 @@ const heuresAssises =
 
 if (heuresAssises !== null) {
 
-  const input = document.querySelector('input[name="heures_assises"]');
-
-if (input) input.value = Number(heuresAssises);
+  papSedAssisesSet(heuresAssises);
 
 }
 
@@ -14069,6 +14162,36 @@ alert("Données patient importées.\n\nVérifiez et complétez les champs avant 
 5. LOGIQUE METIER HAS ==================
 ===================================== */
 // 🔥 AUTO UPDATE HAS
+let papHasGuideActive=false,papHasGuideCurrent=null,papHasMissing=[];
+function papHasGuideStop(){
+  papHasGuideActive=false;papHasGuideCurrent=null;
+  document.getElementById("papHasGuideStop")?.remove();
+}
+function papHasGuideSort(fields){
+  return [...fields].sort((a,b)=>{
+    const x=document.getElementById(a.targetId),y=document.getElementById(b.targetId);
+    if(!x||!y||x===y)return 0;
+    return x.compareDocumentPosition(y)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1;
+  });
+}
+function papHasGuideNext(){
+  if(!papHasGuideActive||isImporting||isProgrammaticUpdate)return;
+  const next=papHasMissing[0]?.targetId;
+  if(!next){papHasGuideStop();document.getElementById("hasBlock")?.scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("refreshHAS")?.focus({preventScroll:true});return;}
+  if(papHasMissing.some(x=>x.targetId===papHasGuideCurrent))return;
+  document.getElementById("papHasGuideStop")?.remove();
+  const target=document.getElementById(next);
+  if(!target||target.getClientRects().length===0){papHasGuideStop();return;}
+  papHasGuideCurrent=next;
+  const stop=document.createElement("button");stop.type="button";stop.id="papHasGuideStop";stop.className="has-missing-jump";stop.textContent="Arrêter le parcours";
+  stop.addEventListener("pointerdown",event=>event.preventDefault()); // ne pas valider l'âge par perte de focus avant l'arrêt
+  stop.addEventListener("click",papHasGuideStop);
+  target.insertAdjacentElement("afterend",stop);
+  scrollToHASMissingField(next,true);
+}
+function papHasGuideStart(){
+  papHasGuideStop();papHasGuideActive=true;updateHAS();
+}
 function updateHAS(){
 
   const ageInput = document.getElementById("age_input");
@@ -14156,6 +14279,7 @@ if (!niveauActuel) {
 }
 
 // Si champs manquants → message global
+papHasMissing=papHasGuideSort(missingFields);
 if (missingFields.length > 0) {
 
   if (container) {
@@ -14168,17 +14292,19 @@ if (missingFields.length > 0) {
         font-size:0.9rem;
       ">
  ⚠️ Merci de renseigner les éléments suivants pour afficher les recommandations du guide HAS :<br>
-${missingFields.map(f => `• ${f.label} <button type="button" class="has-missing-jump" onclick="scrollToHASMissingField('${f.targetId}')">Aller au champ</button>`).join("<br>")}
+${papHasMissing.map(f => `• ${f.label} <button type="button" class="has-missing-jump" onclick="scrollToHASMissingField('${f.targetId}')">Aller au champ</button>`).join("<br>")}
+        <button type="button" class="has-missing-jump pap-has-guide-start" onclick="papHasGuideStart()">Compléter les champs manquants</button>
       </div>
     `;
   }
-
+  papHasGuideNext();
   return;
 }
     
   const model = buildClinicalModel();
   const reco = runHAS(model);
 displayHASRecommendations(reco);
+papHasGuideNext();
 
 }
     
@@ -15057,7 +15183,7 @@ function getPatientPathologyShortLabel(pathologyId) {
     aomi: "Artériopathie des membres inférieurs",
     dt1: "Diabète de type 1",
     dt2: "Diabète de type 2",
-    obesite: "Obésité",
+    obesite: "Surpoids / obésité",
     bpco: "BPCO",
     asthme: "Asthme",
     avc: "AVC",
@@ -18962,6 +19088,7 @@ if (toggleBtn) {
 
 function resetFormulaireComplet() {
 
+  papHasGuideStop();
   isProgrammaticUpdate = true;
 
   // 🔹 reset radios / checkbox
@@ -18978,6 +19105,7 @@ document
     el.value = "";
   });
 
+  papSedAssisesSync();
   // 🔹 reset motivation UI (important)
   document
     .querySelectorAll('#actif-subgroup, #inactif-subgroup, #sixmois-subgroup')
@@ -19208,7 +19336,7 @@ function resetBlocAutoEvaluationPatient() {
     document.querySelector('input[name="heures_assises"]');
 
   if (heuresInput) {
-    heuresInput.value = "";
+    papSedAssisesSet(null);
   }
 
   // =========================
@@ -19347,7 +19475,11 @@ document
 }    
 function importPatientJSON(jsonText) {
 
+  papHasGuideStop();
   isImporting = true;
+  papImcObesiteOrigine = null;
+  papImcMesureQualifiante = false;
+  document.getElementById("papImcDiscordance").hidden = true;
 
   // 🔥 AJOUT CRITIQUE
 resetBlocAutoEvaluationPatient();
@@ -19866,24 +19998,15 @@ if (
 
 if (sedentarite !== undefined && sedentarite !== null) {
 
-  let heures = 0;
-
-  if (typeof sedentarite === "string" && sedentarite.includes(":")) {
-    const parts = sedentarite.split(":");
-    heures = parseInt(parts[0]);
-  } else {
- heures = parseInt(sedentarite) || 0;
-  }
-
-  const heuresInput = document.querySelector('input[name="heures_assises"]');
-  if (heuresInput) heuresInput.value = heures;
+  const heures = papSedAssisesValeur(sedentarite);
+  papSedAssisesSet(heures);
 
   const sedRadio =
-    heures >= 7
+    (heures === ">12" || heures >= 7)
       ? document.querySelector('input[name="sedentaire"][value="sedentaire"]')
       : document.querySelector('input[name="sedentaire"][value="non_sedentaire"]');
 
-  if (sedRadio) {
+  if (heures !== null && sedRadio) {
     sedRadio.checked = true;
     sedRadio.dispatchEvent(new Event("change"));
   }
@@ -20254,6 +20377,8 @@ if (ageInput) {
 updateAgeUI();
  }
 
+let papImcMesureQualifiante = false;
+let papImcObesiteOrigine = null;
 function initIMC() {
 
   const tailleInput =
@@ -20303,7 +20428,7 @@ function initIMC() {
     if (!mesuresValides) {
       imcResult.textContent = "";
       imcFallback.style.display = "flex";
-      return;
+      return null;
     }
 
     /*
@@ -20328,7 +20453,50 @@ function initIMC() {
     imcConditionRadios.forEach(radio => {
       radio.checked = false;
     });
+    return imc;
   }
+
+  const ob = document.querySelector('.patho[value="obesite"]');
+  const discordance = document.getElementById("papImcDiscordance");
+  function afficherDiscordance(imc) {
+    if (discordance) discordance.hidden = !(ob?.checked && papImcObesiteOrigine !== "auto" && Number.isFinite(imc) && imc < 25);
+  }
+  function synchroniserSurpoids(qualifiant, imc) {
+    if (!ob) return;
+    if (qualifiant && !papImcMesureQualifiante && !ob.checked) {
+      ob.checked = true;
+      papImcObesiteOrigine = "auto";
+      ob.dispatchEvent(new Event("change", {bubbles:true}));
+    } else if (!qualifiant && papImcObesiteOrigine === "auto") {
+      papImcObesiteOrigine = null;
+      if (ob.checked) {
+        ob.checked = false;
+        ob.dispatchEvent(new Event("change", {bubbles:true}));
+      }
+    }
+    papImcMesureQualifiante = qualifiant;
+    afficherDiscordance(imc);
+  }
+  ob?.addEventListener("change", event => {
+    if (isImporting || isProgrammaticUpdate) {
+      papImcObesiteOrigine = null;
+      return;
+    }
+    if (!event.isTrusted) return;
+    papImcObesiteOrigine = "manuel";
+    afficherDiscordance(calculIMC());
+  });
+  function confirmerMesuresIMC(event) {
+    if (!event.isTrusted || isImporting || isProgrammaticUpdate) return;
+    const imc = calculIMC();
+    synchroniserSurpoids(Number.isFinite(imc) && imc >= 25, imc);
+  }
+  tailleInput.addEventListener("change", confirmerMesuresIMC);
+  poidsInput.addEventListener("change", confirmerMesuresIMC);
+  imcConditionRadios.forEach(radio => radio.addEventListener("click", event => {
+    if (!event.isTrusted || !radio.checked || isImporting || isProgrammaticUpdate) return;
+    synchroniserSurpoids(radio.value === ">=35", null);
+  }));
 
   tailleInput.addEventListener(
     "input",
@@ -20484,6 +20652,52 @@ function initAutresAtcd() {
   updateDisplay();
 }
  
+// Valeur canonique : durée numérique historique ou catégorie explicite ">12".
+function papSedAssisesValeur(raw){
+  if(raw==null||String(raw).trim()==="")return null;
+  const text=String(raw).trim();
+  if(text===">12")return text;
+  const match=/^(\d+):([0-5]?\d)$/.exec(text);
+  const n=match?Number(match[1])+Number(match[2])/60:Number(text);
+  return Number.isFinite(n)&&n>=0&&n<=24?n:null;
+}
+function papSedAssisesSync(){
+  const input=document.querySelector('input[name="heures_assises"]'),h=document.getElementById("papSedHeures"),m=document.getElementById("papSedMinutes");
+  if(!input||!h||!m)return;
+  const n=papSedAssisesValeur(input.value);
+  const more=n===">12"||n>12;
+  const hour=n===null?"":more?">12":String(Math.floor(n));
+  const minute=n===null||more?0:Number(((n-Math.floor(n))*60).toFixed(8));
+  h.title=more&&typeof n==="number"?`Valeur importée conservée : ${n} h`:"";
+  h.value=hour;
+  const values=[...new Set([0,15,30,45,minute])].sort((a,b)=>a-b);
+  m.replaceChildren(...values.map(v=>new Option(String(v).padStart(2,"0"),String(v))));
+  m.value=String(minute);
+  m.disabled=hour===""||hour==="12"||more;
+}
+function papSedAssisesSet(raw){
+  const input=document.querySelector('input[name="heures_assises"]');
+  if(!input)return;
+  const n=papSedAssisesValeur(raw);
+  input.value=n===null?"":String(n);
+  papSedAssisesSync();
+}
+function papSedAssisesInit(){
+  const input=document.querySelector('input[name="heures_assises"]'),h=document.getElementById("papSedHeures"),m=document.getElementById("papSedMinutes");
+  if(!input||!h||!m)return;
+  h.replaceChildren(new Option("—",""),...Array.from({length:13},(_,i)=>new Option(String(i),String(i))),new Option(">12",">12"));
+  const changed=()=>{
+    if(h.value==="")papSedAssisesSet(null);
+    else if(h.value===">12")papSedAssisesSet(">12");
+    else if(h.value==="12")papSedAssisesSet(12);
+    else papSedAssisesSet(Number(h.value)+Number(m.value||0)/60);
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+  };
+  h.addEventListener("change",changed);m.addEventListener("change",changed);
+  papSedAssisesSync();
+}
+
         function initActivitePhysique() {
 
   const questionnaireRadios = document.querySelectorAll('input[name="questionnaire"]');
@@ -20582,13 +20796,13 @@ function updateSedentariteAuto() {
 
   if (!heuresAssisesInput) return;
 
-  const heures = parseFloat(heuresAssisesInput.value);
+  const heures = papSedAssisesValeur(heuresAssisesInput.value);
 
-  if (isNaN(heures)) return;
+  if (heures === null) return;
 
   sedentaireRadios.forEach(r => r.checked = false);
 
-  if (heures > 7) {
+  if (heures === ">12" || heures > 7) {
 
     document.querySelector('input[name="sedentaire"][value="sedentaire"]').checked = true;
 
@@ -20642,6 +20856,7 @@ questionnaireRadios.forEach(radio => {
             
 if (heuresAssisesInput) {
   heuresAssisesInput.addEventListener("input", updateSedentariteAuto);
+  papSedAssisesInit();
 }
   // 🔥 INIT ÉTAT
 resetMotivation();
@@ -27427,7 +27642,8 @@ function clearHighlight(el){
   el.classList.remove("has-missing");
 }
 
-function scrollToHASMissingField(targetId) {
+function scrollToHASMissingField(targetId,guided=false) {
+  if(!guided)papHasGuideStop();
   const target =
     document.getElementById(targetId);
 
@@ -27447,13 +27663,20 @@ function scrollToHASMissingField(targetId) {
 
   if (focusable) {
     setTimeout(() => {
-      focusable.focus({ preventScroll: true });
+      if (!guided || (papHasGuideActive && papHasGuideCurrent===targetId)) focusable.focus({ preventScroll: true });
     }, 300);
   }
 }
 
 function initHASListeners() {
 
+  document.addEventListener("keydown",event=>{
+    if(!papHasGuideActive)return;
+    if(event.key==="Escape"){papHasGuideStop();return;}
+    if(event.key==="Enter"&&event.target.id==="age_input"&&papHasGuideCurrent==="age_input"){
+      event.preventDefault();updateHAS();
+    }
+  });
   document.querySelectorAll('.patho').forEach(cb => {
     cb.addEventListener("change", updatePathoRules);
   });
@@ -28787,6 +29010,7 @@ function initPapConsultationModeToggle() {
     }
 
     const isFullMode = mode === "full";
+    papHasGuideStop();
     const isQuickMode = mode === "quick";
     const isDirectMode = mode === "direct";
 
@@ -29376,7 +29600,9 @@ if (e.classification === "inactif") {
 if (e.sedentarite === "sedentaire") {
   phrase += ", et avec une sédentarité associée";
   if (p.heures_assises) {
-    phrase += ` (environ ${p.heures_assises} heures assises par jour)`;
+    phrase += p.heures_assises === ">12"
+      ? " (plus de 12 heures assises par jour)"
+      : ` (environ ${p.heures_assises} heures assises par jour)`;
   }
 }
 
