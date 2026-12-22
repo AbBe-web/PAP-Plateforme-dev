@@ -8070,7 +8070,7 @@ Aucune
 <script src="../../core/prescriptionProgressionRapideUI.js"></script>
 <script src="../../core/prescriptionUtils.js"></script>
 <script src="../../core/prescriptionSync.js"></script>
-<script src="../../core/prescriptionRenderer.js"></script>
+<script src="../../core/prescriptionRenderer.js?v=p17-rsmeq-r4"></script>
 
 <script src="../../core/engagement/engagement-rules.js"></script>
 
@@ -15990,7 +15990,7 @@ const decisionBloc =
     model,
     clinicalContext
   );
-const prescriptionBloc = buildPrescription(model);
+const prescriptionBloc = buildPrescription(model, null, {structure:true});
 const medicalClinicalContextV2 =
   buildSelectedPatientMessagesMedicalClinicalContextV2(
     clinicalContext
@@ -20805,7 +20805,7 @@ function initPapRenfoSynthesis() {
   function message(text){status.textContent=text||'';status.classList.toggle('pv-open',!!text);}
   // Certaines mutations initiales passent par un bouton, sans événement de formulaire.
   // Comparer la projection actuelle sans stocker un second état documentaire.
-  function papRenfoSignatureProjectionInitiale(){return JSON.stringify(papRenfoProjeterPrescription(papRenfoState()));}
+  function papRenfoSignatureProjectionInitiale(){return JSON.stringify([papRenfoProjeterPrescription(papRenfoState()),papMusculoSignatureSortie(papRenfoState(),"renforcement")]);}
   function papRenfoSignalerMutationInitiale(avant){
     if(typeof markPrescriptionDirty==='function')markPrescriptionDirty();
     if(typeof handleFormModification==='function'&&(avant===undefined||avant!==papRenfoSignatureProjectionInitiale()))handleFormModification();
@@ -22435,7 +22435,7 @@ function initPapRenfoSynthesis() {
     for(const key of [...papRenfoExpandedDoses])if(key.startsWith(session.id+':')){papRenfoExpandedDoses.delete(key);change=true;}
     if(change)renderExerciseLibrary();
   }
-  progressionRapide=papRenfoInstallerProgressifRapide(host,{champsCorrectionDuree,actualiserFeedbackDosageCommun,afficherExercicesProgression,replierExercicesProgression,lireEtat:papRenfoState,lireSeance:currentSession,definirDetail,protegerDepart,syntheseInitiale:{ouvrir:openSummary,fermer:closeSummary,ouverte:()=>summary.classList.contains('pv-open')},fermerMenus:()=>{closeRenfoHelp();papRenfoCloseMenu();papRenfoEndManual(true);},menuSuggestions:input=>papRenfoMenuValues(input,true)||[],ouvrirMenu:input=>{papRenfoSyncMobileInputs();if(!papRenfoTouchMenu.matches)input.focus({preventScroll:true});papRenfoShowMenu(input);},repositionnerMenu:papRenfoPositionMenu,suggestionsParametre:id=>{const key=PAP_RENFO_PROGRESSION_REGISTRE[id]?.champ;if(['warmup','cooldown'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.duree'||['baseDuration','hold','rightHold','leftHold','timedDuration'].includes(key))return papRenfoDurations;if(['restReps','rest','restRounds','restCycles','restEx','restAfter','restSeries'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.frequence'||['rounds','cycles','series','reps','rightReps','leftReps','repDuration'].includes(key))return papRenfoCounts;return [];},lireNomExercice:item=>findExercise(item)?.name||item.nom||item.id});
+  progressionRapide=papRenfoInstallerProgressifRapide(host,{signalementSortie:()=>{markPrescriptionDirty();handleFormModification();},champsCorrectionDuree,actualiserFeedbackDosageCommun,afficherExercicesProgression,replierExercicesProgression,lireEtat:papRenfoState,lireSeance:currentSession,definirDetail,protegerDepart,syntheseInitiale:{ouvrir:openSummary,fermer:closeSummary,ouverte:()=>summary.classList.contains('pv-open')},fermerMenus:()=>{closeRenfoHelp();papRenfoCloseMenu();papRenfoEndManual(true);},menuSuggestions:input=>papRenfoMenuValues(input,true)||[],ouvrirMenu:input=>{papRenfoSyncMobileInputs();if(!papRenfoTouchMenu.matches)input.focus({preventScroll:true});papRenfoShowMenu(input);},repositionnerMenu:papRenfoPositionMenu,suggestionsParametre:id=>{const key=PAP_RENFO_PROGRESSION_REGISTRE[id]?.champ;if(['warmup','cooldown'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.duree'||['baseDuration','hold','rightHold','leftHold','timedDuration'].includes(key))return papRenfoDurations;if(['restReps','rest','restRounds','restCycles','restEx','restAfter','restSeries'].includes(key))return ['0',...papRenfoDurations];if(id==='seance.frequence'||['rounds','cycles','series','reps','rightReps','leftReps','repDuration'].includes(key))return papRenfoCounts;return [];},lireNomExercice:item=>findExercise(item)?.name||item.nom||item.id});
   renderDetail();
 }
 
@@ -22645,7 +22645,7 @@ function initPapSouplesseSynthese(){
   let activeId=lire().seances[0].id,progression=null;const enP=()=>!!progression?.isOpen();
   const session=()=>papSouplesseSeance(lire(),activeId)||lire().seances[0],bloque=()=>lire().exclu;
   const champs={Name:'nom',Frequency:'frequence',Duration:'duree',Practice:'type',Tolerance:'tolerance',Equipment:'materiel',Notes:'notes'};
-  const signature=()=>JSON.stringify(papSouplesseProjeterPrescription(lire()));
+  const signature=()=>JSON.stringify([papSouplesseProjeterPrescription(lire()),papMusculoSignatureSortie(lire(),"souplesse")]);
   function signaler(avant){markPrescriptionDirty();if(avant!==signature())handleFormModification();}
   function mutation(cle,v){if(enP())return;const avant=signature();if(!papSouplesseModifier(lire(),cle,v,session().id))return; $('Feedback').textContent='';render();signaler(avant);}
   function choisir(cle,v){const a=cle==='objectifs'?lire().general.objectifs:session().zones;mutation(cle,v==='Tout'?(a.length===3?[]:['MI','MS','Tronc']):a.includes(v)?a.filter(x=>x!==v):[...a,v]);}
@@ -22860,7 +22860,7 @@ function initPapSouplesseSynthese(){
   $('Exclude').addEventListener('click',()=>{const off=bloque();if(!off&&papSouplesseRenseignee(lire())&&!window.confirm('Exclure la souplesse et mobilité ? Les saisies sont conservées.'))return;if(enP()&&vue(true)===false)return;closeMenus();summary(false);mutation('exclu',!off);});
   $('Reset').addEventListener('click',()=>{if(papSouplesseRenseignee(lire())&&!window.confirm('Réinitialiser la souplesse et mobilité ? Les saisies seront effacées.'))return;const avant=signature();window.papResetSouplesseSynthese();signaler(avant);});
   window.papResetSouplesseSynthese=()=>{correctionDuree.reset();progression?.reset();vueDetailAvantP=null;smApplied.clear();smExpanded.clear();smVisible.clear();smClosed.clear();$('ExerciseSearch').value='';$('FreeExerciseName').value='';$('FreeExerciseRegion').value='';prescriptionModel.souplesse=papSouplesseCreerEtatCanonique();activeId=lire().seances[0].id;vue(false);summary(false);$('Feedback').textContent='';render();};
-  progression=papSouplesseInstallerProgressif(host,{lireEtat:lire,lireSeance:session,definirDetail:vue,preparerVue:preparerVueP,changerSeance:id=>{activeId=id;renderTabs();render();},afficherExercice:ref=>{smVisible.add(ref.seanceId);if(ref.occurrenceId)smExpanded.add(ref.occurrenceId);renderCatalogueSouplesse();if(enP())progression.refresh();},signalement:()=>markPrescriptionDirty(),fermerMenus:closeMenus});
+  progression=papSouplesseInstallerProgressif(host,{lireEtat:lire,lireSeance:session,definirDetail:vue,preparerVue:preparerVueP,changerSeance:id=>{activeId=id;renderTabs();render();},afficherExercice:ref=>{smVisible.add(ref.seanceId);if(ref.occurrenceId)smExpanded.add(ref.occurrenceId);renderCatalogueSouplesse();if(enP())progression.refresh();},signalement:()=>markPrescriptionDirty(),signalementSortie:()=>handleFormModification(),fermerMenus:closeMenus});
   renderTabs();render();
 }
 
@@ -22871,7 +22871,7 @@ function initPapEquilibreSynthese(){
   let activeId=lire().seances[0].id,detail=false,createAnchor=null,progression=null;const enP=()=>!!progression?.isOpen();
   const session=()=>papEquilibreSeance(lire(),activeId)||lire().seances[0];
   const champs={Name:'nom',Frequency:'frequence',Duration:'duree',Practice:'type',Equipment:'materiel',Support:'appuis',Assistance:'assistance',Environment:'environnement',Safety:'securite',Notes:'notes'};
-  const signature=()=>JSON.stringify(papEquilibreProjeterPrescription(lire()));
+  const signature=()=>JSON.stringify([papEquilibreProjeterPrescription(lire()),papMusculoSignatureSortie(lire(),"equilibre")]);
   const protectedS=()=>!detail&&(lire().seances.length>1||lire().general.materiel.trim()||papEquilibreDetailRenseigne(session()));
   function signaler(avant){markPrescriptionDirty();if(avant!==signature())handleFormModification();}
   function mutation(cle,v){if(enP()||cle!=='exclu'&&protectedS())return;const avant=signature();if(!papEquilibreModifier(lire(),cle,v,session().id))return;$('Feedback').textContent='';render();signaler(avant);}
@@ -23076,7 +23076,7 @@ function initPapEquilibreSynthese(){
   $('Exclude').addEventListener('click',()=>{const off=bloque();if(!off&&papEquilibreRenseignee(lire())&&!window.confirm('Exclure l’équilibre et la coordination ? Les saisies sont conservées.'))return;if(enP()&&vue(true)===false)return;closeMenus();summary(false);mutation('exclu',!off);});
   $('Reset').addEventListener('click',()=>{if(papEquilibreRenseignee(lire())&&!window.confirm('Réinitialiser l’équilibre et la coordination ? Les saisies seront effacées.'))return;const avant=signature();window.papResetEquilibreSynthese();signaler(avant);});
   window.papResetEquilibreSynthese=()=>{correctionDuree.reset();progression?.reset();vueDetailAvantP=null;smApplied.clear();smExpanded.clear();smVisible.clear();smClosed.clear();$('ExerciseSearch').value='';$('FreeExerciseName').value='';smAll=true;prescriptionModel.equilibre=papEquilibreCreerEtatCanonique();activeId=lire().seances[0].id;vue(false);summary(false);$('Feedback').textContent='';render();};
-  progression=papSouplesseInstallerProgressif(host,{prefixe:'papEquilibre',titre:'Équilibre et coordination',lireEtat:lire,lireSeance:session,definirDetail:vue,preparerVue:preparerVueP,changerSeance:id=>{activeId=id;renderTabs();render();},afficherExercice:ref=>{smVisible.add(ref.seanceId);if(ref.occurrenceId)smExpanded.add(ref.occurrenceId);renderCatalogueSouplesse();if(enP())progression.refresh();},signalement:()=>markPrescriptionDirty(),fermerMenus:closeMenus});
+  progression=papSouplesseInstallerProgressif(host,{prefixe:'papEquilibre',titre:'Équilibre et coordination',lireEtat:lire,lireSeance:session,definirDetail:vue,preparerVue:preparerVueP,changerSeance:id=>{activeId=id;renderTabs();render();},afficherExercice:ref=>{smVisible.add(ref.seanceId);if(ref.occurrenceId)smExpanded.add(ref.occurrenceId);renderCatalogueSouplesse();if(enP())progression.refresh();},signalement:()=>markPrescriptionDirty(),signalementSortie:()=>handleFormModification(),fermerMenus:closeMenus});
   vue(false);
 }
 
@@ -29580,7 +29580,7 @@ function buildDecisionBloc(
 return phrases.join(" ");
 }    
     
-    function buildPrescription(model) {
+    function buildPrescription(model, clinicalContext = null, {structure=false}={}) {
 
 const isPatient = model.context === "patient";
                 const pr = model.prescription;
@@ -29596,10 +29596,10 @@ const isPatient = model.context === "patient";
 ) {
 
   let prescriptionText =
-    generatePrescriptionCRC(prescriptionModel);
+    generatePrescriptionCRC(prescriptionModel,{structure});
 
-  if (getSedentaritePrescriptionItems(prescriptionModel).length > 0 ||
-      prescriptionModel.activites.some(a=>a.categorie === "endurance"||a.categorie === "souplesse"||a.categorie === "equilibre")) {
+  if (structure || getSedentaritePrescriptionItems(prescriptionModel).length > 0 ||
+      prescriptionModel.activites.some(a=>a.categorie === "endurance"||a.categorie === "souplesse"||a.categorie === "equilibre"||a.categorie === "renforcement")) {
     prescriptionText = escapePrescriptionHtmlText(prescriptionText);
   }
 
@@ -29613,6 +29613,8 @@ const isPatient = model.context === "patient";
           "Une activité physique régulière est prescrite",
           "Une ordonnance d’activité physique a été rédigée"
         );
+
+  if(structure) prescriptionText=prescriptionText.replace(/[ \t]*\n(?=• )/g,"<br>\n");
 
   const fichesPromotionRemises =
     pr.fiches_promotion === "oui";

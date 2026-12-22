@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'medecin/generateur-crc/index.html'),'utf8').replace(/\r\n/g,'\n');
-const modules=['prescriptionModel.js','prescriptionProgressionModel.js','prescriptionProgressionEngine.js','prescriptionProgressionProjection.js'];
+const modules=['prescriptionModel.js','prescriptionProgressionModel.js','prescriptionProgressionEngine.js','prescriptionProgressionProjection.js','prescriptionRenderer.js'];
 const fragment=(a,b)=>{const start=html.indexOf(a),end=html.indexOf(b,start);assert.ok(start>=0&&end>start);return html.slice(start,end);};
 function setup(){
   const events={},buttons={},state={dirty:0,report:0,orientation:0,confirm:0,reset:0,allow:true};
@@ -25,7 +25,7 @@ const horizon=({c,r})=>c.papProgressionHorizon(r,{valeur:6,unite:'semaines'});
 const target=({c,r})=>c.papProgressionModifierCibles(r,[{reference:ref(r),choix:{methode:'cible',cible:4}}]);
 function ready(x){const {c,r}=x;c.papRenfoModifierSeance(r,r.seances[0].id,{frequence:{source:'seance',valeur:'2'},duree:{source:'seance',valeur:'20'}});horizon(x);target(x);c.papProgressionRetenirObjectifs(r,r.seances[0].id);}
 const fire=(x,kind,marked,type='text',id='test')=>x.events['form:'+kind]({target:{id,type,closest:()=>marked?{}:null}});
-test('Scripts classiques chargés une fois et dans l’ordre avant initialisation',()=>{let last=-1;for(const f of modules){const tag=`<script src="../../core/${f}"></script>`;assert.equal(html.split(tag).length,2);const at=html.indexOf(tag);assert.ok(at>last);last=at;}assert.ok(last<html.indexOf('let prescriptionModel = createPrescriptionModel()'));});
+test('Scripts classiques chargés une fois et dans l’ordre avant initialisation',()=>{let last=-1;for(const f of modules){const tag=`<script src="../../core/${f}${f==="prescriptionRenderer.js"?"?v=p17-rsmeq-r4":""}"></script>`;assert.equal(html.split(tag).length,2);const at=html.indexOf(tag);assert.ok(at>last);last=at;}assert.ok(last<html.indexOf('let prescriptionModel = createPrescriptionModel()'));});
 test('Initialisation canonique sans plan, sans activation',()=>{const {c,r}=setup();assert.equal(c.papProgressionPlan(r),null);assert.equal(r.etat,'non_renseigne');});
 test('Brouillon seul : protection contre reset sans activation clinique',()=>{const x=setup();horizon(x);target(x);assert.equal(x.c.papRenfoEtatRenseigne(x.r),false);assert.equal(x.r.etat,'non_renseigne');x.state.allow=false;const before=snap(x.r);x.events['papRenfoReset:click']();assert.equal(x.state.confirm,1);assert.equal(snap(x.r),before);assert.equal(x.state.dirty,0);});
 test('Reset haut utilise reset existant, progression effacée après accord',()=>{const x=setup();horizon(x);target(x);x.events['papRenfoResetTop:click']();assert.equal(x.state.confirm,1);assert.equal(x.c.papProgressionPlan(x.r),null);assert.equal(x.r.etat,'non_renseigne');assert.equal(x.state.dirty,1);assert.equal(x.state.report,0);assert.equal(x.c.papRenfoDosageAppliqueUI.size,0);});

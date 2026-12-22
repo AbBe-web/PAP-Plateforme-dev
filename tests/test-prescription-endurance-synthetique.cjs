@@ -13,7 +13,7 @@ const start=html.indexOf('function buildClinicalModel() {');
 const source=between('  const enduranceProjection =','  prescriptionModel.activites = [];',start);
 const producer=between('if (enduranceProjection.activites.length > 0) {','// 4b : synchroniser une fois',start);
 const clinical=between('  aerobie: {','  renforcement: {',html.indexOf('    prescription: {',start));
-vm.runInContext(between('    function buildPrescription(model) {','// =====================================\n// OBJECTIFS',start),ctx);
+vm.runInContext(between('    function buildPrescription(model, clinicalContext = null, {structure=false}={}) {','// =====================================\n// OBJECTIFS',start),ctx);
 const fitt=e=>{modify(e,'frequence','3');modify(e,'duree','30');modify(e,'intensite','moderee');modify(e,'activite',{id:e.seances[0].blocs[0].activites[0].id,nom:'Marche'});return e;};
 function build(m){ctx.prescriptionModel=m;m.activites=[];const orig=ctx.document;ctx.document=new Proxy({}, {get(){throw Error('lecture DOM interdite dans la projection')}});try{return plain(vm.runInContext(`(()=>{${source}\n${producer}\nreturn {${clinical}};})()`,ctx));}finally{ctx.document=orig;}}
 function crc(m){const c=build(m);return ctx.buildPrescription({context:'medecin',prescription:{...c,renforcement:{},souplesse:{},fiches_promotion:null}});}

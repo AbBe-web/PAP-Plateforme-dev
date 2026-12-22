@@ -51,7 +51,7 @@ function papEnduranceLibelleIntensite(activite) {
   return Object.prototype.hasOwnProperty.call(PAP_ENDURANCE_INTENSITES,activite.intensite)?PAP_ENDURANCE_INTENSITES[activite.intensite]:"";
 }
 
-function generatePrescriptionCRC(model) {
+function generatePrescriptionCRC(model,{structure=false}={}) {
 
   if (!validatePrescriptionModel(model)) {
     return "";
@@ -63,10 +63,17 @@ function generatePrescriptionCRC(model) {
   }
 
   const activitesTextes = [];
+  const rubriques = new Map();
+  const ajouter=(categorie,texte)=>{activitesTextes.push(texte);if(!rubriques.has(categorie))rubriques.set(categorie,[]);rubriques.get(categorie).push(texte);};
 
   const endurance=papEnduranceSyntheseDocument(model);let enduranceEcrit=false;
+  const musculo=new Map(),musculoEcrit=new Set();
   model.activites.forEach((activite) => {
-    if(activite.categorie==='endurance'&&endurance){if(!enduranceEcrit){activitesTextes.push(papSyntheseTexte(endurance).replace(/\n/g,' ').trim().replace(/\.$/,''));enduranceEcrit=true;}return;}
+    if(activite.categorie==='endurance'&&endurance){if(!enduranceEcrit){ajouter(activite.categorie,papSyntheseTexte(endurance).replace(/\n/g,' ').trim().replace(/\.$/,''));enduranceEcrit=true;}return;}
+    if(['renforcement','souplesse','equilibre'].includes(activite.categorie)){
+      const cat=activite.categorie;if(!musculo.has(cat))musculo.set(cat,papMusculoSyntheseDocument(model,cat,{ordonnance:false}));
+      const doc=musculo.get(cat);if(doc){if(!musculoEcrit.has(cat)){ajouter(activite.categorie,papSyntheseTexte(doc).trim().replace(/\.$/,''));musculoEcrit.add(cat);}return;}
+    }
 
 
     let texte = "";
@@ -202,7 +209,7 @@ case "equilibre": {
     }
 
     if (texte.trim()) {
-      activitesTextes.push(texte.trim());
+      ajouter(activite.categorie,texte.trim());
     }
 
   });
@@ -228,6 +235,8 @@ case "equilibre": {
     + " et "
     + activitesTextes[activitesTextes.length - 1];
 }
+
+if(structure)liste="\n"+Array.from(rubriques.values(),items=>"• "+items.map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(" ; ")).join("\n");
 
 let encadrement = "";
 
@@ -349,9 +358,14 @@ function generatePrescriptionPatient(model) {
     <div class="prescription-patient">
   `;
 
-  const endurance=papEnduranceSyntheseDocument(model);let enduranceEcrit=false;
+  const endurance=papEnduranceSyntheseDocument(model,{ordonnance:true,bloc:true});let enduranceEcrit=false;
+  const musculo=new Map(),musculoEcrit=new Set();
   model.activites.forEach((activite) => {
-    if(activite.categorie==='endurance'&&endurance){if(!enduranceEcrit){html+='<div style="margin-bottom:12px;">'+papSyntheseHTML(endurance)+'</div>';enduranceEcrit=true;}return;}
+    if(activite.categorie==='endurance'&&endurance){if(!enduranceEcrit){html+=papOrdonnanceComposanteHTML(endurance);enduranceEcrit=true;}return;}
+    if(['renforcement','souplesse','equilibre'].includes(activite.categorie)){
+      const cat=activite.categorie;if(!musculo.has(cat))musculo.set(cat,papMusculoSyntheseDocument(model,cat,{ordonnance:true,bloc:true}));
+      const doc=musculo.get(cat);if(doc){if(!musculoEcrit.has(cat)){html+=papOrdonnanceComposanteHTML(doc);musculoEcrit.add(cat);}return;}
+    }
 
 
     html += `<div style="margin-bottom:12px;">`;
@@ -612,9 +626,14 @@ function generatePrescriptionPlainText(model) {
   const dureePrescription =
     document.querySelector('input[name="duree_prescription"]')?.value || "";
 
-  const endurance=papEnduranceSyntheseDocument(model);let enduranceEcrit=false;
+  const endurance=papEnduranceSyntheseDocument(model,{ordonnance:true});let enduranceEcrit=false;
+  const musculo=new Map(),musculoEcrit=new Set();
   model.activites.forEach((activite) => {
     if(activite.categorie==='endurance'&&endurance){if(!enduranceEcrit){lines.push(papSyntheseTexte(endurance),'');enduranceEcrit=true;}return;}
+    if(['renforcement','souplesse','equilibre'].includes(activite.categorie)){
+      const cat=activite.categorie;if(!musculo.has(cat))musculo.set(cat,papMusculoSyntheseDocument(model,cat,{ordonnance:true}));
+      const doc=musculo.get(cat);if(doc){if(!musculoEcrit.has(cat)){lines.push(papSyntheseTexte(doc),'');musculoEcrit.add(cat);}return;}
+    }
 
 
     const isPasEndurance =
@@ -726,9 +745,14 @@ function generatePrescriptionDPI(model) {
 
   let lines = [];
 
-  const endurance=papEnduranceSyntheseDocument(model);let enduranceEcrit=false;
+  const endurance=papEnduranceSyntheseDocument(model,{ordonnance:true});let enduranceEcrit=false;
+  const musculo=new Map(),musculoEcrit=new Set();
   model.activites.forEach((activite) => {
     if(activite.categorie==='endurance'&&endurance){if(!enduranceEcrit){lines.push(papSyntheseTexte(endurance),'');enduranceEcrit=true;}return;}
+    if(['renforcement','souplesse','equilibre'].includes(activite.categorie)){
+      const cat=activite.categorie;if(!musculo.has(cat))musculo.set(cat,papMusculoSyntheseDocument(model,cat,{ordonnance:true}));
+      const doc=musculo.get(cat);if(doc){if(!musculoEcrit.has(cat)){lines.push(papSyntheseTexte(doc),'');musculoEcrit.add(cat);}return;}
+    }
 
 
     switch (activite.categorie) {
@@ -856,6 +880,13 @@ function papSyntheseJoindre(parties,separateur=' · '){
   const out=[];for(const partie of parties){const f=(Array.isArray(partie)?partie:[papSyntheseFragment(partie)]).filter(x=>x.texte);if(!f.length)continue;if(out.length)out.push(papSyntheseFragment(separateur==='. '&&/[.!?]$/.test(out.at(-1).texte)?' ':separateur));out.push(...f);}return out;
 }
 function papSyntheseTexte(lignes){return lignes.map(l=>l.map(f=>f.texte).join('')).filter(Boolean).join('\n');}
+// Présentation de l'ordonnance seulement ; mêmes données que les sorties texte.
+function papOrdonnanceComposanteHTML(lignes){
+  const [titre,...corps]=lignes;
+  return '<div class="pap-ordonnance-composante" data-pap-document-version="p17-rsmeq-r4" style="margin-bottom:12px;">'+
+    papSyntheseHTML([[{texte:'• ',style:'titre'},...titre]])+
+    (corps.some(l=>l.some(f=>f.texte.trim()))?'<div style="margin-left:18px;margin-top:4px;line-height:1.45;">'+papSyntheseHTML(corps)+'</div>':'')+'</div>';
+}
 function papSyntheseHTML(lignes){return lignes.map(l=>'<div>'+l.map(f=>{const t=escapePrescriptionHtmlText(f.texte);return f.style==='titre'?'<strong>'+t+'</strong>':f.style==='cible'?'<strong class="pap-summary-target">'+t+'</strong>':f.style==='alerte'?'<span class="pap-summary-warning">'+t+'</span>':t;}).join('')+'</div>').join('');}
 function papSyntheseTemps(secondes){
   if(secondes==null||!Number.isFinite(secondes)||secondes<0)return 'à préciser';
@@ -989,16 +1020,360 @@ function papEnduranceSyntheseEtapes(p){
     return [head,...w.seances.map(x=>{const r=p.seances.find(y=>y.id===x.id),bs=papEnduranceBlocsActifs(x.seance);return [f([papEnduranceSyntheseNom(r),bs.length===1?papEnduranceTypeBloc(bs[0]):''].filter(Boolean).join(' — ')+' : ','titre'),...papEnduranceSyntheseDose({...r,seance:x.seance,calcul:x.calcul},false),f('.')];})];
   })];
 }
-// Adaptateur transitoire : anciennes activités sans canonique restent lues
-// par les renderers historiques. Le canonique Endurance n'est jamais réécrit.
-function papEnduranceSyntheseDocument(model){
+// Prescription 17 — formatage documentaire, indépendant des synthèses de consultation.
+// Les durées de séance et les volumes sont arrondis seulement à la restitution.
+// Ne jamais réduire une dose élémentaire à zéro minute.
+function papPrescriptionTempsDocument(secondes){
+  if(secondes==null||!Number.isFinite(secondes)||secondes<0)return '';
+  const min=Math.round(secondes/60);
+  if(min===0&&secondes>0)return 'moins de 1 min';
+  const h=Math.floor(min/60),m=min%60;
+  return h?h+' h'+(m?' '+String(m).padStart(2,'0'):''):m+' min';
+}
+function papEnduranceDocumentMinuscule(s){return s?s.charAt(0).toLocaleLowerCase('fr')+s.slice(1):'';}
+function papEnduranceDocumentIntensite(v){return Object.hasOwn(PAP_ENDURANCE_INTENSITES,v)?PAP_ENDURANCE_INTENSITES[v]:'';}
+function papEnduranceDocumentNom(s){
+  const bs=papEnduranceBlocsActifs(s);
+  return bs.map(papEnduranceTypeBloc).filter(Boolean).map(papEnduranceDocumentMinuscule).join(' puis ');
+}
+function papEnduranceDocumentDose(r,{ordonnance=false,intensiteCommune=false}={}){
+  const s=r.seance,c=r.calcul,bs=papEnduranceBlocsActifs(s),detail=papEnduranceDetailPresent(s);
+  const nom=papEnduranceDocumentNom(s),d=c.complete?papPrescriptionTempsDocument(c.total):'';
+  const n=c.frequence,fractionne=s.modeEffort==='fractionne'||bs.some(b=>b.format==='fractionne');
+  const nomMode=fractionne?(bs.length===1&&bs[0].format==='fractionne'?' en fractionné':' avec fractionné'):''; 
+  const intensite=papEnduranceDocumentIntensite(s.intensite);
+  const activite=nom?(nom+nomMode):fractionne?'d’endurance fractionnée':'d’endurance';
+  const activiteTexte=nom?'de '+activite:activite;
+  let texte;
+  if(c.distribution){
+    // periode est une moyenne calculée en mode simple, pas une prescription de périodes égales.
+    texte=[d?d+'/jour':'',activiteTexte,c.fois!=null&&c.fois>1?(d?'réparties en ':'')+c.fois+' périodes'+(d?'':'/jour'):'',n!=null?n+' jour'+(n===1?'':'s')+'/semaine':''].filter(Boolean).join(' ');
+    if(detail&&c.periode!=null&&c.fois>1)texte+=' ('+c.fois+' × '+papSyntheseTemps(c.periode)+')';
+  }else{
+    texte=[n!=null?n+' séance'+(n===1?'':'s'):'',d?'de '+d:'',activiteTexte,'par semaine'].filter(Boolean).join(' ');
+  }
+  if(intensite&&!intensiteCommune)texte+=' ('+(detail?'intensité maximale ':'intensité ')+intensite+')';
+  const precisions=[];
+  const objectif=papEnduranceSyntheseObjectif(s);if(objectif)precisions.push('Objectif : '+objectif);
+  if(ordonnance&&s.jours?.length){const noms={lun:'lundi',mar:'mardi',mer:'mercredi',jeu:'jeudi',ven:'vendredi',sam:'samedi',dim:'dimanche'};precisions.push('Jours indicatifs : '+PAP_ENDURANCE_JOURS.filter(j=>s.jours.includes(j)).map(j=>noms[j]).join(', '));}
+  for(const [k,l] of [['echauffement','Échauffement'],['rac','Retour au calme']]){
+    const v=papEnduranceEntier(s[k],300,true);if(v!==null)precisions.push(l+' : '+v+' min'+(c.distribution?' par période':''));
+  }
+  if(detail)for(const [i,b] of bs.entries()){
+    if(i){const rel=papEnduranceTransitionsActives(s)[i-1],v=papEnduranceTempsPaire(rel?.temps,true);if(v!==null)precisions.push('Transition entre blocs '+i+' et '+(i+1)+' : '+papSyntheseTemps(v));}
+    const parties=[],name=papEnduranceTypeBloc(b);
+    const temps=(v,l)=>{if(v!==null)parties.push(l+' : '+papSyntheseTemps(v));};
+    if(b.format==='fractionne'){
+      const circuit=papEnduranceOrganisationEffective(b)==='circuit',t=papEnduranceEntier(b.tours,99),ser=papEnduranceEntier(b.series,99),rep=papEnduranceEntier(b.repetitions,999),effort=papEnduranceTempsPaire(b.effort);
+      if(circuit&&t!==null)parties.push('Circuit de '+t+' tour'+(t===1?'':'s'));
+      if(ser!==null)parties.push(ser+' série'+(ser===1?'':'s')+(circuit?' par tour':'')+(rep!==null?' de '+rep+' effort'+(rep===1?'':'s')+(effort!==null?' de '+papSyntheseTemps(effort):''):''));
+      else if(rep!==null)parties.push(rep+' effort'+(rep===1?'':'s')+(effort!==null?' de '+papSyntheseTemps(effort):'')+' par série');
+      if(rep===null&&effort!==null)parties.push('Durée d’effort : '+papSyntheseTemps(effort));
+      const repos=papEnduranceReposSaisissables(b);
+      if(repos.efforts){temps(papEnduranceTempsPaire(b.recuperation,true),'Récupération entre les efforts');if(b.precisionRecup?.trim())parties.push('Récupération : '+b.precisionRecup.trim());const ir=papEnduranceDocumentIntensite(b.intensiteRecup);if(ir)parties.push('Intensité de récupération : '+ir);}
+      if(repos.series)temps(papEnduranceTempsPaire(b.reposSeries,true),'Repos entre les séries');
+      if(repos.tours)temps(papEnduranceTempsPaire(b.reposTours,true),'Repos entre les tours');
+      if(b.terminale)parties.push('Récupération après le dernier effort de chaque série incluse');
+      else if(repos.efforts&&ordonnance)parties.push('Pas de récupération après le dernier effort de chaque série');
+    }else if(b.format!=='')temps(papEnduranceTempsPaire(b.continu),'Effort continu');
+    const ib=papEnduranceDocumentIntensite(b.intensiteBloc);if(ib)parties.push('Intensité de l’effort : '+ib);
+    if(parties.length)precisions.push((bs.length>1?'Bloc '+(i+1)+(name?' ('+name+')':'')+' : ':'')+parties.map(papEnduranceDocumentMinuscule).join(', '));
+  }
+  if(s.notes?.trim())precisions.push('Adaptations : '+s.notes.trim());
+  return {texte,precisions};
+}
+function papEnduranceDocumentLabel(r,ref){
+  const labels={frequence:r.calcul.distribution?'Jours/semaine':'séances/semaine',duree:'durée '+(r.calcul.distribution?'quotidienne':'de séance'),intensite:'intensité',echauffement:'échauffement',rac:'retour au calme',foisJour:'périodes/jour',tours:'tours',series:'séries',repetitions:'efforts/série',effort:'durée d’effort',intensiteBloc:'intensité de l’effort',recuperation:'récupération entre efforts',intensiteRecup:'intensité de récupération',reposSeries:'repos entre séries',reposTours:'repos entre tours',continu:'durée du bloc',transition:'transition'};
+  const bs=papEnduranceBlocsActifs(r.seance),i=bs.findIndex(b=>b.id===ref.blocId);
+  return (ref.blocId&&bs.length>1?'bloc '+(i+1)+' — ':ref.avant?'transition '+(bs.findIndex(b=>b.id===ref.avant)+1)+' → '+(bs.findIndex(b=>b.id===ref.apres)+1)+' — ':'')+(labels[ref.parametre]||ref.parametre);
+}
+function papEnduranceDocumentValeur(k,v){
+  if(v==null)return 'non renseigné';
+  return k==='duree'?papPrescriptionTempsDocument(v*60):papEnduranceSyntheseValeur(k,v);
+}
+function papEnduranceDocumentRepere(p,r){
+  const nom=papEnduranceDocumentNom(r.seance);
+  return nom&&p.seances.filter(x=>papEnduranceDocumentNom(x.seance)===nom).length===1?nom:'Séance '+r.numero+(nom?' ('+nom+')':'');
+}
+// Paliers du calendrier réellement retenu, par paramètre et dans l’ordre des semaines.
+// Aucune extrapolation : y compris S1 et les éventuels plateaux, seules les valeurs
+// présentes dans les instantanés du projecteur sont restituées.
+function papEnduranceDocumentPaliers(p,lire,format){
+  return p.etapes.map(w=>{const v=lire(w);return v==null?'':'S'+w.semaine+' : '+format(v);}).filter(Boolean).join(', ');
+}
+function papEnduranceDocumentPaliersRef(p,r,ref){
+  return papEnduranceDocumentPaliers(p,w=>{
+    const x=w.seances.find(x=>x.id===r.id);
+    return x?papEnduranceProgressionSource({exclu:false,seances:[x.seance]},ref).valeur:null;
+  },v=>papEnduranceDocumentValeur(ref.parametre,v));
+}
+function papEnduranceDocumentSujet(rep){
+  const articles={vélo:'le vélo',marche:'la marche',natation:'la natation',course:'la course',rameur:'le rameur',cyclisme:'le cyclisme'};
+  return Object.hasOwn(articles,rep)?articles[rep]:rep.startsWith('Séance ')?'la '+papEnduranceDocumentMinuscule(rep):'l’activité '+rep;
+}
+function papEnduranceDocumentProgression(p,{ordonnance=false,paliersDetailles=false}={}){
+  if(!p.progression)return [];
+  const h=p.horizon,lines=[],groupes=[],maintiens=[];
+  const horizon=h?' sur '+(h.approximatif?h.valeur+' mois':h.semaines+' semaines'):'';
+  const objectif=p.seances.some(r=>r.cibles.length)||p.pas?.cible!=null;
+  const statut=p.statut==='etapes'?'Progression validée':objectif?'Objectifs retenus — sans calendrier validé':'Maintien retenu';
+  const bilan=papEnduranceSyntheseBilan(p.seances,true);
+  const annonce=statut+horizon+(bilan?.temps!=null&&p.seances.some(r=>r.cibles.length)?' (volume hebdomadaire '+(p.statut==='etapes'?'final retenu':'visé')+' : '+papPrescriptionTempsDocument(bilan.temps)+')':'');
+  for(const r of p.seances){
+    const repere=papEnduranceDocumentRepere(p,r),parts=[];
+    for(const c of r.cibles){
+      const k=c.reference.parametre,v=x=>papEnduranceDocumentValeur(k,x);
+      const date=c.qualitatif?'S'+c.debut:[c.debut>2?'début S'+c.debut:'',c.fin!==c.semaines?'fin S'+c.fin:''].filter(Boolean).join(', ');
+      let t=papEnduranceDocumentMinuscule(papEnduranceDocumentLabel(r,c.reference))+' : '+v(c.depart)+' → '+v(c.cible)+(date?' ('+date+')':'');
+      if(c.calendrierRetenu&&c.finale==null)t+=' (non applicable à l’échéance)';
+      else if(c.finale!=null&&c.finale!==c.cible)t+=' ; valeur finale retenue : '+v(c.finale);
+      if(paliersDetailles&&c.calendrierRetenu){
+        const paliers=papEnduranceDocumentPaliersRef(p,r,c.reference);
+        if(paliers)t+=' ('+paliers+')';
+      }
+      parts.push(t);
+    }
+    const refs=new Set(r.cibles.map(c=>papEnduranceProgressionCle(c.reference)));
+    const retouchesHorsCibles=new Map();
+    for(const x of r.retouches){
+      const cle=papEnduranceProgressionCle(x.reference);
+      parts.push('S'+x.semaine+' : '+papEnduranceDocumentMinuscule(papEnduranceDocumentLabel(r,x.reference))+' '+papEnduranceDocumentValeur(x.reference.parametre,x.valeur)+' (retouche retenue)');
+      if(!refs.has(cle))retouchesHorsCibles.set(cle,x.reference);
+    }
+    if(ordonnance){
+      for(const ref of paliersDetailles?retouchesHorsCibles.values():[]){
+        const paliers=papEnduranceDocumentPaliersRef(p,r,ref);
+        if(paliers)parts.push(papEnduranceDocumentMinuscule(papEnduranceDocumentLabel(r,ref))+' ('+paliers+')');
+      }
+      // Si un autre paramètre fait évoluer la durée globale, garder sa restitution
+      // dérivée existante, mais sous la forme d’une seule série de paliers.
+      if(!r.cibles.some(c=>c.reference.parametre==='duree')&&p.etapes.length){
+        const lire=w=>{const x=w.seances.find(x=>x.id===r.id);return x?.calcul.complete?x.calcul.total:null;};
+        const valeurs=p.etapes.map(lire).filter(v=>v!=null);
+        if(new Set(valeurs).size>1){
+          const paliers=papEnduranceDocumentPaliers(p,lire,papPrescriptionTempsDocument);
+          parts.push('durée '+(r.calcul.distribution?'quotidienne':'de séance')+(paliersDetailles?' ('+paliers+')':valeurs.length===p.etapes.length?' : '+papPrescriptionTempsDocument(valeurs[0])+' → '+papPrescriptionTempsDocument(valeurs.at(-1)):' : évolution de durée partiellement renseignée'));
+        }
+      }
+    }
+    if(parts.length)groupes.push((p.seances.length>1?'pour '+papEnduranceDocumentSujet(repere)+' : ':'')+parts.join(' ; ')+(r.cibles.length&&r.semaines&&h&&r.semaines<h.semaines?' (échéance à '+r.semaines+' semaines, maintien ensuite)':''));
+    if(r.maintien||r.exclue){
+      const sujet=repere.startsWith('Séance ')?'la '+papEnduranceDocumentMinuscule(repere):'les séances de '+repere;
+      maintiens.push((r.maintien?'Pas de progression prévue pour ':'Prescription initiale maintenue hors progression pour ')+sujet+'.');
+    }
+  }
+  if(groupes.length)lines.push(annonce+(p.seances.length>1?' ': ' : ')+groupes.join(' ; ')+'.');
+  else if(objectif||maintiens.length)lines.push(annonce+'.');
+  if(p.pas&&p.pas.cible!==null){
+    const x=p.pas;
+    let texte='Objectif de pas/jour : '+(x.depart==null?'départ non renseigné → ':x.depart+' → ')+x.cible+(x.debut>2?' (début S'+x.debut+')':'')+(h&&x.fin!=null&&x.fin!==h.semaines?' (échéance S'+x.fin+')':'')+(x.final!=null&&x.final!==x.cible?' ; valeur finale retenue : '+x.final:'');
+    if(paliersDetailles&&p.etapes.length){const paliers=papEnduranceDocumentPaliers(p,w=>w.pas,v=>v+' pas/jour');if(paliers)texte+=' ('+paliers+')';}
+    lines.push(texte+'.');
+    for(const t of x.retouches)lines.push('S'+t.semaine+' : '+t.valeur+' pas/jour (retouche retenue).');
+  }
+  return [...lines,...maintiens];
+}
+// Cas rédactionnel simple : une séance type, seul objectif de durée, aucune
+// retouche ni fenêtre particulière. Les cas complexes gardent leurs paramètres.
+function papEnduranceDocumentProgressionSimple(p,dose,{ordonnance=false,bloc=false}={}){
+  if(!p.progression||p.seances.length!==1||p.pas?.cible!=null||!p.horizon)return null;
+  const r=p.seances[0],c=r.cibles[0],h=p.horizon;
+  if(r.cibles.length!==1||c.reference.parametre!=='duree'||r.calcul.distribution||papEnduranceDetailPresent(r.seance)||r.retouches.length||r.maintien||r.exclue||c.depart==null||r.calcul.hebdo==null||r.final?.hebdo==null||c.debut>2||c.fin!==h.semaines||r.semaines!==h.semaines||c.calendrierRetenu&&c.finale!==c.cible)return null;
+  const n=r.calcul.frequence,precisions=dose.precisions.length?' ('+dose.precisions.map(papEnduranceDocumentMinuscule).join(' ; ')+')':'';
+  const horizon=h.approximatif?h.valeur+' mois':h.semaines+' semaines';
+  let texte=(bloc?'Initialement ':'initialement ')+dose.texte+precisions+(bloc?'':' ('+papPrescriptionTempsDocument(r.calcul.hebdo)+'/sem.)')+', avec pour objectif d’atteindre '+n+' séance'+(n===1?'':'s')+' de '+papEnduranceDocumentValeur('duree',c.cible)+' ('+papPrescriptionTempsDocument(r.final.hebdo)+'/sem.) en '+horizon;
+  if(c.calendrierRetenu){
+    if(ordonnance){const paliers=papEnduranceDocumentPaliersRef(p,r,c.reference);if(paliers)texte+=' ('+paliers+')';}
+    texte+=' selon le calendrier validé';
+  }else texte+=' (sans calendrier validé)';
+  return texte+'.';
+}
+function papEnduranceDocumentLignes(p,{ordonnance=false,bloc=false,paliersDetailles=false}={}){
+  const f=papSyntheseFragment,rows=p.seances,bilan=papEnduranceSyntheseBilan(rows);
+  const detail=rows.length&&papEnduranceDetailPresent(rows[0].seance);
+  const commune=rows.length&&rows.every(r=>papEnduranceDetailPresent(r.seance)===detail&&r.seance.intensite===rows[0].seance.intensite)?papEnduranceDocumentIntensite(rows[0].seance.intensite):'';
+  const titre='Endurance'+(commune?" d'intensité "+(detail?'maximale ':'')+commune:'');
+  const volume=bilan?.temps!=null?papPrescriptionTempsDocument(bilan.temps)+' par semaine':'';
+  const doses=rows.map(r=>papEnduranceDocumentDose(r,{ordonnance,intensiteCommune:!!commune}));
+  const phrases=doses.map(d=>d.texte+(d.precisions.length?' ('+d.precisions.map(papEnduranceDocumentMinuscule).join(' ; ')+')':''));
+  const joint=phrases.length>1?phrases.slice(0,-1).join(' ; ')+' et '+phrases.at(-1):phrases[0]||'';
+  const simple=doses.length===1&&(!ordonnance||paliersDetailles)?papEnduranceDocumentProgressionSimple(p,doses[0],{ordonnance,bloc}):null;
+  const head=[f(titre+' : ','titre'),f(simple??(volume+(volume&&joint?', avec ':'')+joint+(joint||volume?'.':'')))];
+  if(bloc){head.splice(0,head.length,f(simple??(joint?joint+'.':'')));}
+  if(p.pas?.depart!=null)head.push(f((joint||volume?' Objectif complémentaire : ':'objectif de ')+p.pas.depart+' pas/jour.'));
+  if(p.adaptations)head.push(f(' Adaptations : '+p.adaptations+'.'));
+  const suite=!simple?papEnduranceDocumentProgression(p,{ordonnance,paliersDetailles}):[];
+  if(!bloc&&suite.length)head.push(f(' '+suite.join(' ')));
+  return bloc?[[f(titre+(volume?' : ':''),'titre'),f(volume)],head,...(suite.length?[[f(suite.join(' '))]]:[])]:[head];
+}
+// Compatibilité : activités legacy sans canonique continuent à utiliser les renderers historiques.
+function papEnduranceSyntheseDocument(model,{ordonnance=false,bloc=false,paliersDetailles=false}={}){
   if(typeof papEnduranceProjeterSynthese!=='function'||!model?.endurance||!model.activites?.some(a=>a.categorie==='endurance'))return null;
   const p=papEnduranceProjeterSynthese(model.endurance);
   if(!p.seances.length&&!p.pas)return null;
-  return papEnduranceSyntheseLignes(p,{progressif:true,detail:false,document:true});
+  return papEnduranceDocumentLignes(p,{ordonnance,bloc,paliersDetailles});
 }
-
 function papEnduranceSignatureSortie(e){
   const p=papEnduranceProjeterSynthese(e);
-  return papSyntheseTexte(papEnduranceSyntheseLignes(p,{progressif:true,detail:false,document:true}));
+  return p.seances.length||p.pas?papSyntheseTexte(papEnduranceDocumentLignes(p,{ordonnance:true,paliersDetailles:true})):'';
 }
+
+// P17 — restitution documentaire commune, uniquement à partir des séances
+// prescriptibles et des retenues canoniques. Aucun calcul de dose concurrent.
+function papMusculoNomExercice(e,renfo){
+  if(!renfo)return e.name;
+  return (typeof PAP_RENFO_V19_EXERCISES!=='undefined'?PAP_RENFO_V19_EXERCISES.find(x=>x.id===e.id)?.name:null)||e.nom||e.id;
+}
+function papMusculoListe(a){return a.length>1?a.slice(0,-1).join(', ')+' et '+a.at(-1):a[0]||'';}
+function papMusculoZones(z){return papMusculoListe([...(z.includes('MS')&&z.includes('MI')?['des membres supérieurs et inférieurs']:z.includes('MS')?['des membres supérieurs']:z.includes('MI')?['des membres inférieurs']:[]),...(z.includes('Tronc')?['du tronc']:[])]).replace('supérieurs et inférieurs et','supérieurs, inférieurs et');}
+function papMusculoDocumentLignes(r,cat,{ordonnance=false,bloc=false,paliersDetailles=false}={}){
+  const renfo=cat==='renforcement',eq=cat==='equilibre',f=papSyntheseFragment,bas=papEnduranceDocumentMinuscule;
+  const valid=renfo?papRenfoSeancePrescriptible:eq?papEquilibreRetenueValide:papSouplesseRetenueValide;
+  const rows=r.seances.filter(s=>valid(r,s)).map(s=>{
+    const d=renfo?papRenfoDureePourProjection(r,s.id):papSouplesseDureePourProjection(r,s.id);
+    const n=Number(renfo?papRenfoValeurSeance(r,s.id,'frequence').valeur:s.frequence.valeur);
+    const sec=d.secondes??Number(d.valeur)*60;
+    const frequence=Number.isInteger(n)&&n>0?n:null,dureeSecondes=papRenfoTempsValide(sec)?sec:null;
+    return {s,frequence,dureeSecondes,volumeSecondes:frequence&&dureeSecondes?frequence*dureeSecondes:null,estimee:!!d.estimee,
+      zones:renfo?papRenfoZonesSeance(r,s.id).valeurs:eq?[]:s.zones,
+      intensite:renfo?papRenfoIntensiteSeance(r,s.id).valeur:'',detail:!renfo||papRenfoSeanceRetenueValide(r,s)};
+  });
+  if(!rows.length)return null;
+  const zoneLabel=z=>!renfo&&z.includes('MS')&&z.includes('MI')&&z.includes('Tronc')?'de l’ensemble du corps':papMusculoZones(z);
+  const commune=rows.every(x=>zoneLabel(x.zones)===zoneLabel(rows[0].zones))?zoneLabel(rows[0].zones):'';
+  const intensite=rows.every(x=>x.intensite===rows[0].intensite)?rows[0].intensite:'';
+  const titre=(renfo?'Renforcement musculaire':eq?'Équilibre et coordination':'Souplesse et mobilité')+(commune?' '+commune:'')+(intensite?' (intensité '+bas(intensite)+')':'');
+  const temps=(v,e)=> (e?'environ ':'')+papPrescriptionTempsDocument(v);
+  const total=papRenfoBilanTotal(rows);
+  const volume=total.volumeSecondes!=null?temps(total.volumeSecondes,total.estimee)+' par semaine':'';
+  const phrases=rows.map(({s,frequence,dureeSecondes,estimee,zones,intensite:i,detail})=>{
+    const parts=[],prec=[];
+    if(frequence)parts.push(frequence+' séance'+(frequence===1?'':'s')+(dureeSecondes?' de '+temps(dureeSecondes,estimee):'')+' par semaine');
+    else if(dureeSecondes)parts.push('séances de '+temps(dureeSecondes,estimee));
+    if(s.type){const t=bas(s.type);parts.push(renfo?({'poids du corps':'au poids du corps','élastiques':'avec élastiques','exercices sur machines':'sur machines','haltères / charges libres':'avec haltères / charges libres'}[t]||t):t);}
+    if(!intensite&&i)parts.push('intensité '+bas(i));
+    if(detail){
+      const o=renfo?s.organisation:s.dosage,es=s.exercices||[],circuit=renfo?papRenfoEstCircuit(o.format):o.Format==='circuit',enchaine=renfo?o.format===PAP_RENFO_CIRCUIT_ENCHAINE:papSMCircuitEnchaine(o),successif=renfo?o.format==='classique':o.Format==='successive';
+      const tours=renfo?o.rounds:o.Tours,cycles=renfo?o.cycles:o.Cycles,series=renfo?o.series:o.CircuitSeries;
+      if(circuit||successif)parts.push(circuit?(enchaine?'circuit':'circuit (séries par exercice dans chaque tour)')+(tours?' de '+tours+' tour'+(Number(tours)>1?'s':''):''):'exercices successifs'+(Number(cycles)>1?' en '+cycles+' cycles':''));
+      if(enchaine&&series)parts.push(series+' série'+(Number(series)>1?'s':'')+' par tour');
+      const seriesEx=!enchaine&&es.length&&es.every(e=>e.dosage?.series&&e.dosage.series===es[0].dosage.series)?es[0].dosage.series:'';
+      if(seriesEx)parts.push(seriesEx+' série'+(Number(seriesEx)>1?'s':'')+' par exercice');
+      const names=es.map(e=>{
+        const d=e.dosage||{},a=[];
+        if(!enchaine&&!seriesEx&&d.series)a.push(d.series+' série(s)');
+        if(renfo){
+          if(papRenfoSideEnabled(e)&&d.side)a.push(d.side==='Les deux'?'deux côtés':bas(d.side));
+          if(d.load)a.push('résistance / assistance : '+bas(d.load)+(d.loadDetail?' ('+d.loadDetail+')':''));
+          if(d.effort)a.push('effort : '+d.effort);
+          if(d.note)a.push('consignes : '+d.note);
+          const v=papRenfoAutorisationVariante(s,e);
+          if(v.etat==='renseignee')a.push('variante autorisée : '+papMusculoNomExercice({id:v.autorisation.idCible},true)+' ; conditions : '+v.autorisation.conditions+' ; dosage : '+v.autorisation.dosage);
+        }else{
+          if(d.side)a.push(PAP_SM_SIDE[d.side]||d.side);
+          for(const [k,l] of [['variant','variante'],['effort','tolérance'],['note','adaptations'],['appuis','appuis'],['assistance','assistance'],['environnement','environnement']])if(d[k])a.push(l+' : '+d[k]);
+        }
+        return bas(papMusculoNomExercice(e,renfo))+(a.length?' ['+a.join(' ; ')+']':'');
+      });
+      // Les doses communes non appliquées et les temps pratiques restent dans la synthèse / fiche programme.
+      if(!renfo&&!names.length&&!enchaine&&o.Series)parts.push(o.Series+' série'+(Number(o.Series)>1?'s':'')+' par exercice');
+      if(names.length)parts.push(names.length+' exercice'+(names.length>1?'s':'')+' ('+names.join(', ')+')');
+      const conditions=renfo?[[s.materiel,'matériel'],[s.notes,'adaptations']]:eq?[[r.general.materiel,'matériel'],[s.appuis,'appuis'],[s.assistance,'conditions de réalisation'],[s.environnement,'environnement'],[s.securite,'sécurité'],[s.notes,'adaptations']]:[[s.materiel,'matériel'],[s.localisation,'localisation'],[s.habitudes,'vie quotidienne'],[s.tolerance,'tolérance'],[s.notes,'adaptations']];
+      for(const [v,l] of conditions)if(v&&String(v).trim())prec.push(l+' : '+v);
+    }
+    if(ordonnance&&s.jours?.length)prec.push('jours indicatifs : '+PAP_RENFO_JOURS.filter(j=>s.jours.includes(j)).map(j=>({lun:'lundi',mar:'mardi',mer:'mercredi',jeu:'jeudi',ven:'vendredi',sam:'samedi',dim:'dimanche'})[j]).join(', '));
+    return (!commune&&zones.length?zoneLabel(zones).replace(/^des /,'').replace(/^du /,'').replace(/^de l’/,'l’')+' : ':'')+parts.join(', ')+(prec.length?' ('+prec.join(' ; ')+')':'');
+  });
+  let texte=[...(bloc?[]:[volume]),phrases.filter(Boolean).join(' ; ')].filter(Boolean).join(', avec ');if(texte)texte+='.';
+  const objectifs=renfo?[r.general.objectif,r.general.objectifComplementaire].filter(Boolean):r.general.objectifs||[];
+  if(objectifs.length)texte+=' Objectif'+(objectifs.length>1?'s':'')+' : '+objectifs.join(', ')+'.';
+  const progression=papMusculoDocumentProgression(r,rows,renfo,{ordonnance,paliersDetailles,regrouperSeries:cat==='souplesse'&&!paliersDetailles});
+  if(progression&&!bloc)texte+=' '+progression;
+  return bloc?[[f(titre+(volume?' : ':''),'titre'),f(volume)],[f(texte)],...(progression?[[f(progression)]]:[])]:[[f(titre+' : ','titre'),f(texte)]];
+}
+function papMusculoDocumentProgression(r,rows,renfo,{ordonnance=false,paliersDetailles=false,regrouperSeries=false}={}){
+  if(typeof papProgressionPlan!=='function')return '';
+  const p=renfo?papProgressionPlan(r):papSouplesseProgressionPlan(r);
+  if(!p?.horizon)return '';
+  const cle=renfo?papProgressionCle:papSouplesseProgressionCle;
+  const source=ref=>renfo?papRenfoProgressionLireSource(r,ref):papSouplesseProgressionSource(r,ref);
+  const spec=ref=>renfo?PAP_RENFO_PROGRESSION_REGISTRE[ref.parametre]:source(ref).spec;
+  const val=(ref,v)=>{
+    if(v==null)return 'non renseigné';
+    if(renfo&&ref.parametre==='exercice.variante')return papMusculoNomExercice({id:v},true);
+    const u=spec(ref).unite;
+    return u==='min'||u==='minutes'?papPrescriptionTempsDocument(Number(v)*60):u==='s'||u==='secondes'?String(v)+' s':String(v)+(u==='seances/sem'||u==='seances/semaine'?' séances/sem.':'');
+  };
+  const groupes=[],maintiens=[],finaux=[];
+  let toutValide=true,calValide=false,objectifValide=false;
+  rows.forEach((row,index)=>{
+    const s=row.s,id=s.id,q=papProgressionSeance(p,id),repere=rows.length>1?'la séance '+(index+1):'la séance';
+    const maintien=renfo?papRenfoProgressionMaintien(r,id):papSouplesseProgressionMaintien(r,id);
+    if(maintien){maintiens.push('Pas de progression prévue pour '+repere+'.');finaux.push(row);return;}
+    const ret=renfo?papRenfoProgressionLireRetenue(r,id):null;
+    const obj=renfo?ret.objectifsValides:papSouplesseProgressionObjectifsActuels(r,id);
+    if(!obj||!q){toutValide=false;return;}
+    objectifValide=true;
+    const cs=q.cibles.filter(c=>!renfo||ret.objectifs.some(ref=>cle(ref)===cle(c.reference)));
+    const cal=renfo?(ret.calendrierValide?q.calendrier:null):papSouplesseProgressionLireCalendrier(r,id);
+    const etapes=renfo?(cal?Array.from({length:cal.semaines},(_,i)=>papRenfoProgressionProjeterSemaine(r,id,i+1,{references:ret.calendrier.references,dureeCalculee:ret.calendrier.dureeCalculee})):[]):(cal?.ok&&cal.retenu?cal.semaine:[]);
+    const valide=etapes.length>0&&etapes.every(e=>e.ok!==false);
+    if(valide){calValide=true;const e=etapes.at(-1);finaux.push(renfo?e.bilan:{volumeSecondes:e.hebdo,frequence:e.frequence,estimee:e.estimee});}
+    else toutValide=false;
+    const values=e=>renfo?e.valeursProjetees:e.valeurs;
+    const refs=new Map(cs.map(c=>[cle(c.reference),c.reference]));
+    if(valide)for(const e of etapes)for(const x of values(e)||[])refs.set(cle(x.reference),x.reference);
+    const parts=[],series=[];
+    for(const [k,ref] of refs){
+      const c=cs.find(c=>cle(c.reference)===k),src=source(ref),e=s.exercices?.find(e=>e.occurrenceId===ref.occurrenceId);
+      const label=(ref.parametre==='seance.duree'?'durée de séance':ref.parametre==='organisation.series'?'séries par tour':papEnduranceDocumentMinuscule(src.label||spec(ref).libelle||spec(ref).label))+(e?' ('+papMusculoNomExercice(e,renfo)+')':'');
+      const lire=(step,i)=>i===0?src.valeur:(values(step)||[]).find(x=>cle(x.reference)===k)?.valeur;
+      const finale=valide?lire(etapes.at(-1),etapes.length-1):null;
+      let t=label+' : ';
+      if(c){
+        t+=val(ref,src.valeur)+' → '+(c.methode==='increment'?'incrément '+(c.increment>0?'+':'')+(spec(ref).unite==='min'?String(c.increment)+' min':spec(ref).unite==='s'?String(c.increment)+' s':String(c.increment))+' toutes les '+c.palier+' sem.'+(c.cible!=null?' (cible : '+val(ref,c.cible)+')':''):val(ref,c.cible));
+        if(ordonnance&&!paliersDetailles&&renfo&&ref.parametre==='seance.frequence'&&c.methode!=='increment'&&src.valeur!=null&&c.cible!=null)t=src.valeur+' → '+c.cible+' séances/sem';
+        if(c.fenetre)t+=' (S'+c.fenetre.debut+'–S'+c.fenetre.fin+')';
+        if(c.semaineChangement)t+=' (changement S'+c.semaineChangement+')';
+        if(finale!=null&&c.cible!==finale)t+=' ; valeur finale retenue : '+val(ref,finale);
+        if(valide&&renfo&&!ret.calendrier.references.some(ref=>cle(ref)===k))t+=' (objectif hors calendrier validé)';
+      }else if(ordonnance&&!paliersDetailles&&finale!=null)t+=val(ref,src.valeur)+' → '+val(ref,finale)+' (retouche retenue)';
+      else t+='retouche retenue';
+      if(valide){
+        const paliers=etapes.map((step,i)=>{const v=lire(step,i);return v==null?'':'S'+(i+1)+' : '+val(ref,v);}).filter(Boolean);
+        if(paliersDetailles&&paliers.length)t+=' ('+paliers.join(', ')+')';
+        else{const retouches=etapes.flatMap((step,i)=>(values(step)||[]).filter(x=>cle(x.reference)===k&&x.personnalisee).map(x=>'S'+(i+1)+' : '+val(ref,x.valeur)));if(retouches.length)t+=' ('+retouches.join(', ')+' ; retouches retenues)';}
+      }
+      // Regroupement documentaire seulement : mêmes cibles, départ et
+      // trajectoire retenue, y compris les retouches, pour toutes les occurrences.
+      if(regrouperSeries&&ref.parametre==='exercice.series'&&e&&c&&src.valeur!=null){
+        const {reference,sourceSignature,...choix}=c;
+        const suffixe=t.slice(label.length);
+        const trajectoire=valide?etapes.map((step,i)=>[lire(step,i),(values(step)||[]).some(x=>cle(x.reference)===k&&x.personnalisee)]):[];
+        series.push({index:parts.length,id:e.occurrenceId,texte:'séries'+suffixe,signature:JSON.stringify([src.valeur,choix,trajectoire,suffixe])});
+      }
+      parts.push(t);
+    }
+    if(series.length>1&&series.length===s.exercices.length&&s.exercices.every(e=>series.some(x=>x.id===e.occurrenceId))&&series.every(x=>x.signature===series[0].signature)){
+      parts[series[0].index]=series[0].texte;
+      for(const x of series.slice(1).reverse())parts.splice(x.index,1);
+    }
+    if(valide&&!cs.some(c=>c.reference.parametre==='seance.duree')){const durations=etapes.map(e=>renfo?e.bilan.dureeSecondes:e.secondes);if(durations.every(v=>v!=null)&&new Set(durations).size>1){const debut=durations[0],fin=durations.at(-1),d='durée de séance : '+papPrescriptionTempsDocument(debut)+' → '+papPrescriptionTempsDocument(fin);parts.push(d+(paliersDetailles?' ('+durations.map((v,i)=>'S'+(i+1)+' : '+papPrescriptionTempsDocument(v)).join(', ')+')':''));}}
+    const local=renfo?papRenfoProgressionHorizonSeance(r,id):papSouplesseProgressionHorizon(r,id);
+    const echeance=local&&(local.valeur!==p.horizon.valeur||local.unite!==p.horizon.unite)?' (échéance : '+local.valeur+' '+local.unite+(valide?', maintien ensuite':'')+')':'';
+    if(parts.length)groupes.push((rows.length>1?'pour '+repere+' : ':'')+parts.join(' ; ')+(valide?(rows.length>1?' (calendrier validé)':''):' (sans calendrier validé)')+echeance);
+  });
+  if(!objectifValide&&!maintiens.length)return '';
+  const horizon=p.horizon.valeur+' '+(p.horizon.unite==='mois'?'mois':p.horizon.valeur===1?'semaine':'semaines');
+  const total=toutValide&&calValide?papRenfoBilanTotal(finaux):null;
+  const annonce=(toutValide&&calValide?'Progression validée':objectifValide?'Objectifs de progression retenus':'Maintien retenu')+' sur '+horizon+(total?.volumeSecondes!=null?' (volume hebdomadaire final retenu : '+(total.estimee?'environ ':'')+papPrescriptionTempsDocument(total.volumeSecondes)+')':'');
+  return (annonce+(groupes.length?(rows.length>1?' ': ' : ')+groupes.join(' ; '):'')+'. '+maintiens.join(' ')).trim();
+}
+function papMusculoSyntheseDocument(model,cat,options={}){
+  const r=model?.[cat];
+  if(!r||!model.activites?.some(a=>a.categorie===cat))return null;
+  if(cat==='renforcement'){if(typeof papRenfoEstCanonique!=='function'||!papRenfoEstCanonique(r))return null;}
+  else if(typeof papSouplesseEstCanonique!=='function'||!papSouplesseEstCanonique(r))return null;
+  return papMusculoDocumentLignes(r,cat,options);
+}
+function papMusculoSignatureSortie(r,cat){const lignes=papMusculoDocumentLignes(r,cat,{ordonnance:true,paliersDetailles:true});return lignes?papSyntheseTexte(lignes):'';}
