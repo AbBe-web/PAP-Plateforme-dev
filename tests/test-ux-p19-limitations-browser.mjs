@@ -27,7 +27,7 @@ try {
   assert.ok(await subhead.isVisible());assert.deepEqual(await subhead.locator('span').allTextContents(),['Qualification fonctionnelle','Aucune','Minime','Modérée','Sévère']);
   await action('severe').click();assert.ok(await body.isVisible());assert.equal(await action('severe').getAttribute('aria-pressed'),'true');
   assert.equal(await g.locator('input[data-functional-limitation-radio][value=none]:checked').count(),5);
-  await radio('walking','moderate').check();assert.match(await g.locator('.apa-functional-group-status').innerText(),/Appréciation médicale nécessaire/);
+  await radio('walking','moderate').check();assert.match(await g.locator('.pap-functional-detail-status').innerText(),/Appréciation médicale nécessaire/);assert.equal(await g.locator('.apa-functional-group-status').innerText(),'Limitation sévère');
   page.once('dialog',d=>d.dismiss());await action('none').click();assert.ok(await radio('walking','moderate').isChecked());assert.equal(await action('severe').getAttribute('aria-pressed'),'true');
   await radio('walking','moderate').click();assert.equal(await g.locator('input[data-functional-dimension=walking]:checked').count(),0);
   await radio('walking','moderate').check();
@@ -51,7 +51,9 @@ try {
   assert.equal(await walk.locator('input:checked').count(),0);
   assert.equal(await action('none').getAttribute('aria-pressed'),'false');assert.equal(await action('severe').getAttribute('aria-pressed'),'true');
   assert.equal(await L('input[name=functional_profile]:checked').count(),0);
-  await L('#functionalGroupPain input[value=severe]').check();
+  const painStatus=L('#papFunctionalPainStatus');
+  assert.ok(await painStatus.isVisible());assert.equal(await painStatus.innerText(),'Non renseigné');
+  await L('#functionalGroupPain input[value=severe]').check();assert.equal(await painStatus.innerText(),'Limitation sévère');
   assert.equal(await L('#functionalGroupPain input:checked').count(),1);
   const painTitle=L('#functionalGroupPain .pap-functional-pain-title'),painAid=L('#functional_limitation_pain_pain_help');
   assert.ok(await painAid.isHidden());
@@ -61,7 +63,22 @@ try {
   assert.ok(await painAid.isHidden());assert.equal(await painTitle.getAttribute('aria-expanded'),'false');
   assert.ok(await L('#functionalGroupPain input[value=severe]').isChecked());
   await L('#functionalGroupPain input[value=severe]').click();assert.equal(await L('#functionalGroupPain input:checked').count(),0);
+  assert.ok(await painStatus.isVisible());
+  await L('#functionalGroupPain input[value=none]').check();assert.equal(await painStatus.innerText(),'Aucune limitation');
+  await L('#functionalGroupPain [data-functional-clear]').click();assert.equal(await painStatus.innerText(),'Non renseigné');
   assert.ok(await L('#functionalGroupPain .pap-functional-group-row').isVisible());
+  const sensory=L('#functionalGroupSensory'),sensoryStatus=sensory.locator('.apa-functional-group-status');
+  await sensory.locator('[data-pap-functional-group-action=minimal]').click();assert.equal(await sensoryStatus.innerText(),'Limitation minime (détails non renseignés)');
+  await sensory.locator('[data-pap-functional-group-action=none]').click();assert.equal(await sensoryStatus.innerText(),'Aucune limitation');
+  await sensory.locator('[data-pap-functional-group-action=minimal]').click();assert.equal(await sensoryStatus.innerText(),'Limitation minime');
+  assert.ok(await sensory.locator('.pap-functional-detail-status').isHidden());
+  for(const id of ['Locomotor','Cerebral','Sensory']){
+    const group=L('#functionalGroup'+id),status=group.locator('.apa-functional-group-status'),clear=group.locator('[data-pap-functional-group-clear]');
+    await group.locator('[data-pap-functional-group-action=moderate]').click();assert.match(await status.innerText(),/^Limitation modérée/);
+    const before=await group.locator('input:checked').count();
+    await clear.click();assert.match(await status.innerText(),/^(Cotation non renseignée|Non renseignées)/);
+    assert.equal(await group.locator('[data-pap-functional-group-action][aria-pressed=true]').count(),0);assert.equal(await group.locator('input:checked').count(),before);
+  }
   const profile=L('#functionalProfileBlock'),profilePanel=L('#functionalProfileInfoPanel'),profileToggle=L('#functionalProfileInfoToggle');
   await profile.locator('input[value=severe]').check();
   await profileToggle.click();assert.ok(await profilePanel.isVisible());

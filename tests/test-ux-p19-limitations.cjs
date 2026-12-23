@@ -13,7 +13,7 @@ function fixture(){
  vm.runInContext(registry+'\n'+code,c);
  function group(values,key='locomotor'){
    const attrs=new Map(),toggle={textContent:'▸ Fonctions',setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k)};
-   const body={hidden:true},status={};
+   const body={hidden:true},status={},detailStatus={};
    const buttons=['none','minimal','moderate','severe'].map(value=>({dataset:{papFunctionalGroupAction:value},setAttribute(k,v){this[k]=v}}));
    const rows=values.map(value=>{
      const row={value,querySelector(selector){
@@ -23,9 +23,9 @@ function fixture(){
      }};
      return row;
    });
-   const g={dataset:{papFunctionalGroup:key},querySelector(q){return q==='.pap-functional-group-toggle'?toggle:q==='.apa-functional-group-content'?body:q==='.apa-functional-group-status'?status:null},querySelectorAll(q){return q==='[data-pap-functional-group-action]'?buttons:rows}};
+   const g={dataset:{papFunctionalGroup:key},querySelector(q){return q==='.pap-functional-group-toggle'?toggle:q==='.apa-functional-group-content'?body:q==='.apa-functional-group-status'?status:q==='.pap-functional-detail-status'?detailStatus:null},querySelectorAll(q){return q==='[data-pap-functional-group-action]'?buttons:rows}};
    c.document.querySelectorAll=()=>[g];
-   return {g,rows,body,status,buttons,noneButton:buttons[0],values:()=>rows.map(r=>r.value)};
+   return {g,rows,body,status,detailStatus,buttons,noneButton:buttons[0],values:()=>rows.map(r=>r.value)};
  }
  return {c,hosts,group,confirm:v=>confirmation=v,asks:()=>asks,updates:()=>updates};
 }
@@ -49,6 +49,7 @@ test('Aucune conserve le raccourci, cotation globale indépendante, déclic sans
  assert.equal(f.c.papReadFunctionalGroupRatings().locomotor,'none');
  f.c.papFunctionalGroupAction(g.g,'none');assert.equal(g.noneButton['aria-pressed'],'false');assert.equal(f.c.papReadFunctionalGroupRatings().locomotor,null);
  assert.deepEqual(g.values(),Array(5).fill('none'));
+ assert.equal(g.status.textContent,'Cotation non renseignée');
 });
 test('Minime/modérée/sévère : sélection ou déclic sans ouverture ni propagation, même groupe ouvert',()=>{
  const f=fixture(),g=f.group([null,'minimal','severe',null,null]);
@@ -62,7 +63,7 @@ test('Minime/modérée/sévère : sélection ou déclic sans ouverture ni propag
   f.c.papFunctionalGroupAction(g.g,level);assert.equal(g.body.hidden,!open);
   assert.equal(f.c.papReadFunctionalGroupRatings().locomotor,null);
  }
- assert.match(g.status.textContent,/Appréciation médicale nécessaire/);
+ assert.match(g.detailStatus.textContent,/Appréciation médicale nécessaire/);assert.doesNotMatch(g.status.textContent,/Appréciation médicale nécessaire/);
  assert.equal(f.asks(),0);
 });
 test('Aucune sur limitation existante exige confirmation ; annulation ne modifie ni état ni ouverture',()=>{
@@ -73,9 +74,9 @@ test('Aucune sur limitation existante exige confirmation ; annulation ne modifie
 });
 test('Cotation détaillée indépendante et reset : aucune cote globale dérivée ; effacement explicite',()=>{
  const f=fixture(),g=f.group(['none','none']);f.c.updateFunctionalLimitationSummaries();assert.equal(g.noneButton['aria-pressed'],'false');
- f.c.papFunctionalGroupAction(g.g,'moderate');assert.equal(g.status.textContent,'Détail : aucune limitation');
- g.rows[0].value=null;f.c.updateFunctionalLimitationSummaries();assert.equal(f.c.papReadFunctionalGroupRatings().locomotor,'moderate');assert.match(g.status.textContent,/1\/2/);
- g.rows[1].value=null;f.c.updateFunctionalLimitationSummaries();assert.equal(g.status.textContent,'Détail non renseigné');
+ f.c.papFunctionalGroupAction(g.g,'moderate');assert.equal(g.status.textContent,'Limitation modérée');
+ g.rows[0].value=null;f.c.updateFunctionalLimitationSummaries();assert.equal(f.c.papReadFunctionalGroupRatings().locomotor,'moderate');assert.equal(g.status.textContent,"Limitation modérée (1/2 détails renseignés)");
+ g.rows[1].value=null;f.c.updateFunctionalLimitationSummaries();assert.equal(g.status.textContent,'Limitation modérée (détails non renseignés)');
  f.c.papClearFunctionalGroupRatings();f.c.updateFunctionalLimitationSummaries();assert.equal(g.status.textContent,'Non renseignées');assert.equal(f.c.papReadFunctionalGroupRatings().locomotor,null);
  assert.match(html,/function closeAPALimitationsPanelAfterReset\(\)[\s\S]*?papClearFunctionalGroupRatings\(\)[\s\S]*?papSetFunctionalGroupOpen\(group,false\)/);
  assert.match(html,/limitationsFonctionnelles.forEach\([\s\S]*?papClearFunctionalGroupRatings\(\)/);
@@ -179,4 +180,56 @@ test('R4 : profil compact, aide intacte, Effacer solidaire de Sévère, adaptati
  assert.match(html,/#papFunctionalAdaptationsGroup \{margin:6px 0 8px\}/);
  assert.match(html,/#apa_exercise_adaptations \{[^}]*min-height:calc\(2lh \+ 14px\);field-sizing:content[^}]*resize:vertical/);
  assert.match(html,/id="apa_exercise_adaptations"\s+rows="2"/);
+});
+
+test('Douleur : statut exact de chacune des quatre cotations et effacement, indépendant du profil',()=>{
+ const {c,hosts}=fixture(); c.renderFunctionalLimitationDimensions();
+ assert.match(hosts.functionalDimensionsPain.innerHTML,/id="papFunctionalPainStatus" class="apa-functional-group-status">Non renseigné<\/span>/);
+ let value=null;
+ const status={closest:selector=>{assert.equal(selector,'[data-functional-dimension-row]');return {querySelector:s=>{assert.equal(s,'input[data-functional-limitation-radio]:checked');return value?{value}:null}}}};
+ c.document.getElementById=id=>id==='papFunctionalPainStatus'?status:null;
+ c.updateFunctionalLimitationSummaries();assert.equal(status.textContent,'Non renseigné');
+ for(const [level,label] of Object.entries({none:'Aucune limitation',minimal:'Limitation minime',moderate:'Limitation modérée',severe:'Limitation sévère'})){
+  value=level;c.updateFunctionalLimitationSummaries();assert.equal(status.textContent,label);
+  value=null;c.updateFunctionalLimitationSummaries();assert.equal(status.textContent,'Non renseigné');
+ }
+});
+test('Les trois croix et le déclic effacent seulement la cotation globale, statut synchronisé',()=>{
+ assert.equal((html.match(/data-pap-functional-group-clear aria-label=/g)||[]).length,3);
+ for(const key of ['locomotor','cerebral','sensory']){
+  const f=fixture(),g=f.group([null,null],key);
+  for(const [level,label] of Object.entries({none:'Aucune limitation',minimal:'Limitation minime',moderate:'Limitation modérée',severe:'Limitation sévère'})){
+   f.c.papFunctionalGroupAction(g.g,level);assert.ok(g.status.textContent.startsWith(label));const details=g.values();
+   f.c.papClearFunctionalGroupRating(g.g);assert.equal(f.c.papReadFunctionalGroupRatings()[key],null);
+   assert.ok(g.buttons.every(b=>b['aria-pressed']==='false'));assert.deepEqual(g.values(),details);
+   assert.equal(g.status.textContent,'Cotation non renseignée');assert.equal(g.body.hidden,true);
+   f.c.papFunctionalGroupAction(g.g,level);f.c.papFunctionalGroupAction(g.g,level);
+   assert.equal(g.status.textContent,'Cotation non renseignée');
+  }
+ }
+ assert.match(html,/group.querySelector\("\[data-pap-functional-group-clear\]"\)\?\.addEventListener\("click",\(\)=>papClearFunctionalGroupRating\(group\)\)/);
+});
+test('Le bouton croix est effectivement raccordé au mécanisme de désélection',()=>{
+ const f=fixture(),g=f.group([null,null],'sensory'),handlers={};
+ const original=g.g.querySelector.bind(g.g);
+ g.g.querySelector=q=>q==='[data-pap-functional-group-clear]'?{addEventListener:(type,fn)=>handlers[type]=fn}:q==='.pap-functional-group-toggle'?{addEventListener:()=>{}}:original(q);
+ g.buttons.forEach(b=>b.addEventListener=()=>{});
+ f.c.document.querySelectorAll=q=>q==='[data-pap-functional-group]'?[g.g]:[];
+ f.c.initFunctionalDimensionAccordion();
+ f.c.papFunctionalGroupAction(g.g,'none');assert.equal(g.status.textContent,'Aucune limitation');
+ handlers.click();assert.equal(g.status.textContent,'Cotation non renseignée');
+ assert.deepEqual(g.values(),['none','none']);assert.ok(g.buttons.every(b=>b['aria-pressed']==='false'));
+});
+test('Transition réelle Aucune → Minime → Modérée → Sévère, détail préservé et libellé propre',()=>{
+ const f=fixture(),g=f.group([null,null,null,null],'sensory');
+ f.c.papFunctionalGroupAction(g.g,'minimal');assert.equal(g.status.textContent,'Limitation minime (détails non renseignés)');
+ g.rows[0].value='none';g.rows[1].value='none';f.c.updateFunctionalLimitationSummaries();assert.equal(g.status.textContent,'Limitation minime (2/4 détails renseignés)');
+ f.c.papFunctionalGroupAction(g.g,'none');assert.equal(g.status.textContent,'Aucune limitation');assert.deepEqual(g.values(),Array(4).fill('none'));
+ for(const [level,label] of [['minimal','Limitation minime'],['moderate','Limitation modérée'],['severe','Limitation sévère']]){
+  f.c.papFunctionalGroupAction(g.g,level);assert.equal(g.status.textContent,label);
+  assert.equal(g.detailStatus.textContent,'Détail : aucune limitation');assert.deepEqual(g.values(),Array(4).fill('none'));
+  assert.equal(g.buttons.filter(b=>b['aria-pressed']==='true').length,1);assert.equal(g.buttons.find(b=>b.dataset.papFunctionalGroupAction===level)['aria-pressed'],'true');
+ }
+ f.c.papFunctionalGroupAction(g.g,'severe');assert.equal(g.status.textContent,'Cotation non renseignée');assert.equal(g.detailStatus.textContent,'Détail : aucune limitation');
+ assert.equal((html.match(/class="pap-functional-detail-status"/g)||[]).length,3);
 });
