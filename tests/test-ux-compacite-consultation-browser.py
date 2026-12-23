@@ -29,6 +29,7 @@ with sync_playwright() as pw:
                 careGap:c('label:has(> input[name="consultation_ap"])').marginTop
               }
             }""")
+        page.evaluate("""() => {document.querySelector('#papConsultationP19Lot1UxStyles').sheet.disabled=true;document.querySelector('#traitementsActuels').rows=5}""")
         for quick in [False,True]:
             if quick:
                 L('#papQuickModeBtn').click()

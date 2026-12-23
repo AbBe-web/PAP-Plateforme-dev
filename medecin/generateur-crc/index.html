@@ -793,6 +793,53 @@ label:has(input[type="radio"]) .info-icon{
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
 
+    <style id="papFunctionalTableStyles">
+      .crc-page #papFunctionalTable {font-size:.87rem;--pap-functional-columns:minmax(0,2.4fr) repeat(4,minmax(0,1fr));--pap-functional-indent:50px;--pap-functional-aid-indent:64px;border:1px solid #d9e1e8;border-radius:7px;overflow:hidden}
+      .crc-page #papFunctionalTable .pap-functional-grid {display:grid;grid-template-columns:var(--pap-functional-columns);align-items:center;gap:0;box-sizing:border-box;width:100%}
+      .crc-page #papFunctionalTable .pap-functional-note {font-size:.73rem;color:#64748b;padding:3px 6px;line-height:1.2}
+      .crc-page #papFunctionalTable .pap-functional-head {background:#eaf1f7;color:#243b53;font-weight:600;font-size:.81rem;padding:5px 3px}
+      .crc-page #papFunctionalTable .pap-functional-head span {text-align:center;min-width:0;overflow-wrap:anywhere;line-height:1.15}
+      .crc-page #papFunctionalTable .pap-functional-head span:first-child {text-align:left;padding-left:4px}
+      .crc-page #papFunctionalTable .pap-functional-subhead {margin-top:4px;border-top:1px solid #d9e1e8;border-bottom:1px solid #d9e1e8}
+      .crc-page #papFunctionalTable .apa-functional-group {margin:0;border:0;border-radius:0;border-top:1px solid #d9e1e8;overflow:visible}
+      .crc-page #papFunctionalTable .pap-functional-group-row {background:#f8fafc;padding:3px}
+      .crc-page #papFunctionalTable .pap-functional-detail-row {padding:2px 3px}
+      .crc-page #papFunctionalTable .pap-functional-name {min-width:0;padding:2px 3px;overflow-wrap:anywhere;line-height:1.25}
+      .crc-page #papFunctionalTable .pap-functional-detail-row .pap-functional-name {padding-left:var(--pap-functional-indent)}
+      .crc-page #papFunctionalTable .pap-functional-group-toggle {background:none;border:0;padding:0;text-align:left;color:#164b7c;font:inherit;font-weight:600;cursor:pointer;white-space:normal}
+      .crc-page #papFunctionalTable .pap-functional-group-row .pap-functional-name {display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+      .crc-page #papFunctionalTable .apa-functional-group-status {display:inline;font-size:.68rem;line-height:1.2;flex:0 1 auto;max-width:100%;min-width:0}
+      .crc-page #papFunctionalTable .pap-functional-pain-chevron::before {content:"▸"}
+      .crc-page #papFunctionalTable .pap-functional-pain-title[aria-expanded=true] .pap-functional-pain-chevron::before {content:"▾"}
+      .crc-page #papFunctionalTable .pap-functional-group-action {justify-self:center;border:0;display:grid;place-items:center;margin:0;padding:3px 7px;background:transparent;color:#64748b;cursor:pointer}
+      .crc-page #papFunctionalTable .pap-functional-group-action span {display:block;width:13px;height:13px;border:1px solid #8793a0;border-radius:50%;box-sizing:border-box;background:#fff;position:relative;font-size:0}
+      .crc-page #papFunctionalTable .pap-functional-group-action[aria-pressed=true] span {border-color:#166bc0}
+      .crc-page #papFunctionalTable .pap-functional-group-action[aria-pressed=true] span::after {content:"";position:absolute;inset:2px;border-radius:50%;background:#166bc0}
+      .crc-page #papFunctionalTable .apa-functional-group-content {padding:4px 0}
+      .crc-page #papFunctionalTable .apa-functional-group-content[hidden],.crc-page #papFunctionalTable .apa-functional-dimension-content[hidden] {display:none!important}
+      .crc-page #papFunctionalTable .pap-functional-cell {display:flex!important;align-items:center;justify-content:center;min-width:0;margin:0!important;padding:3px 0;cursor:pointer}
+      .crc-page #papFunctionalTable .pap-functional-cell input {margin:0!important;width:auto}
+      .crc-page #papFunctionalTable .pap-functional-info,.crc-page #papFunctionalTable .apa-functional-clear {display:inline-block;margin:0 0 0 2px;padding:0 2px;border:0;background:transparent;line-height:1.15;color:#64748b;cursor:pointer;vertical-align:baseline}
+      .crc-page #papFunctionalTable .apa-functional-dimension-content {width:auto;margin:4px 5px 5px var(--pap-functional-aid-indent);padding:5px 7px;background:#f8fbff;border:1px solid #e0eaf4;border-radius:5px}
+      .crc-page #papFunctionalTable .pap-functional-references {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+      .crc-page #papFunctionalTable .pap-functional-reference {min-width:0;text-align:left;font-size:.78rem}
+      .crc-page #papFunctionalTable .pap-functional-reference strong,.crc-page #papFunctionalTable .pap-functional-reference span {display:block;overflow-wrap:anywhere}
+      #papFunctionalTable .apa-functional-dimension-content,#functionalProfileInfoPanel {cursor:pointer}
+      #functionalProfileBlock {margin-top:8px;padding:0;border:0}
+      #functionalProfileBlock .pap-functional-profile-options {gap:3px 12px;padding-left:4px;margin:0}
+      #functionalProfileBlock .pap-functional-profile-options label {display:inline-flex!important;align-items:center;margin:0!important;white-space:nowrap}
+      #functionalProfileBlock .pap-functional-profile-last {display:inline-flex;align-items:center;gap:12px;flex-shrink:0}
+      #clearFunctionalProfile {flex-shrink:0;white-space:nowrap}
+      .crc-page #papFunctionalAdaptationsGroup {margin:6px 0 8px}
+      .crc-page #papFunctionalAdaptationsGroup > label {margin:0 0 3px}
+      #apa_exercise_adaptations {width:100%;margin-top:4px;line-height:1.35;padding:6px 10px;min-height:calc(2lh + 14px);field-sizing:content;font-family:inherit;font-size:14px;resize:vertical;border:1px solid #d9d9d9;border-radius:8px}
+      @media(max-width:600px) {
+        .crc-page #papFunctionalTable {--pap-functional-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));--pap-functional-indent:20px;--pap-functional-aid-indent:32px;font-size:.8rem}
+        .crc-page #papFunctionalTable .pap-functional-head {font-size:.68rem}
+        .crc-page #papFunctionalTable .pap-functional-references {grid-template-columns:repeat(2,minmax(0,1fr))}
+      }
+      @media(max-width:380px) {.crc-page #papFunctionalTable {--pap-functional-indent:12px;--pap-functional-aid-indent:24px}.crc-page #papFunctionalTable .pap-functional-references {grid-template-columns:1fr}}
+    </style>
     <style id="papMedicationOptionalUxStyles">
       #papMedicationClassesPanel {margin:10px 0 16px;border:1px solid #dbe4ee;border-radius:8px;background:#fff}
       #papMedicationClassesPanel .pap-medication-heading {
@@ -800,6 +847,8 @@ label:has(input[type="radio"]) .info-icon{
         padding:8px 10px;border-radius:7px;background:#f8fafc;
       }
       #papMedicationClassesPanel .pap-medication-heading strong {font-size:.92rem}
+      #papMedicationNoDetection {color:#64748b;font-size:.88rem}
+      #papMedicationNoDetection:not([hidden]) + #medicationApaClassContent {margin-top:4px!important}
       #papMedicationClassesSummary {flex-basis:100%;font-size:.85rem;color:#374151;overflow-wrap:anywhere}
       #medicationApaBlock {margin:0;padding:10px;border:0;border-top:1px solid #dbe4ee;border-radius:0 0 7px 7px;background:#fff;font-size:.92rem}
       #papMedicationReturnPrescription {margin:0 0 0 auto}
@@ -1097,6 +1146,128 @@ label:has(input[type="radio"]) .info-icon{
         margin-top:0!important;
       }
     </style>
+    <style id="papConsultationP19Lot1UxStyles">
+      /* R1 — traitement : croissance native selon le contenu, sans nouvel état. */
+      #traitementsActuels {
+        line-height:1.35; padding:6px 10px;
+        min-height:calc(2lh + 14px);
+        field-sizing:content;
+      }
+
+      /* R2 — orientation : compacité des cadres existants, sans modifier la logique. */
+      .crc-page .pap-orientation-heading {flex-wrap:wrap;gap:4px 8px}
+      .crc-page .pap-orientation-heading h2 {margin-bottom:0}
+      .crc-page .pap-orientation-section > .sub-group {margin-top:4px;padding-left:0}
+      #papOrientationRetainedCard {margin-top:4px!important;padding:6px 9px!important}
+      #papOrientationRetainedCard > div:first-child {margin-bottom:2px!important}
+      #papOrientationRetainedCard > div:has(> label > input[name="orientation_framework"]) {row-gap:1px!important}
+      #papOrientationRetainedCard > div:has(> label > input[name="orientation_framework"]) > label {margin-block:1px}
+      #papOrientationRetainedCard > div:last-child {margin-top:2px!important}
+      #orientation_coordination_details {margin:5px 0 6px;padding:6px 9px}
+      #orientation_coordination_details .pap-orientation-coordination-fields {gap:3px;margin-top:3px}
+      #orientation_ap_subgroup {margin-top:6px!important}
+      #orientation_help_block,
+      #orientation_autonomy_u_block,
+      #orientation_ap_subgroup > div:has(> button[data-pap-orientation-retain]),
+      #orientationSynthesisPreviewT44 {
+        margin-bottom:7px!important;padding:7px 9px!important;
+      }
+      #orientation_ap_subgroup > div:has(> button[data-pap-orientation-retain]) > div:first-child,
+      #orientation_autonomy_u_block > div:first-child {margin-bottom:4px!important}
+      #orientation_ap_subgroup [data-pap-orientation-retain] {margin-top:4px!important}
+      #orientation_plan_details {margin-bottom:5px!important}
+
+      /* R3 — tests : mêmes champs, unités, aides et états d'ouverture. */
+      #physicalTestsBlock {margin-bottom:12px}
+      #physical_tests_panel {margin-top:5px;padding-top:5px}
+      #physical_tests_panel .physical-tests-meta-grid {
+        grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),max-content));
+        gap:5px 12px;margin-bottom:5px;
+      }
+      #physical_tests_panel .physical-tests-meta-grid > label {flex-wrap:wrap;gap:3px 6px;white-space:normal;min-width:0}
+      #physical_tests_date {width:140px;padding:4px 6px;min-height:30px}
+      #physical_tests_examiner {width:160px;padding:4px 6px;min-height:30px}
+      #physical_tests_panel .physical-tests-status-row {gap:3px 10px;margin-bottom:4px}
+      #physical_tests_panel .physical-tests-status-row > label {margin-block:2px}
+      #physical_tests_panel .physical-test-domain-title {padding:5px 8px;margin-top:2px}
+      #physical_tests_panel .physical-test-summary {margin:3px 0 2px}
+      #physical_tests_panel .physical-measures-row,
+      #physical_tests_panel .physical-other-test-grid {gap:5px 12px;margin-top:4px}
+      #physical_tests_panel .physical-measure {gap:3px;white-space:normal;min-width:0}
+      #physical_tests_panel .physical-measure > span:first-child {width:auto;min-width:0;max-width:100%;white-space:normal;text-align:left}
+      #physical_tests_panel .physical-measure-input,
+      #physical_tests_panel .physical-other-test-input,
+      #physical_tests_panel #physical_chair_result,
+      #physical_tests_panel #physical_tm6_distance,
+      #physical_tests_panel #physical_tm6_borg {height:30px!important;min-height:30px!important;padding:4px 6px!important}
+      #physical_tests_panel .physical-test-comment {margin-top:4px;padding:5px 8px;font-size:14px;line-height:1.3}
+      #physical_tests_panel .physical-test-handgrip {margin-top:6px;padding-top:4px}
+      #physical_tests_panel .physical-test-flexibility {margin-top:5px}
+      #physical_tests_panel .physical-flexibility-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:5px 12px;margin-top:4px}
+      #physical_tests_panel .physical-flexibility-title {min-height:0}
+      #physical_tests_panel .physical-other-test-field {max-width:100%;gap:5px}
+      #physical_tests_panel #physical_tm6_reference {margin-top:5px!important;padding:5px 8px!important}
+      #physical_tests_panel #physical_tm6_cardioresp_details {margin-top:5px!important}
+      #physical_tests_panel #physical_tm6_cardioresp_summary {padding:6px 8px!important}
+      #physical_tests_panel #physical_tm6_cardioresp_details > div {gap:5px!important;margin-top:4px!important}
+      #physical_tests_panel #physical_tm6_cardioresp_details > div input {margin-top:2px;padding:4px 6px;min-height:30px}
+      #physical_tests_panel .physical-test-tm6 > div:has(#physical_tm6_distance) {gap:5px 12px!important;margin-top:4px!important}
+      #physical_tests_panel .physical-test-tm6 > label:has(#physical_tm6_arret),
+      #physical_tests_panel .physical-test-balance > label:has(#physical_balance_aide) {margin-top:4px!important}
+      #physical_tests_panel .physical-test-chair > div:has(input[name="physical_chair_variant"]) {margin-top:4px!important}
+      #physical_tests_panel .physical-test-chair div:has(> label > input[name="physical_chair_variant"]) {gap:4px 10px!important;margin-bottom:4px!important}
+      #physical_tests_panel .physical-test-chair div:has(> label > span > #physical_chair_result),
+      #physical_tests_panel .physical-test-balance div:has(> label > input[name="physical_balance_tandem"]) {gap:4px 10px!important;margin-top:4px!important}
+    </style>
+    <style id="papConsultationP19R2UxStyles">
+      /* Levers de chaise : la marge de 6px des labels globaux s'ajoutait aux marges des lignes. */
+      #physical_tests_panel .physical-test-chair > div:has(input[name="physical_chair_variant"]) {margin-top:0!important}
+      #physical_tests_panel .physical-test-chair div:has(> label > input[name="physical_chair_variant"]) {margin-bottom:2px!important;row-gap:2px!important}
+      #physical_tests_panel .physical-test-chair label:has(> input[name="physical_chair_variant"]) {margin-block:0!important}
+      #physical_tests_panel .physical-test-chair div:has(> label > span > #physical_chair_result) {margin-top:2px!important}
+      #physical_tests_panel #physical_chair_result {margin-top:0!important}
+
+      /* Niveau 2 : réduire les marges cumulées des questions et des réponses. */
+      #papOrientationApaCriteriaTitle {margin-bottom:4px!important}
+      #papOrientationApaBenefitQuestion,#orientation_q2c_block,#orientation_q2d_block {margin-bottom:4px!important}
+      #papOrientationApaBenefitQuestion label,
+      #orientation_q2c_block label,#orientation_q2d_block label {margin-block:1px!important}
+      #papOrientationApaBenefitQuestion > div:has(>label),
+      #orientation_q2c_block > div:has(>label),
+      #orientation_q2d_block > div:has(>label) {row-gap:2px!important}
+      #orientationLocalApaT44a {margin:4px 0!important;padding:6px 9px!important}
+      #papOrientationApaLocalHeading {display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px}
+      #papOrientationApaLocalHeading > strong {flex:0 1 auto}
+      #orientationApaMissingInputsT6 {
+        flex:1 1 270px;min-width:0;margin:0!important;
+        display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;
+      }
+      #orientationLocalApaListT44a:empty {display:none}
+      .pap-orientation-t6-nav {
+        max-width:100%;margin:0!important;padding:3px 7px!important;white-space:normal;
+        border:1px solid #93c5fd;border-radius:6px;background:#eff6ff;color:#1d4ed8;
+        font:inherit;font-size:.85rem;line-height:1.3;cursor:pointer;text-align:left;
+      }
+      .pap-orientation-t6-nav:hover,.pap-orientation-t6-nav:focus-visible {background:#dbeafe;outline-offset:2px}
+      #orientationLocalApaT44a[hidden],#orientationApaMissingInputsT6[hidden],.pap-orientation-t6-nav[hidden] {display:none!important}
+      #functionalProfileBlock > div:first-child:has(.pap-orientation-t6-return:not([hidden])),
+      #papOrientationAutonomyHeading:has(.pap-orientation-t6-return:not([hidden])) {display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px}
+      .pap-orientation-t6-return {margin-inline-start:auto!important}
+
+      /* Niveau 3/4 : compacité forte des quatre préférences et boutons, sans changer l'ordre. */
+      #orientationOrdinaryPanelT44d > div:first-child {margin-bottom:3px!important}
+      #papOrientationOrdinaryPreference {margin-bottom:3px!important}
+      #papOrientationOrdinaryPreference > div:first-child {margin-bottom:2px!important}
+      #papOrientationOrdinaryPreference > div:has(>label) {row-gap:2px!important}
+      #papOrientationOrdinaryPreference label {margin-block:0!important;line-height:1.25}
+      #orientationLocalOrdinaryT44a {margin:4px 0!important;padding:6px 9px!important}
+      #orientationLocalOrdinaryListT44a {margin-top:3px!important;line-height:1.3!important}
+      #orientationLocalOrdinaryListT44a > li {margin-bottom:2px!important}
+      #clinicalCognitiveOrientationOrdinaryAPV2 {margin-bottom:4px!important}
+      #orientationOrdinaryPanelT44d [data-pap-orientation-retain] {margin-top:2px!important}
+    </style>
+
+
 
  <style id="papRenfoSynthStyle">
 
@@ -3875,12 +4046,10 @@ Copier/coller possible depuis ordonnance ou logiciel métier.
 
 <textarea
   id="traitementsActuels"
-  rows="5"
+  rows="2"
   style="width:100%; resize:vertical;"
-  placeholder="Ex :
-Metformine 850 mg x2/j
-Bisoprolol 2,5 mg/j
-Apixaban 5 mg x2/j">
+  placeholder="Ex. Metformine 850 mg x2/j
+Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
 </textarea>
 
 </div>
@@ -3892,15 +4061,13 @@ Apixaban 5 mg x2/j">
       class="pap-quick-optional-toggle pap-quick-inline-toggle pap-always-visible-toggle"
       aria-expanded="false" aria-controls="medicationApaBlock">▸ Compléter</button>
     <button type="button" id="papMedicationReturnPrescription"
-      class="pap-quick-optional-toggle pap-quick-inline-toggle pap-always-visible-toggle">↓ Revenir à la prescription</button>
+      class="pap-quick-optional-toggle pap-quick-inline-toggle pap-always-visible-toggle" hidden>↓ Revenir à la prescription</button>
     <div id="papMedicationClassesSummary" role="status" hidden></div>
   </div>
   <div id="medicationApaBlock" hidden>
   <div>
-    <strong>
-      Classes à confirmer par le médecin
-    </strong>
-
+    <strong>Classes à confirmer par le médecin :</strong>
+    <span id="papMedicationNoDetection" hidden>Aucune classe médicamenteuse repérée automatiquement. Le médecin peut cocher manuellement une classe pertinente ci-dessous.</span>
     <div
       id="medicationApaClassContent"
       style="margin-top:8px;"
@@ -5970,28 +6137,22 @@ Aucune
 </h3>
 
 
-<div class="apa-functional-groups">
+<div class="apa-functional-groups pap-functional-table" id="papFunctionalTable">
+  <div class="pap-functional-note">Cotation globale manuelle du groupe. Aucune renseigne aussi les sous-fonctions ; le titre ouvre le détail.</div>
+  <div class="pap-functional-grid pap-functional-head" aria-hidden="true"><span>Fonction</span><span>Aucune</span><span>Minime</span><span>Modérée</span><span>Sévère</span></div>
 
 
-<details
-  class="apa-functional-group"
-  id="functionalGroupLocomotor"
->
-
-  <summary class="apa-functional-group-summary">
-
-    <span>
-      🚶 Fonctions locomotrices
-    </span>
-
-    <span class="apa-functional-group-status">
-      Non renseignées
-    </span>
-
-  </summary>
+<div class="apa-functional-group" id="functionalGroupLocomotor" data-pap-functional-group="locomotor">
+  <div class="pap-functional-grid pap-functional-group-row">
+    <div class="pap-functional-name"><button type="button" class="pap-functional-group-toggle" aria-controls="papFunctionalBodyLocomotor" aria-expanded="false">▸ 🚶 Fonctions locomotrices</button><span class="apa-functional-group-status">Non renseignées</span></div>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="none" aria-pressed="false" aria-label="🚶 Fonctions locomotrices : Aucune pour toutes les sous-fonctions" title="Renseigner toutes les sous-fonctions sans limitation"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="minimal" aria-label="🚶 Fonctions locomotrices : cotation globale — Minime" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="moderate" aria-label="🚶 Fonctions locomotrices : cotation globale — Modérée" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="severe" aria-label="🚶 Fonctions locomotrices : cotation globale — Sévère" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+  </div>
 
 
-  <div class="apa-functional-group-content">
+  <div class="apa-functional-group-content" id="papFunctionalBodyLocomotor" hidden>
 
     <div class="apa-functional-subtitle">
       Localisation
@@ -6361,9 +6522,7 @@ Aucune
     </details>
 
 
- <div class="apa-functional-subtitle">
-  Qualification fonctionnelle
-</div>
+ <div class="pap-functional-grid pap-functional-head pap-functional-subhead"><span>Qualification fonctionnelle</span><span>Aucune</span><span>Minime</span><span>Modérée</span><span>Sévère</span></div>
 
 <div
   id="functionalDimensionsLocomotor"
@@ -6372,27 +6531,18 @@ Aucune
 
   </div>
 
-</details>
+</div>
 
+<div class="apa-functional-group" id="functionalGroupCerebral" data-pap-functional-group="cerebral">
+  <div class="pap-functional-grid pap-functional-group-row">
+    <div class="pap-functional-name"><button type="button" class="pap-functional-group-toggle" aria-controls="papFunctionalBodyCerebral" aria-expanded="false">▸ 🧠 Fonctions cérébrales</button><span class="apa-functional-group-status">Non renseignées</span></div>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="none" aria-pressed="false" aria-label="🧠 Fonctions cérébrales : Aucune pour toutes les sous-fonctions" title="Renseigner toutes les sous-fonctions sans limitation"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="minimal" aria-label="🧠 Fonctions cérébrales : cotation globale — Minime" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="moderate" aria-label="🧠 Fonctions cérébrales : cotation globale — Modérée" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="severe" aria-label="🧠 Fonctions cérébrales : cotation globale — Sévère" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+  </div>
 
-<details
-  class="apa-functional-group"
-  id="functionalGroupCerebral"
->
-
-  <summary class="apa-functional-group-summary">
-
-    <span>
-      🧠 Fonctions cérébrales
-    </span>
-
-    <span class="apa-functional-group-status">
-      Non renseignées
-    </span>
-
-  </summary>
-
-<div class="apa-functional-group-content">
+<div class="apa-functional-group-content" id="papFunctionalBodyCerebral" hidden>
 
   <div
     id="functionalDimensionsCerebral"
@@ -6401,27 +6551,18 @@ Aucune
 
 </div>
 
-</details>
+</div>
 
+<div class="apa-functional-group" id="functionalGroupSensory" data-pap-functional-group="sensory">
+  <div class="pap-functional-grid pap-functional-group-row">
+    <div class="pap-functional-name"><button type="button" class="pap-functional-group-toggle" aria-controls="papFunctionalBodySensory" aria-expanded="false">▸ 👁️ Fonctions sensorielles</button><span class="apa-functional-group-status">Non renseignées</span></div>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="none" aria-pressed="false" aria-label="👁️ Fonctions sensorielles : Aucune pour toutes les sous-fonctions" title="Renseigner toutes les sous-fonctions sans limitation"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="minimal" aria-label="👁️ Fonctions sensorielles : cotation globale — Minime" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="moderate" aria-label="👁️ Fonctions sensorielles : cotation globale — Modérée" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+    <button type="button" class="pap-functional-group-action" data-pap-functional-group-action="severe" aria-label="👁️ Fonctions sensorielles : cotation globale — Sévère" aria-pressed="false" title="Cotation globale manuelle, sans modifier les sous-fonctions"><span aria-hidden="true">○</span></button>
+  </div>
 
-<details
-  class="apa-functional-group"
-  id="functionalGroupSensory"
->
-
-  <summary class="apa-functional-group-summary">
-
-    <span>
-      👁️ Fonctions sensorielles
-    </span>
-
-    <span class="apa-functional-group-status">
-      Non renseignées
-    </span>
-
-  </summary>
-
-<div class="apa-functional-group-content">
+<div class="apa-functional-group-content" id="papFunctionalBodySensory" hidden>
 
   <div
     id="functionalDimensionsSensory"
@@ -6430,49 +6571,14 @@ Aucune
 
 </div>
 
-</details>
-
-
-<details
-  class="apa-functional-group"
-  id="functionalGroupPain"
->
-
-  <summary class="apa-functional-group-summary">
-
-    <span>
-      🔸 Douleur
-    </span>
-
-    <span class="apa-functional-group-status">
-      Non renseignée
-    </span>
-
-  </summary>
-
-<div class="apa-functional-group-content">
-
-  <div
-    id="functionalDimensionsPain"
-    class="apa-functional-dimensions"
-  ></div>
-
 </div>
 
-</details>
-
-
+<div class="apa-functional-group" id="functionalGroupPain">
+  <div id="functionalDimensionsPain" class="apa-functional-dimensions"></div>
+</div>
 </div>
 
-
-<div
-  id="functionalProfileBlock"
-  style="
-    margin-top:12px;
-    padding-top:10px;
-    border-top:1px solid #e5e7eb;
-  "
->
+<div id="functionalProfileBlock">
 
   <div style="
     display:flex;
@@ -6502,6 +6608,8 @@ Aucune
     >
       <span class="info-icon">i</span>
     </button>
+    <button type="button" class="pap-orientation-t6-nav pap-orientation-t6-return"
+            data-pap-orientation-t6-return="functional" hidden>↓ Retour au bloc Orientation</button>
 
   </div>
 
@@ -6555,7 +6663,7 @@ Aucune
   </div>
 
 
-  <div class="apa-precautions-options">
+  <div class="apa-precautions-options pap-functional-profile-options">
 
     <label>
       <input
@@ -6584,6 +6692,7 @@ Aucune
       Modérée
     </label>
 
+    <span class="pap-functional-profile-last">
     <label>
       <input
         type="radio"
@@ -6607,43 +6716,25 @@ Aucune
     >
       Effacer
     </button>
+    </span>
 
   </div>
 
-  <div style="
-    margin-top:1px;
-    font-size:12px;
-    line-height:1.2;
-    color:#64748b;
-  ">
-    Non calculé automatiquement à partir des cotations ci-dessus.
-  </div>
 
 </div>
 
 
 </div>
 
-<div class="form-group">
+<div class="form-group" id="papFunctionalAdaptationsGroup">
   <label for="apa_exercise_adaptations">
     <strong>Consignes / adaptations spécifiques des exercices :</strong>
   </label>
 
   <textarea
     id="apa_exercise_adaptations"
-    rows="3"
+    rows="2"
     placeholder="Ex. éviter les impacts, adapter les amplitudes, privilégier vélo / marche / renforcement assis, progression selon douleur et fatigue..."
-    style="
-      width:100%;
-      margin-top:8px;
-      padding:10px;
-      border:1px solid #d9d9d9;
-      border-radius:8px;
-      font-family:inherit;
-      font-size:14px;
-      line-height:1.5;
-      resize:vertical;
-    "
   ></textarea>
 </div>
 
@@ -6865,9 +6956,12 @@ Aucune
 
     <!-- T4.2 : appréciation clinique U saisie uniquement par le médecin. -->
     <div id="orientation_autonomy_u_block" style="margin-bottom:14px; padding:10px 12px; border:1px solid #e5e7eb; border-radius:8px;">
-      <div style="margin-bottom:6px;">
+      <div id="papOrientationAutonomyHeading" style="margin-bottom:6px;">
         <strong>Capacité du patient à augmenter et maintenir son AP de façon adaptée et sûre :</strong>
         <span class="info-trigger" role="button" tabindex="0" aria-label="Explication de l’autonomie pour l’activité physique" data-info="Capacité du patient à augmenter et maintenir son activité physique de façon adaptée et sûre, compte tenu de ses risques et capacités. Cela suppose notamment de savoir reconnaître les signes d’alerte, adapter ou arrêter l’activité si nécessaire et ajuster sa progression (ralentir ou accélérer selon la situation)."></span>
+        <button type="button" class="pap-orientation-t6-nav pap-orientation-t6-return"
+                aria-label="Retour au bloc Orientation" title="Retour au bloc Orientation"
+                data-pap-orientation-t6-return="autonomy" hidden>Retour</button>
       </div>
       <div style="display:flex; flex-wrap:wrap; column-gap:16px; row-gap:4px; align-items:center;">
         <label style="margin:0;"><input type="radio" name="orientation_autonomy_u" value="insufficient"> Insuffisante</label>
@@ -6921,6 +7015,7 @@ Aucune
       </div>
 
       <div
+        id="papOrientationApaCriteriaTitle"
         style="
           margin-bottom:12px;
           font-size:0.88rem;
@@ -6949,7 +7044,7 @@ Aucune
         style="display:none; margin-bottom:10px;"
       ></div>
 
-      <div style="margin-bottom:12px;">
+      <div id="papOrientationApaBenefitQuestion" tabindex="-1" style="margin-bottom:12px;">
 
         <div style="margin-bottom:2px;">
           Un programme d’APA a-t-il un bénéfice démontré dans cette situation ?
@@ -7071,17 +7166,16 @@ Aucune
 
       </div>
 
-      <div id="orientationLocalApaT44a" hidden style="margin:10px 0 8px;padding:8px 10px;border:1px solid #dbe4ee;border-radius:7px;background:#f8fafc;">
-        <strong style="font-size:0.9rem;">Points à discuter — programme d’APA</strong>
-        <ul id="orientationLocalApaListT44a" style="margin:5px 0 0;padding-left:18px;font-size:0.88rem;line-height:1.4;"></ul>
-        <div id="orientationApaMissingInputsT6" hidden
-             style="margin-top:7px;font-size:0.88rem;line-height:1.4;">
-          À compléter ou vérifier pour discuter le programme :
-          <button type="button" data-pap-orientation-t6-target="functional"
-                  style="margin-left:6px;padding:2px 6px;font-size:inherit;cursor:pointer;">Profil fonctionnel global</button>
-          <button type="button" data-pap-orientation-t6-target="autonomy"
-                  style="margin-left:6px;padding:2px 6px;font-size:inherit;cursor:pointer;">Capacité à pratiquer de façon adaptée et sûre</button>
+      <div id="orientationLocalApaT44a" tabindex="-1" hidden style="margin:10px 0 8px;padding:8px 10px;border:1px solid #dbe4ee;border-radius:7px;background:#f8fafc;">
+        <div id="papOrientationApaLocalHeading">
+          <strong style="font-size:0.9rem;">Points à discuter — programme d’APA</strong>
+          <div id="orientationApaMissingInputsT6" hidden style="font-size:0.88rem;line-height:1.4;">
+            <span>À compléter ou vérifier pour discuter le programme :</span>
+            <button type="button" class="pap-orientation-t6-nav" data-pap-orientation-t6-target="functional">Profil fonctionnel global</button>
+            <button type="button" class="pap-orientation-t6-nav" data-pap-orientation-t6-target="autonomy">Capacité à pratiquer de façon adaptée et sûre</button>
+          </div>
         </div>
+        <ul id="orientationLocalApaListT44a" style="margin:5px 0 0;padding-left:18px;font-size:0.88rem;line-height:1.4;"></ul>
       </div>
       <button type="button" id="orientationGotoOrdinaryT44d" hidden style="display:none;margin-top:8px;margin-right:8px;padding:5px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#334155;cursor:pointer;font-size:0.87rem;">Voir les niveaux 3/4</button>
       <button type="button" data-pap-orientation-retain="apa" data-pap-level-number="2" aria-pressed="false" style="margin-top:8px;padding:5px 10px;border:1px solid #93c5fd;border-radius:6px;background:#eff6ff;color:#1d4ed8;cursor:pointer;font-size:0.87rem;">Retenir niveau 2</button>
@@ -7108,7 +7202,7 @@ Aucune
         style="display:none; margin-bottom:10px;"
       ></div>
 
-      <div style="margin-bottom:12px;">
+      <div id="papOrientationOrdinaryPreference" style="margin-bottom:12px;">
 
         <div style="margin-bottom:6px;">
           Préférence du patient :
@@ -9800,8 +9894,8 @@ function papUpdateMedicationSummaries(detected = []) {
 function papResetMedicationPanelAfterReset() {
   papMedicationPreviousDetectedIds.clear();
   papSetMedicationPanelOpen(false);
-  const otherList = document.getElementById("medicationApaClassContent")?.querySelector("details");
-  if (otherList) otherList.open = false;
+  const returnButton = document.getElementById("papMedicationReturnPrescription");
+  if (returnButton) returnButton.hidden = true;
   updateMedicationApaPanel();
 }
 
@@ -9843,7 +9937,8 @@ function updateMedicationApaPanel() {
   const newlyDetected = detectedIds.some(id => !papMedicationPreviousDetectedIds.has(id));
   papMedicationPreviousDetectedIds = new Set(detectedIds);
   if (newlyDetected) papSetMedicationPanelOpen(true);
-  const otherListOpen = content.querySelector("details")?.open || false;
+  const noDetection = document.getElementById("papMedicationNoDetection");
+  if (noDetection) noDetection.hidden = true;
 
   if (!registry.length) {
 
@@ -9902,70 +9997,19 @@ Classes probables / confirmées :
       .join("");
 
   } else {
-
-    html += `
-<div
-  style="
-    margin-bottom:10px;
-    color:#64748b;
-    font-size:0.88rem;
-  "
->
-  Aucune classe médicamenteuse repérée automatiquement.
-  Le médecin peut cocher manuellement une classe pertinente ci-dessous.
-</div>
-`;
+    if (noDetection) noDetection.hidden = false;
   }
 
-  html += `
-<details
-  style="
-    margin-top:10px;
-    padding:8px;
-    border-radius:8px;
-    background:#ffffff;
-    border:1px solid #e5e7eb;
-  "
->
-  <summary
-    style="
-      cursor:pointer;
-      font-weight:600;
-      color:#1f2937;
-    "
-  >
-    Afficher / cocher les autres classes médicamenteuses
-  </summary>
-
-  <div style="margin-top:8px;">
-    ${
-      otherItems.length
-        ? otherItems
-            .map(item =>
-              renderMedicationClassRow(
-                item,
-                {
-                  checked:
-                    selectedBeforeUpdate.includes(item.id),
-
-                  probable: false
-                }
-              )
-            )
-            .join("")
-        : `
-          <div style="color:#64748b;">
-            Toutes les classes listées sont déjà affichées ci-dessus.
-          </div>
-        `
-    }
-  </div>
-</details>
-`;
+  if (otherItems.length) {
+    // All manual classes remain directly accessible in the single editor.
+    html += (mainItems.length ? '<div style="margin-top:4px;">' : '<div>') +
+      otherItems.map(item => renderMedicationClassRow(item, {
+        checked: selectedBeforeUpdate.includes(item.id),
+        probable: false
+      })).join("") + '</div>';
+  }
 
   content.innerHTML = html;
-  const otherList = content.querySelector("details");
-  if (otherList) otherList.open = otherListOpen;
 
   updateMedicationOtherField();
   papUpdateMedicationSummaries(detected);
@@ -10040,24 +10084,26 @@ function initMedicationApaPanel() {
     papUpdateMedicationSummaries(detected);
   });
   const button = document.getElementById("papMedicationClassesToggle");
-  const openMedicationEditor = () => {
-    papSetMedicationPanelOpen(true);
-    const otherList = document.getElementById("medicationApaClassContent")?.querySelector("details");
-    if (otherList) otherList.open = true;
-  };
+  const prescriptionLink = document.getElementById("papMedicationPrescriptionLink");
+  const reminder = document.getElementById("papMedicationPrescriptionReminder");
+  const returnButton = document.getElementById("papMedicationReturnPrescription");
   button?.addEventListener("click", () => {
-    if (button.getAttribute("aria-expanded") === "true") papSetMedicationPanelOpen(false);
-    else openMedicationEditor();
+    papSetMedicationPanelOpen(button.getAttribute("aria-expanded") !== "true");
   });
-  document.getElementById("papMedicationPrescriptionLink")?.addEventListener("click", () => {
-    openMedicationEditor();
+  prescriptionLink?.addEventListener("click", () => {
+    papSetMedicationPanelOpen(true);
+    if (returnButton) returnButton.hidden = false;
     document.getElementById("papMedicationClassesPanel")?.scrollIntoView({block:"start",behavior:"auto"});
     button?.focus({preventScroll:true});
   });
-  document.getElementById("papMedicationReturnPrescription")?.addEventListener("click", () => {
-    const section = document.getElementById("papPrescriptionSection");
-    section?.scrollIntoView({block:"start",behavior:"auto"});
-    section?.focus({preventScroll:true});
+  returnButton?.addEventListener("click", () => {
+    if (returnButton.hidden) return;
+    returnButton.hidden = true;
+    // Return to the originating control, or to section 11 if the reminder disappeared.
+    const target = reminder && !reminder.hidden && prescriptionLink
+      ? prescriptionLink : document.getElementById("papPrescriptionSection");
+    target?.scrollIntoView({block:"center",behavior:"auto"});
+    target?.focus({preventScroll:true});
   });
 
   updateMedicationApaPanel();
@@ -13682,25 +13728,63 @@ document.querySelectorAll('input[name="orientation_apa_benefit_assessment"]').fo
   });
 });
 
-// T6.2 : liens ponctuels vers les deux saisies, sans modifier leur état.
+// P19-R2 : aller-retour volontaire, état purement visuel et indépendant des réponses.
+let papOrientationT6ScrollTimer = null;
+function papOrientationT6ClearReturn() {
+  if (papOrientationT6ScrollTimer !== null) {
+    window.clearTimeout(papOrientationT6ScrollTimer);
+    papOrientationT6ScrollTimer = null;
+  }
+  document.querySelectorAll('[data-pap-orientation-t6-return]').forEach(button => {
+    button.hidden = true;
+  });
+}
+function papOrientationT6Return() {
+  papOrientationT6ClearReturn();
+  const subgroup = document.getElementById("orientation_ap_subgroup");
+  if (subgroup && subgroup.style.display !== "block") {
+    document.getElementById("orientationApaToggleButton")?.click();
+  }
+  const card = document.getElementById("orientationLocalApaT44a");
+  // Une fois les champs complétés, le cadre peut disparaître : revenir au bénéfice APA.
+  const destination = card && !card.hidden && card.getClientRects().length
+    ? card : document.getElementById("papOrientationApaBenefitQuestion");
+  destination?.scrollIntoView({ behavior: "smooth", block: "center" });
+  destination?.focus({ preventScroll: true });
+}
+document.querySelectorAll('[data-pap-orientation-t6-return]').forEach(button => {
+  button.addEventListener("click", papOrientationT6Return);
+});
 document.querySelectorAll('[data-pap-orientation-t6-target]').forEach(button => {
   button.addEventListener("click", function() {
     const targetType = button.dataset.papOrientationT6Target;
+    if (targetType !== "functional" && targetType !== "autonomy") return;
+    papOrientationT6ClearReturn();
+    const target = document.getElementById(targetType === "functional"
+      ? "functionalProfileBlock" : "orientation_autonomy_u_block");
+    const back = document.querySelector('[data-pap-orientation-t6-return="' + targetType + '"]');
+    if (!target || !back) return;
+    back.hidden = false;
+    const origin = document.getElementById("orientationLocalApaT44a");
+    // Ordre DOM, fiable même si le profil est encore replié au moment du clic.
+    back.textContent = targetType === "autonomy" ? "Retour"
+      : origin && (origin.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)
+        ? "↑ Retour au bloc Orientation" : "↓ Retour au bloc Orientation";
+    const arrive = () => {
+      papOrientationT6ScrollTimer = null;
+      if (back.hidden) return;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      back.focus({ preventScroll: true });
+    };
     if (targetType === "functional") {
       const panel = document.getElementById("apaLimitationsPanel");
       if (panel?.hidden) {
         document.getElementById("toggleApaLimitationsPanel")?.click();
+        papOrientationT6ScrollTimer = window.setTimeout(arrive, 150);
+        return;
       }
-      window.setTimeout(function() {
-        document.getElementById("functionalProfileBlock")?.scrollIntoView({
-          behavior: "smooth", block: "center"
-        });
-      }, 150);
-    } else if (targetType === "autonomy") {
-      document.getElementById("orientation_autonomy_u_block")?.scrollIntoView({
-        behavior: "smooth", block: "center"
-      });
     }
+    arrive();
   });
 });
 
@@ -19084,6 +19168,10 @@ if (toggleBtn) {
     .forEach(details => {
       details.open = false;
     });
+  papClearFunctionalGroupRatings();
+  document.querySelectorAll("[data-pap-functional-group]").forEach(group=>papSetFunctionalGroupOpen(group,false));
+  document.querySelectorAll("[data-pap-functional-help]").forEach(button=>papFunctionalSetHelp(button,false));
+  updateFunctionalLimitationSummaries();
 }
 
 function resetFormulaireComplet() {
@@ -19475,6 +19563,7 @@ document
 }    
 function importPatientJSON(jsonText) {
 
+  papOrientationT6ClearReturn();
   papHasGuideStop();
   isImporting = true;
   papImcObesiteOrigine = null;
@@ -23691,389 +23780,176 @@ function initPapEnduranceSynthese() {
   renderAll();
 }
 
+// P19 tableau : cotations des 13 dimensions historiques et saisies globales distinctes.
+const papFunctionalLevels = {none:"Aucune",minimal:"Minime",moderate:"Modérée",severe:"Sévère"};
+
 function renderFunctionalLimitationDimensions() {
-
-  const registry =
-    window.FUNCTIONAL_LIMITATION_REFERENCE_REGISTRY;
-
+  const registry = window.FUNCTIONAL_LIMITATION_REFERENCE_REGISTRY;
   if (!registry?.groups) return;
-
-
-  const configurations = [
-
-    {
-      groupKey: "locomotor",
-      hostId: "functionalDimensionsLocomotor"
-    },
-
-    {
-      groupKey: "cerebral",
-      hostId: "functionalDimensionsCerebral"
-    },
-
-    {
-      groupKey: "sensory",
-      hostId: "functionalDimensionsSensory"
-    },
-
-    {
-      groupKey: "pain",
-      hostId: "functionalDimensionsPain"
-    }
-
-  ];
-
-
-  const levelLabels = {
-    none: "Aucune",
-    minimal: "Minime",
-    moderate: "Modérée",
-    severe: "Sévère"
-  };
-
-
-  configurations.forEach(
-    configuration => {
-
-      const host =
-        document.getElementById(
-          configuration.hostId
-        );
-
-      const group =
-        registry.groups[
-          configuration.groupKey
-        ];
-
-      if (
-        !host ||
-        !group?.dimensions
-      ) {
-        return;
-      }
-
-
-      host.innerHTML =
-        Object.entries(
-          group.dimensions
-        )
-          .map(
-            ([
-              dimensionKey,
-              dimension
-            ]) => {
-
-              const radioName =
-                `functional_limitation_${configuration.groupKey}_${dimensionKey}`;
-
-              const choices =
-                [
-                  "none",
-                  "minimal",
-                  "moderate",
-                  "severe"
-                ]
-                  .map(levelKey => {
-
-                    const reference =
-                      dimension
-                        .referenceLevels
-                        ?.[levelKey] || "";
-
-                    return `
-<label class="apa-functional-choice">
-
-  <input
-    type="radio"
-    name="${radioName}"
-    value="${levelKey}"
-    data-functional-limitation-radio="true"
-    data-functional-group="${configuration.groupKey}"
-    data-functional-dimension="${dimensionKey}"
-  >
-
-  <span class="apa-functional-choice-level">
-    ${levelLabels[levelKey]}
-  </span>
-
-  <span class="apa-functional-choice-reference">
-    ${reference}
-  </span>
-
-</label>
-`;
-
-                  })
-                  .join("");
-
-
-              return `
-<details
-  class="apa-functional-dimension"
-  data-functional-dimension-row="true"
-  data-functional-group="${configuration.groupKey}"
-  data-functional-dimension="${dimensionKey}"
->
-
-  <summary
-    class="apa-functional-dimension-summary"
-  >
-
-    <span
-      class="apa-functional-dimension-label"
-    >
-      ${dimension.label}
-    </span>
-
-    <span
-      class="apa-functional-dimension-status"
-      data-functional-dimension-status="true"
-    >
-      Non renseignée
-    </span>
-
-  </summary>
-
-
-  <div
-    class="apa-functional-dimension-content"
-  >
-
-    ${choices}
-
-    <button
-      type="button"
-      class="apa-functional-clear"
-      data-functional-clear="true"
-      data-functional-group="${configuration.groupKey}"
-      data-functional-dimension="${dimensionKey}"
-    >
-      Effacer la cotation
-    </button>
-
-  </div>
-
-</details>
-`;
-
-            }
-          )
-          .join("");
-
-    }
-  );
-
+  for (const [groupKey, suffix] of Object.entries({locomotor:"Locomotor",cerebral:"Cerebral",sensory:"Sensory",pain:"Pain"})) {
+    const host = document.getElementById("functionalDimensions"+suffix);
+    const group = registry.groups[groupKey];
+    if (!host || !group?.dimensions) continue;
+    host.innerHTML = Object.entries(group.dimensions).map(([dimensionKey, dimension]) => {
+      const radioName = "functional_limitation_"+groupKey+"_"+dimensionKey;
+      const helpId = radioName+"_help";
+      const isPain = groupKey === "pain";
+      const label = (isPain ? "🔸 " : "") + dimension.label;
+      const helpButton = isPain
+        ? '<button type="button" class="pap-functional-group-toggle pap-functional-pain-title" data-pap-functional-help aria-label="Aide : '+dimension.label+'" aria-expanded="false" aria-controls="'+helpId+'"><span class="pap-functional-pain-chevron" aria-hidden="true"></span> '+label+'</button>'
+        : '<span>'+label+'</span> <button type="button" class="pap-functional-info" data-pap-functional-help aria-label="Aide : '+dimension.label+'" aria-expanded="false" aria-controls="'+helpId+'"><span class="info-icon">i</span></button>';
+      const choices = Object.entries(papFunctionalLevels).map(([level, text]) =>
+        '<label class="pap-functional-cell" title="'+text+'"><input type="radio" name="'+radioName+'" value="'+level+'" aria-label="'+dimension.label+' : '+text+'" data-functional-limitation-radio="true" data-functional-group="'+groupKey+'" data-functional-dimension="'+dimensionKey+'"></label>'
+      ).join("");
+      const references = Object.entries(papFunctionalLevels).map(([level,text]) =>
+        '<div class="pap-functional-reference"><strong>'+text+'</strong><span class="apa-functional-choice-reference" data-pap-functional-reference="'+level+'">'+(dimension.referenceLevels?.[level] || "")+'</span></div>'
+      ).join("");
+      return '<div class="apa-functional-dimension" data-functional-dimension-row="true" data-functional-group="'+groupKey+'" data-functional-dimension="'+dimensionKey+'">'+
+        '<div class="pap-functional-grid '+(isPain ? "pap-functional-group-row" : "pap-functional-detail-row")+'"><div class="pap-functional-name">'+helpButton+' '+
+        '<button type="button" class="apa-functional-clear" data-functional-clear="true" data-functional-group="'+groupKey+'" data-functional-dimension="'+dimensionKey+'" aria-label="Effacer : '+dimension.label+'" title="Effacer la cotation">×</button></div>'+choices+'</div>'+
+        '<div class="apa-functional-dimension-content" id="'+helpId+'" hidden><div class="pap-functional-references">'+references+'</div></div></div>';
+    }).join("");
+  }
 }
 
+// La cotation globale est une saisie distincte, jamais déduite des sous-fonctions.
+function papFunctionalGroupState(values, rating = null) {
+  const count = values.filter(Boolean).length;
+  const allNone = values.length > 0 && values.every(value=>value==="none");
+  const mixed = new Set(values.filter(Boolean)).size > 1;
+  const limited = values.filter(value=>value && value!=="none").length;
+  const conflict = rating==="none" && limited>0;
+  return {status: conflict || mixed ? "Appréciation médicale nécessaire · "+count+"/"+values.length+" renseignées" :
+    allNone ? (rating && rating!=="none" ? "Détail : aucune limitation" : "Aucune limitation") : !count ? (rating ? "Détail non renseigné" : "Non renseignées") :
+    (limited ? limited+" limitation"+(limited>1?"s":"")+" · " : "")+count+"/"+values.length+" renseignées"};
+}
+
+function papReadFunctionalGroupRatings() {
+  const ratings = {locomotor:null,cerebral:null,sensory:null};
+  document.querySelectorAll("[data-pap-functional-group]").forEach(group=>{
+    const key = group.dataset.papFunctionalGroup;
+    const value = group.dataset.papFunctionalRating;
+    if (Object.hasOwn(ratings,key) && Object.hasOwn(papFunctionalLevels,value)) ratings[key]=value;
+  });
+  return ratings;
+}
+
+function papClearFunctionalGroupRatings() {
+  document.querySelectorAll("[data-pap-functional-group]").forEach(group=>delete group.dataset.papFunctionalRating);
+}
 
 function updateFunctionalLimitationSummaries() {
-
-  const levelLabels = {
-    none: "Aucune",
-    minimal: "Minime",
-    moderate: "Modérée",
-    severe: "Sévère"
-  };
-
-
-  document
-    .querySelectorAll(
-      "[data-functional-dimension-row]"
-    )
-    .forEach(row => {
-
-      const checked =
-        row.querySelector(
-          'input[data-functional-limitation-radio]:checked'
-        );
-
-      const status =
-        row.querySelector(
-          "[data-functional-dimension-status]"
-        );
-
-      if (!status) return;
-
-      status.textContent =
-        checked
-          ? levelLabels[checked.value] ||
-            checked.value
-          : "Non renseignée";
-
+  document.querySelectorAll("[data-pap-functional-group]").forEach(group=>{
+    const rating = group.dataset.papFunctionalRating || null;
+    const values = Array.from(group.querySelectorAll("[data-functional-dimension-row]"),row=>
+      row.querySelector("input[data-functional-limitation-radio]:checked")?.value || null);
+    const state = papFunctionalGroupState(values,rating);
+    const status = group.querySelector(".apa-functional-group-status");
+    if (status) status.textContent = state.status;
+    group.querySelectorAll("[data-pap-functional-group-action]").forEach(button=>{
+      button.setAttribute("aria-pressed", String(rating===button.dataset.papFunctionalGroupAction));
     });
-
-
-  const groupConfigurations = [
-
-    {
-      groupId:
-        "functionalGroupLocomotor"
-    },
-
-    {
-      groupId:
-        "functionalGroupCerebral"
-    },
-
-    {
-      groupId:
-        "functionalGroupSensory"
-    },
-
-    {
-      groupId:
-        "functionalGroupPain"
-    }
-
-  ];
-
-
-  groupConfigurations.forEach(
-    configuration => {
-
-      const group =
-        document.getElementById(
-          configuration.groupId
-        );
-
-      if (!group) return;
-
-
-      const rows =
-        Array.from(
-          group.querySelectorAll(
-            "[data-functional-dimension-row]"
-          )
-        );
-
-
-      const values =
-        rows
-          .map(row =>
-            row.querySelector(
-              'input[data-functional-limitation-radio]:checked'
-            )?.value || null
-          );
-
-
-      const evaluatedCount =
-        values
-          .filter(Boolean)
-          .length;
-
-
-      const limitationCount =
-        values
-          .filter(
-            value =>
-              value === "minimal" ||
-              value === "moderate" ||
-              value === "severe"
-          )
-          .length;
-
-
-      const status =
-        group.querySelector(
-          ".apa-functional-group-status"
-        );
-
-      if (!status) return;
-
-
-      if (evaluatedCount === 0) {
-
-        status.textContent =
-          rows.length === 1
-            ? "Non renseignée"
-            : "Non renseignées";
-
-        return;
-      }
-
-
-      if (limitationCount === 0) {
-
-        status.textContent =
-          `${evaluatedCount}/${rows.length} évaluée` +
-          (
-            evaluatedCount > 1
-              ? "s"
-              : ""
-          ) +
-          " · aucune limitation";
-
-        return;
-      }
-
-
-      status.textContent =
-        `${limitationCount} limitation` +
-        (
-          limitationCount > 1
-            ? "s"
-            : ""
-        ) +
-        ` · ${evaluatedCount}/${rows.length} évaluée` +
-        (
-          evaluatedCount > 1
-            ? "s"
-            : ""
-        );
-
-    }
-  );
-
+  });
 }
 
+function papSetFunctionalGroupOpen(group, open) {
+  const button = group.querySelector(".pap-functional-group-toggle");
+  const body = group.querySelector(".apa-functional-group-content");
+  if (!button || !body) return;
+  body.hidden = !open;
+  button.setAttribute("aria-expanded",String(open));
+  button.textContent = button.textContent.replace(/^[▸▾]/,open?"▾":"▸");
+}
+
+function papFunctionalSetHelp(button, open) {
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
+  if (!panel) return;
+  panel.hidden = !open;
+  button.setAttribute("aria-expanded",String(open));
+}
+
+function papFunctionalRatingChanged() {
+  const aucune = document.getElementById("precaution_aucune");
+  if (aucune?.checked) aucune.checked=false;
+  updateFunctionalLimitationSummaries();
+  updateAPALimitationsCompactText();
+  if (typeof handleFormModification==="function") handleFormModification();
+  if (typeof updateOrientationHelp==="function") updateOrientationHelp();
+  if (typeof renderClinicalCognitiveAidV2==="function") renderClinicalCognitiveAidV2();
+}
+
+function papFunctionalGroupAction(group, level) {
+  if (!Object.hasOwn(papFunctionalLevels,level)) return;
+  if (group.dataset.papFunctionalRating===level) {
+    // Effacer seulement la cotation globale, sans effacer les cotations détaillées.
+    delete group.dataset.papFunctionalRating;
+    papFunctionalRatingChanged();
+    return;
+  }
+  if (level==="none") {
+    const rows = [...group.querySelectorAll("[data-functional-dimension-row]")];
+    const conflict = rows.some(row=>{
+      const value = row.querySelector("input[data-functional-limitation-radio]:checked")?.value;
+      return value && value!=="none";
+    });
+    if (conflict && !window.confirm("Remplacer les limitations déjà renseignées de ce groupe par « Aucune » ?")) return;
+    // Exception déjà validée : raccourci explicite Aucune, avec confirmation si nécessaire.
+    for (const row of rows) {
+      const none = row.querySelector('input[data-functional-limitation-radio][value="none"]');
+      if (none) none.checked=true;
+    }
+  }
+  group.dataset.papFunctionalRating=level;
+  papFunctionalRatingChanged();
+}
+
+// Le clic natif pré-coche un radio avant son événement click : mémoriser
+// l'état au début du geste, y compris via le label et la touche Espace.
+function papEnableFunctionalRadioUncheck(input) {
+  let wasChecked=false;
+  const target=input.closest("label") || input;
+  target.addEventListener("pointerdown",()=>{wasChecked=input.checked;});
+  target.addEventListener("pointercancel",()=>{wasChecked=false;});
+  input.addEventListener("keydown",event=>{if(event.key===" ") wasChecked=input.checked;});
+  input.addEventListener("click",()=>{
+    if (wasChecked && input.checked) {
+      input.checked=false;
+      input.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    wasChecked=false;
+  });
+}
+
+// Un clic simple sur le texte ferme l'aide ; sélection de texte et contrôles restent utilisables.
+function papFunctionalHelpCanDismiss(event, panel) {
+  if (event.target.closest?.("a,button,input,select,textarea,label,[contenteditable=true]")) return false;
+  const selection=window.getSelection?.();
+  if (selection && !selection.isCollapsed &&
+      (panel.contains(selection.anchorNode) || panel.contains(selection.focusNode))) return false;
+  return true;
+}
 
 function initFunctionalDimensionAccordion() {
-
-  document
-    .querySelectorAll(
-      ".apa-functional-dimension"
-    )
-    .forEach(dimension => {
-
-      dimension.addEventListener(
-        "toggle",
-        function() {
-
-          if (!dimension.open) {
-            return;
-          }
-
-          const group =
-            dimension.closest(
-              ".apa-functional-group"
-            );
-
-          if (!group) {
-            return;
-          }
-
-          group
-            .querySelectorAll(
-              ".apa-functional-dimension"
-            )
-            .forEach(otherDimension => {
-
-              if (
-                otherDimension !== dimension &&
-                otherDimension.open
-              ) {
-                otherDimension.open = false;
-              }
-
-            });
-
-        }
-      );
-
+  document.querySelectorAll("[data-pap-functional-group]").forEach(group=>{
+    const toggle = group.querySelector(".pap-functional-group-toggle");
+    toggle?.addEventListener("click",()=>papSetFunctionalGroupOpen(group,toggle.getAttribute("aria-expanded")!=="true"));
+    group.querySelectorAll("[data-pap-functional-group-action]").forEach(button=>
+      button.addEventListener("click",()=>papFunctionalGroupAction(group,button.dataset.papFunctionalGroupAction)));
+  });
+  document.querySelectorAll("[data-pap-functional-help]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const open = button.getAttribute("aria-expanded")!=="true";
+      document.querySelectorAll("[data-pap-functional-help][aria-expanded=true]").forEach(other=>{
+        if(other!==button) papFunctionalSetHelp(other,false);
+      });
+      papFunctionalSetHelp(button,open);
     });
-
+    const panel=document.getElementById(button.getAttribute("aria-controls"));
+    panel?.addEventListener("click",event=>{
+      if (papFunctionalHelpCanDismiss(event,panel)) papFunctionalSetHelp(button,false);
+    });
+  });
 }
-
 
 function updateFunctionalWalkingTM6Aid() {
 
@@ -24138,13 +24014,7 @@ function updateFunctionalWalkingTM6Aid() {
   const walkingNoneReference =
     document
       .querySelector(
-        'input[data-functional-limitation-radio][data-functional-group="locomotor"][data-functional-dimension="walking"][value="none"]'
-      )
-      ?.closest(
-        ".apa-functional-choice"
-      )
-      ?.querySelector(
-        ".apa-functional-choice-reference"
+        '[data-functional-dimension-row][data-functional-group="locomotor"][data-functional-dimension="walking"] [data-pap-functional-reference="none"]'
       );
 
 
@@ -24360,6 +24230,7 @@ function initFunctionalLimitationsUI() {
       'input[data-functional-limitation-radio]'
     )
     .forEach(input => {
+      papEnableFunctionalRadioUncheck(input);
 
       input.addEventListener(
         "change",
@@ -24440,21 +24311,6 @@ function initFunctionalLimitationsUI() {
   initFunctionalDimensionAccordion();
 
   initFunctionalWalkingTM6Aid();
-
-
-  /*
-   * Douleur est un groupe à dimension unique.
-   * Son second niveau reste ouvert en permanence :
-   * le summary interne est masqué par CSS.
-   */
-  const painDimension =
-    document.querySelector(
-      "#functionalGroupPain .apa-functional-dimension"
-    );
-
-  if (painDimension) {
-    painDimension.open = true;
-  }
 
 
   updateFunctionalLimitationSummaries();
@@ -24541,6 +24397,10 @@ function initFunctionalProfileUI() {
       }
     );
 
+
+    infoPanel.addEventListener("click",event=>{
+      if (papFunctionalHelpCanDismiss(event,infoPanel)) setFunctionalProfileInfoOpen(false);
+    });
 
     document.addEventListener(
       "click",
@@ -24784,6 +24644,7 @@ limitationsFonctionnelles.forEach(
     input.checked = false;
   }
 );
+papClearFunctionalGroupRatings();
 
 
 updatePrecautionOtherDisplay();
@@ -25039,6 +24900,7 @@ function updateOrientationSummary() {
 
 function resetOrientationPanelAfterReset() {
 
+  papOrientationT6ClearReturn();
   const orientationToggle =
     document.getElementById("orientation_ap_toggle");
 
@@ -26798,8 +26660,10 @@ const functionalProfile =
     ? functionalProfileValue
     : null;
 
+const functionalGroupRatings = papReadFunctionalGroupRatings();
+
 const hasFunctionalAssessment =
-  functionalProfile !== null ||
+  functionalProfile !== null || Object.values(functionalGroupRatings).some(Boolean) ||
   [
     ...Object.values(
       functionalLimitations.locomotor
@@ -26908,7 +26772,7 @@ const selectionStatus =
     categories,
 
     functionalLimitations,
-
+    functionalGroupRatings,
     functionalProfile,
 
     locomotorLocations: {
@@ -28249,6 +28113,11 @@ if (functionalLimitationCount) {
       ? "1 limitation fonctionnelle"
       : `${functionalLimitationCount} limitations fonctionnelles`
   );
+}
+
+const groupLabels = {locomotor:"Fonctions locomotrices",cerebral:"Fonctions cérébrales",sensory:"Fonctions sensorielles"};
+for (const [key,value] of Object.entries(activityConsiderations.functionalGroupRatings || {})) {
+  if (value) parts.push(groupLabels[key]+" : "+(value==="none"?"aucune limitation":papFunctionalLevels[value].toLowerCase()));
 }
 
 const functionalProfileLabel =

@@ -13,15 +13,14 @@ function node(id){
   setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),addEventListener(k,f){(events[k]??=[]).push(f)},fire(k,e={}){for(const f of events[k]||[])f(e)},scrollIntoView(){this.scrolled=true},focus(){this.focused=true},querySelector(){return null},querySelectorAll(){return []}};
 }
 function fixture(){
- const ids=['traitementsActuels','medicationApaBlock','medicationApaClassContent','papMedicationClassesToggle','papMedicationClassesSummary','papMedicationPrescriptionSummary','papMedicationPrescriptionReminder','papMedicationPrescriptionLink','papMedicationClassesPanel','papMedicationReturnPrescription','papPrescriptionSection','medication_vigilance_autre','medication_vigilance_autre_text','engagement_patient_goal','objectif_functional_analysis','papObjectiveFunctionalLevel','papObjectiveRetainedTitle','papQuickObjectiveFunctionalSummary'];
- const nodes=Object.fromEntries(ids.map(id=>[id,node(id)])),doc=node('document');let rows=[],details=node('details');
+ const ids=['traitementsActuels','medicationApaBlock','medicationApaClassContent','papMedicationNoDetection','papMedicationClassesToggle','papMedicationClassesSummary','papMedicationPrescriptionSummary','papMedicationPrescriptionReminder','papMedicationPrescriptionLink','papMedicationClassesPanel','papMedicationReturnPrescription','papPrescriptionSection','medication_vigilance_autre','medication_vigilance_autre_text','engagement_patient_goal','objectif_functional_analysis','papObjectiveFunctionalLevel','papObjectiveRetainedTitle','papQuickObjectiveFunctionalSummary'];
+ const nodes=Object.fromEntries(ids.map(id=>[id,node(id)])),doc=node('document');let rows=[];
  nodes.medicationApaBlock.hidden=true;nodes.papMedicationClassesToggle.setAttribute('aria-expanded','false');
- for(const id of ['papMedicationPrescriptionReminder','papMedicationClassesSummary'])nodes[id].hidden=true;
+ for(const id of ['papMedicationPrescriptionReminder','papMedicationClassesSummary','papMedicationReturnPrescription'])nodes[id].hidden=true;
  Object.defineProperty(nodes.medicationApaClassContent,'innerHTML',{set(value){
-  this.markup=value;details=node('details');
+  this.markup=value;
   rows=[...value.matchAll(/<input\s+type="checkbox"\s+class="medication-vigilance-class-checkbox"\s+name="medication_vigilance_class"\s+value="([^"]+)"\s*(checked)?/g)].map(m=>{const el=node(m[1]);el.value=m[1];el.checked=!!m[2];el.classList.add('medication-vigilance-class-checkbox');return el});
  }});
- nodes.medicationApaClassContent.querySelector=k=>k==='details'?details:null;
  doc.getElementById=id=>nodes[id]||null;doc.querySelectorAll=sel=>sel==='.medication-vigilance-class-checkbox:checked'?rows.filter(x=>x.checked):[];doc.body=node('body');
  const c=vm.createContext({window:{},document:doc});vm.runInContext(registry+'\n'+funcs,c);
  c.initMedicationApaPanel();
@@ -62,31 +61,39 @@ test('Cochage manuel sans texte, modes, autre classe et reset sans perte ni auto
  assert.equal(n.medicationApaBlock.hidden,true);assert.equal(n.papMedicationPrescriptionReminder.hidden,true);
  edit('Apixaban');assert.equal(n.medicationApaBlock.hidden,false);
 });
-test('Compléter ouvre directement toutes les classes ; Masquer et réouverture préservent les saisies',()=>{
- const {nodes:n,c,check}=fixture();
- const details=()=>n.medicationApaClassContent.querySelector('details');
- assert.equal(n.medicationApaBlock.hidden,true);assert.equal(details().open,false);
- n.papMedicationClassesToggle.fire('click');assert.equal(n.medicationApaBlock.hidden,false);assert.equal(details().open,true);
- check('statines');assert.equal(details().open,true);assert.equal(c.getConfirmedMedicationVigilanceClasses().length,1);
- details().open=false;
+test('R4 : un seul niveau, toutes les classes disponibles, aucune perte au repli',()=>{
+ const {nodes:n,c,check,rows}=fixture();
+ const ids=()=>rows().map(x=>x.value).sort();
+ const expected=Array.from(c.window.MEDICATION_VIGILANCE_REGISTRY,x=>x.id).sort();
+ assert.equal(n.medicationApaBlock.hidden,true);
+ assert.deepEqual(ids(),expected);
+ assert.doesNotMatch(n.medicationApaClassContent.markup,/<details|<summary|Afficher.*cocher les autres/);
+ n.papMedicationClassesToggle.fire('click');assert.equal(n.medicationApaBlock.hidden,false);
+ check('statines');assert.deepEqual(ids(),expected);assert.equal(c.getConfirmedMedicationVigilanceClasses().length,1);
  n.papMedicationClassesToggle.fire('click');assert.equal(n.medicationApaBlock.hidden,true);
- n.papMedicationClassesToggle.fire('click');assert.equal(details().open,true);assert.equal(c.getConfirmedMedicationVigilanceClasses()[0].id,'statines');
+ n.papMedicationClassesToggle.fire('click');assert.equal(n.medicationApaBlock.hidden,false);assert.equal(c.getConfirmedMedicationVigilanceClasses()[0].id,'statines');
 });
-test('Navigation aller-retour : ouvre les deux niveaux, conserve les confirmations et revient à la prescription',()=>{
+test('R4 : retour contextuel, origine exacte, conservation des coches et retour de secours',()=>{
  const {nodes:n,c,edit,check}=fixture();
- edit('Bisoprolol');check('bradycardisants');
- const list=n.medicationApaClassContent.querySelector('details');
- assert.equal(list.open,false);
+ const back=n.papMedicationReturnPrescription,link=n.papMedicationPrescriptionLink;
+ assert.equal(back.hidden,true);
+ back.fire('click');assert.equal(n.papPrescriptionSection.scrolled,undefined);
+ n.papMedicationClassesToggle.fire('click');assert.equal(back.hidden,true);
+ edit('Bisoprolol');check('bradycardisants');assert.equal(back.hidden,true);
  n.papMedicationClassesToggle.fire('click');assert.equal(n.medicationApaBlock.hidden,true);
- n.papMedicationPrescriptionLink.fire('click');
- assert.equal(n.medicationApaBlock.hidden,false);assert.equal(list.open,true);
+ link.fire('click');assert.equal(n.medicationApaBlock.hidden,false);assert.equal(back.hidden,false);
  assert.equal(n.papMedicationClassesPanel.scrolled,true);
- n.papMedicationReturnPrescription.fire('click');
- assert.equal(n.papPrescriptionSection.scrolled,true);assert.equal(n.papPrescriptionSection.focused,true);
- assert.equal(n.medicationApaBlock.hidden,false);assert.equal(c.getConfirmedMedicationVigilanceClasses()[0].id,'bradycardisants');
- check('statines');assert.equal(n.medicationApaClassContent.querySelector('details').open,true);
- n.papMedicationClassesToggle.fire('click');n.papMedicationReturnPrescription.fire('click');
+ check('statines');n.papMedicationClassesToggle.fire('click');assert.equal(back.hidden,false);
+ back.fire('click');assert.equal(back.hidden,true);
+ assert.equal(link.scrolled,true);assert.equal(link.focused,true);
  assert.equal(n.medicationApaBlock.hidden,true);assert.equal(c.getConfirmedMedicationVigilanceClasses().length,2);
+ link.fire('click');assert.equal(back.hidden,false);
+ edit('');check('bradycardisants',false);check('statines',false);
+ assert.equal(n.papMedicationPrescriptionReminder.hidden,true);assert.equal(back.hidden,false);
+ back.fire('click');assert.equal(back.hidden,true);
+ assert.equal(n.papPrescriptionSection.scrolled,true);assert.equal(n.papPrescriptionSection.focused,true);
+ edit('Apixaban');link.fire('click');assert.equal(back.hidden,false);
+ n.traitementsActuels.value='';c.papResetMedicationPanelAfterReset();assert.equal(back.hidden,true);
 });
 test('Analyse et numérotation dépendent du projet OU de l’analyse conservée, indépendantes du mode',()=>{
  const {nodes:n,c}=fixture();
@@ -105,6 +112,21 @@ test('Structure, saisie unique, aides autonomes et raccordement au reset réel',
  for(const id of ['objectiveEngagementContextV2','clinicalObjectiveGuidanceV2','clinicalCognitiveObjectiveDiscussionV2'])assert.ok(at(id)>at('papObjectiveRetainedTitle'),id);
  assert.match(html,/id="papObjectiveFunctionalLevel"[^>]+hidden/);
  assert.match(html,/id="papMedicationPrescriptionReminder" hidden/);
+ assert.match(html,/id="papMedicationReturnPrescription"[^>]+hidden/);
  assert.match(html,/projectForFunctionalVisibility.addEventListener\("input", updatePapObjectiveFunctionalVisibility\)/);
  assert.match(fs.readFileSync(path.join(root,'medecin/generateur-crc/reset.js'),'utf8'),/papResetMedicationPanelAfterReset\(\);/);
+});
+
+test('P19 R3 : message en ligne après le titre, visible uniquement sans classe principale',()=>{
+ const {nodes:n,c,edit,check}=fixture();
+ assert.match(html,/<strong>Classes à confirmer par le médecin :<\/strong>\s*<span id="papMedicationNoDetection" hidden>Aucune classe médicamenteuse repérée automatiquement\. Le médecin peut cocher manuellement une classe pertinente ci-dessous\.<\/span>/);
+ assert.equal(n.papMedicationNoDetection.hidden,false);
+ assert.doesNotMatch(n.medicationApaClassContent.markup,/Aucune classe médicamenteuse repérée automatiquement/);
+ edit('Metformine');assert.equal(n.papMedicationNoDetection.hidden,false);
+ edit('Bisoprolol');assert.equal(n.papMedicationNoDetection.hidden,true);
+ check('bradycardisants');edit('');assert.equal(n.papMedicationNoDetection.hidden,true);
+ check('bradycardisants',false);assert.equal(n.papMedicationNoDetection.hidden,false);
+ c.window.MEDICATION_VIGILANCE_REGISTRY=[];c.updateMedicationApaPanel();
+ assert.equal(n.papMedicationNoDetection.hidden,true);
+ assert.match(n.medicationApaClassContent.markup,/Registre de classes médicamenteuses non disponible/);
 });

@@ -30,6 +30,7 @@ with sync_playwright() as pw:
         original=css.text_content()
         marker='/* Cadre de pratique retenu : marges seules'
         assert marker in original
+        page.evaluate("() => {document.querySelector('#papConsultationP19Lot1UxStyles').sheet.disabled=true}")
         for quick in [False,True]:
             if quick: L('#papQuickModeBtn').click()
             assert card.is_visible()

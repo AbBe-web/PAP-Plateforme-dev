@@ -16,7 +16,7 @@ test('Compacité consultation : sept ajustements locaux, aucune règle de masqua
  /\.pap-objectives-level\s*\{margin-top:6px\}/
  ])assert.match(css,r);
  assert.doesNotMatch(css,/\b(?:display|visibility|font-size|width|height|grid-template-columns|column-gap)\s*:/);
- assert.match(html,/id="traitementsActuels"\s+rows="5"\s+style="width:100%; resize:vertical;"/);
+ assert.match(html,/id="traitementsActuels"\s+rows="2"\s+style="width:100%; resize:vertical;"/);
 });
 test('Les champs cliniques et les identifiants de bascule restent présents et uniques',()=>{
  const pathologies=html.slice(html.indexOf('<div class="pathologies-grid">'),html.indexOf('id="clinicalCognitiveSafetyV2"'));

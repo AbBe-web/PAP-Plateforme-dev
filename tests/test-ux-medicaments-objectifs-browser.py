@@ -6,7 +6,7 @@ import re, os
 root=Path(__file__).resolve().parents[1]
 p=root/'medecin/generateur-crc/index.html'
 html=p.read_text()
-html=re.sub(r'<script src="([^"]+)"></script>',lambda m:'' if m[1].startswith('https://') else '<script>'+(p.parent/m[1]).read_text()+'</script>', html)
+html=re.sub(r'<script src="([^"]+)"></script>',lambda m:'' if m[1].startswith('https://') else '<script>'+(p.parent/m[1].split('?',1)[0]).read_text()+'</script>', html)
 html=re.sub(r'<link[^>]*href="../../css/style-global.css"[^>]*>',lambda m:'<style>'+(root/'css/style-global.css').read_text()+'</style>',html)
 
 with sync_playwright() as pw:
@@ -28,17 +28,19 @@ with sync_playwright() as pw:
         level=L('papObjectiveFunctionalLevel')
         title=L('papObjectiveRetainedTitle')
         assert panel.is_hidden() and toggle.is_visible() and rem.is_hidden()
-        toggle.click();assert panel.is_visible() and panel.locator('details').evaluate('e=>e.open')
-        panel.locator('details summary').click();assert not panel.locator('details').evaluate('e=>e.open')
+        back=L('papMedicationReturnPrescription')
+        assert back.is_hidden()
+        toggle.click();assert panel.is_visible() and row('statines').is_visible() and back.is_hidden()
+        assert panel.locator('details').count()==0
         toggle.click();assert panel.is_hidden()
-        toggle.click();assert panel.locator('details').evaluate('e=>e.open')
+        toggle.click();assert row('statines').is_visible() and back.is_hidden()
         toggle.click();assert panel.is_hidden()
         assert level.is_hidden() and title.inner_text().strip()=='2 — Objectifs retenus'
         assert L('traitementsActuels').evaluate('(e)=>Boolean(e.compareDocumentPosition(document.getElementById("papMedicationClassesPanel")) & Node.DOCUMENT_POSITION_FOLLOWING)')
         L('traitementsActuels').fill('Metformine 850 mg')
         assert panel.is_hidden() and rem.is_hidden()
         L('traitementsActuels').fill('Bisoprolol 2,5 mg')
-        assert panel.is_visible() and rem.is_visible()
+        assert panel.is_visible() and rem.is_visible() and back.is_hidden()
         assert not row('bradycardisants').is_checked()
         assert 'À confirmer' in summary.inner_text()
         assert page.evaluate('getConfirmedMedicationVigilanceClasses().length')==0
@@ -46,16 +48,16 @@ with sync_playwright() as pw:
         assert 'Confirmées' in summary.inner_text()
         toggle.click();assert panel.is_hidden() and summary.is_visible() and rem.is_visible()
         L('papMedicationPrescriptionLink').click();assert panel.is_visible()
-        assert panel.locator('details').evaluate('e=>e.open')
+        assert row('statines').is_visible() and back.is_visible()
         assert L('papMedicationClassesPanel').evaluate('e=>getComputedStyle(e).borderTopWidth')=='1px'
         assert panel.evaluate('e=>getComputedStyle(e).borderLeftWidth')=='0px'
         L('papDirectModeBtn').click()
         mode_row=L('papDirectModeNotice').locator('.pap-consultation-mode-toggle')
         assert abs(rem.bounding_box()['y']-(mode_row.bounding_box()['y']+mode_row.bounding_box()['height'])-float(mode_row.evaluate('e=>parseFloat(getComputedStyle(e).marginTop)')))<2
         L('papMedicationPrescriptionLink').click()
-        assert panel.locator('details').evaluate('e=>e.open')
+        assert row('statines').is_visible() and back.is_visible()
         L('papMedicationReturnPrescription').click()
-        assert L('papPrescriptionSection').evaluate('e=>e===document.activeElement')
+        assert L('papMedicationPrescriptionLink').evaluate('e=>e===document.activeElement') and back.is_hidden()
         assert row('bradycardisants').is_checked()
         L('papFullModeBtn').click()
         L('traitementsActuels').fill('')
@@ -64,8 +66,6 @@ with sync_playwright() as pw:
         assert rem.is_visible() and toggle.is_visible()
         L('papFullModeBtn').click()
         row('bradycardisants').uncheck();assert rem.is_hidden()
-        if not panel.locator('details').evaluate('e=>e.open'):
-            panel.locator('details summary').click()
         row('statines').check()
         assert rem.is_visible()
         L('medication_vigilance_autre').check()
@@ -95,7 +95,7 @@ with sync_playwright() as pw:
                 assert box['x']>=-1 and box['x']+box['width']<=width+1,(width,box)
         L('resetConsultationBtnTop').click()
         L('confirmResetBtn').click()
-        assert panel.is_hidden() and rem.is_hidden() and level.is_hidden()
+        assert panel.is_hidden() and rem.is_hidden() and level.is_hidden() and back.is_hidden()
         assert title.inner_text().strip()=='2 — Objectifs retenus'
         assert page.evaluate('getConfirmedMedicationVigilanceClasses().length')==0
         assert not errors,errors

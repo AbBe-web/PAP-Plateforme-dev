@@ -1,0 +1,87 @@
+// Recette navigateur P19 limitations : serveur local Node et Playwright.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const url=process.env.PAP_TEST_URL||'http://127.0.0.1:8777/medecin/generateur-crc/';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
+try {
+ for(const width of [1100,686,390,320]){
+  const page=await browser.newPage({viewport:{width,height:1000},serviceWorkers:'block'});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.route('**/*',r=>r.request().url().startsWith(new URL(url).origin)?r.continue():r.abort());
+  await page.goto(url,{waitUntil:'load'});
+  const L=s=>page.locator(s);
+  const t=L('#papFunctionalTable'),g=L('#functionalGroupLocomotor'),body=L('#papFunctionalBodyLocomotor');
+  const action=level=>g.locator('[data-pap-functional-group-action="'+level+'"]');
+  const radio=(dim,level)=>g.locator('input[data-functional-dimension="'+dim+'"][value="'+level+'"]');
+  await L('#toggleApaLimitationsPanel').click();
+  assert.ok(await t.isVisible());assert.ok(await body.isHidden());
+  const subhead=t.locator('.pap-functional-subhead');assert.equal(await subhead.count(),1);assert.ok(await subhead.isHidden());
+  assert.equal(await t.locator('input[data-functional-limitation-radio]').count(),52);
+  await action('none').click();assert.equal(await g.locator('input[data-functional-limitation-radio][value=none]:checked').count(),5);
+  assert.equal(await action('none').getAttribute('aria-pressed'),'true');
+  await action('moderate').click();assert.ok(await body.isHidden());assert.equal(await action('moderate').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>buildActivityConsiderationsFromDOM().functionalGroupRatings.locomotor),'moderate');
+  await action('moderate').click();assert.ok(await body.isHidden());assert.equal(await action('moderate').getAttribute('aria-pressed'),'false');
+  await g.locator('.pap-functional-group-toggle').click();assert.ok(await body.isVisible());assert.ok(await body.locator('.body-map-wrapper').isVisible());
+  assert.ok(await subhead.isVisible());assert.deepEqual(await subhead.locator('span').allTextContents(),['Qualification fonctionnelle','Aucune','Minime','Modérée','Sévère']);
+  await action('severe').click();assert.ok(await body.isVisible());assert.equal(await action('severe').getAttribute('aria-pressed'),'true');
+  assert.equal(await g.locator('input[data-functional-limitation-radio][value=none]:checked').count(),5);
+  await radio('walking','moderate').check();assert.match(await g.locator('.apa-functional-group-status').innerText(),/Appréciation médicale nécessaire/);
+  page.once('dialog',d=>d.dismiss());await action('none').click();assert.ok(await radio('walking','moderate').isChecked());assert.equal(await action('severe').getAttribute('aria-pressed'),'true');
+  await radio('walking','moderate').click();assert.equal(await g.locator('input[data-functional-dimension=walking]:checked').count(),0);
+  await radio('walking','moderate').check();
+  const walk=g.locator('[data-functional-dimension-row][data-functional-dimension=walking]');
+  await walk.locator('[data-pap-functional-help]').click();
+  const aid=walk.locator('.apa-functional-dimension-content');
+  assert.ok(await aid.isVisible());assert.ok(await aid.locator('#functionalWalkingTM6Aid').isVisible());
+  await aid.locator('.pap-functional-reference').first().click();
+  assert.ok(await aid.isHidden());assert.equal(await walk.locator('[data-pap-functional-help]').getAttribute('aria-expanded'),'false');
+  assert.ok(await radio('walking','moderate').isChecked());
+  await walk.locator('[data-pap-functional-help]').click();
+  const boxes=await t.evaluate(e=>{
+    const rect=n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom}};
+    return {table:rect(e),help:rect(e.querySelector('#functional_limitation_locomotor_walking_help')),row:rect(e.querySelector('[data-functional-dimension-row][data-functional-dimension=walking] .pap-functional-detail-row')),name:rect(e.querySelector('[data-functional-dimension-row][data-functional-dimension=walking] .pap-functional-name')),headers:[...e.querySelectorAll('.pap-functional-head:not(.pap-functional-subhead) span')].map(rect),subheaders:[...e.querySelectorAll('.pap-functional-subhead span')].map(rect),cells:[...e.querySelectorAll('[data-functional-dimension-row][data-functional-dimension=walking] .pap-functional-cell')].map(rect)};
+  });
+  assert.ok(boxes.table.left>=-1&&boxes.table.right<=width+1,JSON.stringify(boxes));
+  assert.ok(boxes.help.top>=boxes.row.bottom+1&&boxes.help.left>=boxes.row.left+5&&boxes.help.right<=boxes.table.right+1);
+  for(let i=0;i<4;i++){for(const header of [boxes.headers,boxes.subheaders]){const a=header[i+1],b=boxes.cells[i];assert.ok(Math.abs((a.left+a.right-b.left-b.right)/2)<3);}}
+  assert.ok(await walk.locator('.pap-functional-name').evaluate(e=>parseFloat(getComputedStyle(e).paddingLeft)>=12));
+  await walk.locator('[data-functional-clear]').click();
+  assert.equal(await walk.locator('input:checked').count(),0);
+  assert.equal(await action('none').getAttribute('aria-pressed'),'false');assert.equal(await action('severe').getAttribute('aria-pressed'),'true');
+  assert.equal(await L('input[name=functional_profile]:checked').count(),0);
+  await L('#functionalGroupPain input[value=severe]').check();
+  assert.equal(await L('#functionalGroupPain input:checked').count(),1);
+  const painTitle=L('#functionalGroupPain .pap-functional-pain-title'),painAid=L('#functional_limitation_pain_pain_help');
+  assert.ok(await painAid.isHidden());
+  await painTitle.click();assert.equal(await painTitle.getAttribute('aria-expanded'),'true');assert.ok(await painAid.isVisible());assert.ok(await aid.isHidden());assert.ok(await L('#functionalGroupPain input[value=severe]').isChecked());
+  await painTitle.click();assert.equal(await painTitle.getAttribute('aria-expanded'),'false');assert.ok(await painAid.isHidden());
+  await painTitle.click();await painAid.locator('.pap-functional-reference').first().click();
+  assert.ok(await painAid.isHidden());assert.equal(await painTitle.getAttribute('aria-expanded'),'false');
+  assert.ok(await L('#functionalGroupPain input[value=severe]').isChecked());
+  await L('#functionalGroupPain input[value=severe]').click();assert.equal(await L('#functionalGroupPain input:checked').count(),0);
+  assert.ok(await L('#functionalGroupPain .pap-functional-group-row').isVisible());
+  const profile=L('#functionalProfileBlock'),profilePanel=L('#functionalProfileInfoPanel'),profileToggle=L('#functionalProfileInfoToggle');
+  await profile.locator('input[value=severe]').check();
+  await profileToggle.click();assert.ok(await profilePanel.isVisible());
+  await profilePanel.locator('span').last().click();assert.ok(await profilePanel.isHidden());assert.equal(await profileToggle.getAttribute('aria-expanded'),'false');
+  assert.ok(await profile.locator('input[value=severe]').isChecked());
+  const layout=await profile.evaluate(e=>{const r=s=>e.querySelector(s).getBoundingClientRect();return {severe:r('input[value=severe]').top,clear:r('#clearFunctionalProfile').top,first:r('input[value=none]').top};});
+  assert.ok(Math.abs(layout.severe-layout.clear)<8);if(width>=686)assert.ok(Math.abs(layout.first-layout.clear)<8);
+  await L('#clearFunctionalProfile').click();assert.equal(await profile.locator('input:checked').count(),0);
+  const adaptations=L('#apa_exercise_adaptations');
+  await adaptations.fill('');const initial=await adaptations.evaluate(e=>e.getBoundingClientRect().height);
+  assert.ok(initial>=40&&initial<=65,initial);
+  await adaptations.fill('Ligne 1\nLigne 2\nLigne 3\nLigne 4\nLigne 5');
+  assert.ok(await adaptations.evaluate(e=>e.getBoundingClientRect().height)>initial+15);
+  await adaptations.fill('');assert.ok(Math.abs(await adaptations.evaluate(e=>e.getBoundingClientRect().height)-initial)<2);
+  await L('#resetConsultationBtnTop').click();await L('#confirmResetBtn').click();
+  await L('#toggleApaLimitationsPanel').click();
+  assert.ok(await body.isHidden());assert.equal(await t.locator('input:checked').count(),0);
+  assert.equal(await action('none').getAttribute('aria-pressed'),'false');assert.equal(await action('severe').getAttribute('aria-pressed'),'false');
+  assert.deepEqual(await page.evaluate(()=>buildActivityConsiderationsFromDOM().functionalGroupRatings),{locomotor:null,cerebral:null,sensory:null});
+  assert.deepEqual(errors,[]);
+  console.log('OK navigateur',width);await page.close();
+ }
+}finally{await browser.close()}
