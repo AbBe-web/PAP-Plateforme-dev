@@ -1,0 +1,413 @@
+'use strict';
+// R2b : reprise intégrale des scénarios R1b ; chargement du module commun dans le même ordre que le HTML.
+// Tests des scripts originaux dans un faux DOM minimal ; ce n'est pas une recette navigateur.
+// Les anomalies connues sont caractérisées séparément, sans imposer leur maintien.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{test}=require('node:test');
+const root=process.env.PAP_ROOT||path.resolve(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
+const patient=read('patient/auto-evaluation/index.html');
+const print=read('patient/auto-evaluation/print.html');
+const medical=read('medecin/generateur-crc/index.html');
+const engagement=read('core/engagement/engagement-rules.js');
+const commonScript='../../core/activity-assessment/questionnaire-rules.js';
+const commonTag='<script src="'+commonScript+'"></script>';
+assert.ok(patient.includes(commonTag),'module partagé chargé');
+assert.ok(patient.indexOf(commonTag)<patient.indexOf('<script>'),'module chargé avant le script principal');
+const common=read('core/activity-assessment/questionnaire-rules.js');
+function between(t,a,b){const i=t.indexOf(a),j=t.indexOf(b,i);assert.ok(i>=0&&j>i,a);return t.slice(i,j)}
+const plain=x=>JSON.parse(JSON.stringify(x));
+function fixture(patientSource=patient,initialStorage=[]){
+ const cache=new Map(),storage=new Map(initialStorage),handlers={},app={};
+ const el=id=>cache.get(id)||null;
+ Object.defineProperty(app,'innerHTML',{get(){return this.html||''},set(v){this.html=v;cache.clear();
+  for(const m of v.matchAll(/<(?:input|button|div|textarea)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
+   cache.set(m[1],{value:m[0].match(/\bvalue="([^"]*)"/)?.[1]??'',disabled:/\bdisabled\b/.test(m[0]),style:{},tag:m[0]});
+  }
+ }});
+ const document={getElementById:id=>id==='app'?app:el(id),querySelector:s=>el(s.replace(/^#/,''))};
+ const c=vm.createContext({document,sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},window:{addEventListener:(k,f)=>handlers[k]=f},console,location:{reload(){}},setTimeout(){},alert(){}});
+ vm.runInContext(engagement,c);
+ if(patientSource.includes(commonTag)) vm.runInContext(common,c);
+ const main=patientSource.match(/<script>\s*const app\s*=([\s\S]*?)<\/script>/);
+ assert.ok(main,'Script patient identifiable');vm.runInContext('const app ='+main[1],c);
+ const run=code=>vm.runInContext(code,c),state=()=>run('state');
+ const click=label=>{const m=[...app.innerHTML.matchAll(/<button\b([^>]*)>([^<]*)<\/button>/g)].find(m=>m[2].trim()===label);assert.ok(m,'Bouton '+label);const id=m[1].match(/\bid="([^"]+)"/)?.[1];assert.ok(id?!el(id).disabled:!(/\bdisabled\b/.test(m[1])),'bouton désactivé '+label);const code=m[1].match(/onclick="([^"]*)"/)?.[1];assert.ok(code,label);run(code)};
+ const input=(id,value)=>{const n=el(id);assert.ok(n,id);n.value=String(value);n.nextElementSibling=el(id.replace('_range','_value'));const code=n.tag.match(/oninput="([^"]*)"/)?.[1];assert.ok(code,id);c.__input=n;run('(function(){'+code+'}).call(__input)')};
+ return {run,state,click,input,app,el,storage,handlers};
+}
+const parts=[
+ {key:'wi',q:'GPAQ-Q1',detail:'GPAQ-Q2',d:2,h:0,m:30,w:8},
+ {key:'wm',q:'GPAQ-Q4',detail:'GPAQ-Q5',d:3,h:0,m:20,w:4},
+ {key:'tr',q:'GPAQ-Q7',detail:'GPAQ-Q8',d:5,h:0,m:30,w:4},
+ {key:'li',q:'GPAQ-Q10',detail:'GPAQ-Q11',d:2,h:0,m:20,w:8},
+ {key:'lm',q:'GPAQ-Q13',detail:'GPAQ-Q14',d:2,h:0,m:15,w:4}
+];
+function at(x,id){assert.equal(x.state().navStack.at(-1),id)}
+function gpaqFlow(mask,makeFixture=fixture){
+ const x=makeFixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');
+ let expected=0;
+ parts.forEach((p,i)=>{
+  if(i===2){at(x,'GPAQ-INTRO-TRANSPORT');x.click('Continuer')}
+  at(x,p.q);const yes=Boolean(mask&(1<<i));x.click(yes?'Oui':'Non');assert.equal(x.state().gpaq[p.key],+yes);
+  if(yes){at(x,p.detail);let n=i+1;assert.equal(x.el('c'+n).disabled,true);x.input('d'+n,p.d);assert.equal(x.el('c'+n).disabled,true);x.input('h'+n,p.h);x.input('m'+n,p.m);assert.equal(x.el('c'+n).disabled,false);expected+=p.d*(60*p.h+p.m)*p.w;x.click('Continuer')}
+  else assert.equal(x.state().gpaq[p.key+'_d'],undefined);
+ });
+ at(x,'GPAQ-INTRO-SED');x.click('Continuer');at(x,'GPAQ-Q16');
+ assert.equal(x.el('c6').disabled,true);x.input('h6',7);x.input('m6',30);x.click('Terminer');at(x,'GPAQ-STEPS');
+ assert.equal(x.state().result.met,expected);
+ assert.equal(x.state().result.niveau,expected>=3000?'très_actif':expected>=600?'moyennement_actif':'insuffisamment_actif');
+ return x;
+}
+const aLabels=['Jamais','1–2 fois / semaine','≥ 3 fois / semaine'];
+const bLabels=['Jamais','1–2 fois / semaine','3–4 fois / semaine','≥ 5 fois / semaine'];
+for(let a=0;a<3;a++)for(let b=0;b<4;b++) test('Marshall parcours '+a+'/'+b,()=>{
+ const x=fixture();x.run("start('marshall')");at(x,'MAR-Q1');x.click(aLabels[a]);at(x,'MAR-Q2');x.click(bLabels[b]);at(x,'MAR-STEPS');
+ const score=[0,2,4][a]+[0,1,2,4][b];
+ assert.equal(x.state().result.marshall_score,score);assert.equal(x.state().result.niveau,score>=4?'suffisamment_actif':'insuffisamment_actif');
+ const j=plain(x.run('buildExportJSON()'));assert.equal(j.meta.questionnaire,'Marshall');assert.equal(j.questionnaires.marshall.q1,[0,2,4][a]);assert.equal(j.questionnaires.marshall.q2,[0,1,2,4][b]);assert.equal(j.resultats.niveau_activite,x.state().result.niveau);assert.equal(j.resultats.met_minutes_semaine,null);
+});
+for(let mask=0;mask<32;mask++)test('GPAQ parcours conditionnel '+mask.toString(2).padStart(5,'0'),()=>gpaqFlow(mask));
+for(const [n,input,met,level] of [
+ ['596',{lm:1,lm_d:1,lm_h:2,lm_m:29},596,'insuffisamment_actif'],
+ ['600',{lm:1,lm_d:5,lm_m:30},600,'moyennement_actif'],
+ ['2996',{wm:1,wm_d:7,wm_h:1,wm_m:47},2996,'moyennement_actif'],
+ ['3000',{li:1,li_d:5,li_h:1,li_m:15},3000,'très_actif'],
+ ['3004',{li:1,li_d:5,li_h:1,li_m:14,lm:1,lm_d:1,lm_m:11},3004,'très_actif']
+])test('GPAQ seuil '+n,()=>{let x=fixture();x.run("start('gpaq')");Object.assign(x.state().gpaq,{wi:0,wm:0,tr:0,li:0,lm:0},input);x.run("gpaqQ16()");x.input("h6",0);x.click("Terminer");assert.equal(x.state().result.met,met);assert.equal(x.state().result.niveau,level)});
+const stages=[
+ ['active plus 6 mois',{actif_depuis:'oui'},'consolidation',true],
+ ['active moins 6 mois',{actif_depuis:'non'},'action',true],
+ ['active incomplet',{},null,true],
+ ['augmentation engagée',{augmentation_deja_engagee:'oui'},'préparation',false],
+ ['30 jours oui',{augmentation_deja_engagee:'non',ap_envisagee:'oui'},'préparation',false],
+ ['6 mois oui',{augmentation_deja_engagee:'non',ap_envisagee:'non',ap_6_mois:'oui'},'intention',false],
+ ['6 mois non',{augmentation_deja_engagee:'non',ap_envisagee:'non',ap_6_mois:'non'},'indétermination',false],
+ ['6 mois absent',{ap_envisagee:'non'},null,false],
+ ['inactif incomplet',{},null,false]
+];
+for(const tool of ['marshall','gpaq'])for(const [name,answers,expected,active] of stages)test(tool+' motivation '+name,()=>{
+ const x=fixture();x.run("start('"+tool+"')");Object.assign(x.state().result,{niveau:active?(tool==='gpaq'?'moyennement_actif':'suffisamment_actif'):'insuffisamment_actif'},answers);
+ x.run('updatePatientStageOfChange()');assert.equal(x.state().result.stade,expected);assert.equal(x.run('buildExportJSON().motivation.stade'),expected);
+ // Comparaison à l'adaptateur médecin original (pas de réimplémentation du calcul).
+ const level=active?(tool==='gpaq'?'moyennement_actif':'actif'):'inactif';
+ const fields={niveau_actuel:level,questionnaire:tool==='gpaq'?'GPAQ':'Marshall',actif_depuis:answers.actif_depuis==='oui'?'plus_6_mois':answers.actif_depuis==='non'?'moins_6_mois':null,...answers};
+ fields.actif_depuis=answers.actif_depuis==='oui'?'plus_6_mois':answers.actif_depuis==='non'?'moins_6_mois':null;
+ const c=vm.createContext({window:{},document:{querySelector:s=>{let key=s.match(/name="([^"]+)"/)?.[1];return fields[key]==null?null:{value:fields[key]}}}});
+ vm.runInContext(engagement,c);vm.runInContext(between(medical,'function getStadeMotivation()','function getStadeMotivationPatient'),c);assert.equal(c.getStadeMotivation(),expected);
+});
+function payload(data){
+ const c=vm.createContext({data});vm.runInContext(between(print,'let niveau = data.resultats.niveau_activite;','let qrData = LZString.compressToBase64'),c);
+ return plain(vm.runInContext('qrPayload',c));
+}
+test('JSON GPAQ exhaustif : domaines, unités, provenance, nulls, zéro et QR avant compression',()=>{
+ const x=gpaqFlow(31);Object.assign(x.state().result,{pas_mois:'0',importance:0,confiance:6,actif_depuis:'oui'});x.run('updatePatientStageOfChange()');
+ const j=plain(x.run('freezeExportJSON()'));
+ assert.equal(j.meta.format_version,'1.0');assert.equal(j.meta.questionnaire,'GPAQ');assert.equal(j.meta.donnees_enregistrees,false);
+ assert.deepEqual(j.questionnaires.gpaq,{travail:{intense:{oui_non:1,jours_par_semaine:'2',heures_par_jour:'0',minutes_par_jour:'30'},moderee:{oui_non:1,jours_par_semaine:'3',heures_par_jour:'0',minutes_par_jour:'20'}},deplacements:{oui_non:1,jours_par_semaine:'5',heures_par_jour:'0',minutes_par_jour:'30'},loisirs:{intense:{oui_non:1,jours_par_semaine:'2',heures_par_jour:'0',minutes_par_jour:'20'},moderee:{oui_non:1,jours_par_semaine:'2',heures_par_jour:'0',minutes_par_jour:'15'}},sedentarite:{heures_par_jour:'7',minutes_par_jour:'30'}});
+ assert.deepEqual(j.resultats,{met_minutes_semaine:1760,niveau_activite:'moyennement_actif',pas_moyens_jour_1_mois:'0'});assert.equal(j.motivation.importance_eva_0_10,0);
+ assert.deepEqual(JSON.parse(x.storage.get('preconsultation_final')),j);const qr=payload(j);assert.equal(qr.q,'GPAQ');assert.equal(qr.sd,'7:30');assert.equal(qr.m,1760);assert.equal(qr.p,'0');assert.equal(qr.i,0);
+});
+test('Marshall export : score nul, distingué de non renseigné pour durée assise JSON',()=>{
+ const x=fixture();x.run("start('marshall')");x.click('Jamais');x.click('Jamais');const j=plain(x.run('buildExportJSON()'));assert.equal(j.questionnaires.marshall.q1,0);assert.equal(j.questionnaires.marshall.sedentarite.heures_par_jour,null);
+ x.state().marshall.sed_h='0';x.state().marshall.sed_m='0';const z=plain(x.run('buildExportJSON()'));assert.equal(z.questionnaires.marshall.sedentarite.heures_par_jour,'0');assert.equal(payload(z).sd,'0:0');assert.equal(payload(z).n,'inactif');
+});
+test('Retour Marshall puis autre réponse et nouveau calcul',()=>{let x=fixture();x.run("start('marshall')");x.click(aLabels[2]);x.click(bLabels[0]);assert.equal(x.state().result.marshall_score,4);x.click('Retour');at(x,'MAR-Q2');x.click(bLabels[3]);assert.equal(x.state().result.marshall_score,8)});
+test('Démarrage d’un nouveau questionnaire : réponses AP précédentes réinitialisées',()=>{let x=gpaqFlow(31);x.run("start('marshall')");assert.deepEqual(plain(x.state().gpaq),{});assert.deepEqual(plain(x.state().result),{});at(x,'MAR-Q1')});
+test('R2c : GPAQ retour Oui → Non, anciennes durées supprimées',()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');x.click('Oui');x.input('d1',3);x.input('h1',1);x.click('Continuer');x.click('Retour');at(x,'GPAQ-Q2');x.click('Retour');at(x,'GPAQ-Q1');x.click('Non');at(x,'GPAQ-Q4');x.click('Non');x.click('Continuer');x.click('Non');x.click('Non');x.click('Non');x.click('Continuer');x.input('h6',7);x.click('Terminer');assert.equal(x.state().result.met,0);assert.equal(x.state().gpaq.wi,0);assert.equal(x.state().gpaq.wi_d,undefined);assert.equal(x.run('buildExportJSON().questionnaires.gpaq.travail.intense.jours_par_semaine'),null);
+});
+test('R2c : QR sans durée assise distinct du zéro explicite',()=>{const x=fixture();x.run("start('marshall')");x.click('Jamais');x.click('Jamais');const j=plain(x.run('buildExportJSON()'));assert.equal(payload(j).sd,null);assert.deepEqual(j.questionnaires.marshall.sedentarite,{heures_par_jour:null,minutes_par_jour:null});});
+
+// Réutilisation du banc P19 existant pour l'adaptateur médecin ; capteurs DOM simulés.
+// On remplace uniquement son faux parseur des durées par la fonction de production.
+function doctorFixture(){
+ const source=read('tests/test-import-p19-scope.cjs');
+ const c=vm.createContext({vm,assert,html:medical,console});
+ vm.runInContext(between(source,'function block(a,b)','const full=')+between(source,'function fixture(){',"test('P19/R2"),c);
+ const x=c.fixture();
+ vm.runInContext(between(medical,'function papSedAssisesValeur(raw)','function papSedAssisesSync()'),x.ctx);
+ return x;
+}
+test('Échange complet Marshall patient → fichier JSON médecin : classification, source, pas',()=>{
+ const p=fixture();p.run("start('marshall')");p.click(aLabels[2]);p.click(bLabels[0]);Object.assign(p.state().marshall,{sed_h:'8',sed_m:'0'});p.state().result.pas_mois='6500';
+ const j=plain(p.run('buildExportJSON()')),x=doctorFixture();x.ctx.initImportExport();x.node('importJSONFile').events.change({target:{files:[{text:JSON.stringify(j)}]}});x.flush();
+ assert.match(x.alerts[0],/^Données patient importées/);assert.equal(x.selector('input[name="questionnaire"][value="Marshall"]').checked,true);assert.equal(x.selector('input[name="niveau_actuel"][value="actif"]').checked,true);assert.equal(x.selector('input[name="nombre_pas"]').value,'6500');assert.equal(x.selector('input[name="heures_assises"]').value,'8');
+});
+test('Échange GPAQ patient → contenu QR avant compression → médecin, décompression simulée',()=>{
+ const p=gpaqFlow(31),j=plain(p.run('buildExportJSON()')),q=payload(j),x=doctorFixture();x.ctx.LZString.decompressFromBase64=()=>JSON.stringify(q);x.ctx.importPatientJSON('QR-simulé');x.flush();
+ assert.equal(x.selector('input[name="questionnaire"][value="GPAQ"]').checked,true);assert.equal(x.selector('input[name="niveau_actuel"][value="moyennement_actif"]').checked,true);assert.equal(x.selector('input[name="heures_assises"]').value,'7.5');
+});
+test('R2c : durée assise GPAQ 7 h 30 conservée dans fichier JSON et QR',()=>{
+ const p=gpaqFlow(31),j=plain(p.run('buildExportJSON()')),x=doctorFixture();x.ctx.initImportExport();x.node('importJSONFile').events.change({target:{files:[{text:JSON.stringify(j)}]}});x.flush();
+ assert.equal(x.selector('input[name="heures_assises"]').value,'7.5');assert.equal(payload(j).sd,'7:30');
+});
+// Repère PAP validé : >=7 h ; aucune inférence si durée absente.
+for(const [raw,expected,h,m] of [
+ [null,null,null,null],["0:0","non_sedentaire",0,0],
+ ["6:45","non_sedentaire",6,45],["6:59","non_sedentaire",6,59],
+ ["7:0","sedentaire",7,0],["7:15","sedentaire",7,15],
+ ["13:20","sedentaire",13,20],[">12","sedentaire",">12",null]
+])test("R2c : seuil assis commun saisie/JSON/QR "+String(raw),()=>{
+ const arr=[{checked:false},{checked:false},{checked:false}];
+ const doc={querySelector:s=>s.includes('value="sedentaire"')?arr[0]:arr[1]};
+ const c=vm.createContext({heuresAssisesInput:{value:raw??""},sedentaireRadios:arr,document:doc});
+ vm.runInContext(between(medical,'function papSedAssisesValeur(raw)','function papSedAssisesSync()'),c);
+ vm.runInContext(between(medical,'function papSedAssisesStatut(heures)','function importPatientJSON(jsonText)'),c);
+ vm.runInContext(between(medical,'function updateSedentariteAuto()','// 🎯 QUESTIONNAIRE'),c);
+ c.updateSedentariteAuto();
+ assert.equal(arr[0].checked,expected==="sedentaire");
+ assert.equal(arr[1].checked,expected==="non_sedentaire");
+ for(const format of ["JSON","QR"]){
+   const x=doctorFixture();
+   if(format==="JSON"){
+     const data={meta:{questionnaire:"Marshall"},questionnaires:{marshall:{sedentarite:{heures_par_jour:h,minutes_par_jour:m}}},resultats:{niveau_activite:"suffisamment_actif"}};
+     x.ctx.initImportExport();x.node("importJSONFile").events.change({target:{files:[{text:JSON.stringify(data)}]}});
+   }else{
+     x.ctx.LZString.decompressFromBase64=()=>JSON.stringify({q:"Marshall",n:"actif",sd:raw});x.ctx.importPatientJSON("QR-simulé");
+   }
+   x.flush();
+   assert.equal(x.selector('input[name="sedentaire"][value="sedentaire"]').checked,expected==="sedentaire",format);
+   assert.equal(x.selector('input[name="sedentaire"][value="non_sedentaire"]').checked,expected==="non_sedentaire",format);
+ }
+});
+for(const [classification,q,sed,hours,re] of [
+ [null,null,null,null,/n’a pas pu être précisément évalué/],
+ ['actif','Marshall','non_sedentaire','0',/actif au regard des recommandations actuelles \(questionnaire Marshall\), sans sédentarité/],
+ ['moyennement_actif','GPAQ','sedentaire','7.5',/moyennement actif \(questionnaire GPAQ\), et avec une sédentarité associée \(environ 7.5 heures/],
+ ['tres_actif','GPAQ','sedentaire','>12',/très actif \(questionnaire GPAQ\), et avec une sédentarité associée \(plus de 12 heures/],
+ ['inactif',null,'non_recherche',null,/insuffisamment actif au regard des recommandations actuelles, le statut de sédentarité n’ayant pas été recherché/]
+])test('CR évaluation AP : '+classification,()=>{
+ const c=vm.createContext({});vm.runInContext(between(medical,'function buildEvaluationAP(model)','function buildMotivation(model'),c);
+ assert.match(c.buildEvaluationAP({patient:{questionnaire:q,heures_assises:hours},evaluation:{classification,questionnaire_source:q,sedentarite:sed}}),re);
+});
+test('GPAQ validateur JavaScript : champ obligatoire, temps positif, avertissement durée inhabituelle',()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');x.click('Oui');
+ assert.equal(x.el('c1').disabled,true);x.input('d1',2);x.input('h1',0);x.input('m1',0);assert.equal(x.el('c1').disabled,true);
+ x.input('m1',10);assert.equal(x.el('c1').disabled,false);x.input('h1',19);assert.equal(x.el('g1').style.display,'block');x.input('h1',1);assert.equal(x.el('g1').style.display,'none');
+});
+test('R2c : jours et durées hors limites bloqués',()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');x.click('Oui');
+ x.input('d1',0);x.input('m1',10);assert.equal(x.el('c1').disabled,true);x.input('d1',8);assert.equal(x.el('c1').disabled,true);x.input('d1',1);x.input('m1',9);assert.equal(x.el('c1').disabled,true);x.input('m1',10);assert.equal(x.el('c1').disabled,false);
+});
+
+// Comparaison intégrale des parcours valides avec le fichier du commit attesté.
+// Git permet de conserver la référence même après les futures éditions du HTML.
+const originalPatient=require('node:child_process').execFileSync('git',[
+ 'show','b566b67ee8bf6e43531f962142fb26fa76716209:patient/auto-evaluation/index.html'
+],{cwd:root,encoding:'utf8'}).replace(/\r\n/g,'\n');
+const oldFixture=()=>fixture(originalPatient);
+function snapshot(x){
+ const state=plain(x.state());
+ const json=plain(x.run('buildExportJSON()'));
+ delete json.meta.date; // horodatage réel, pas une différence de contenu
+ const qr=payload(json);
+ return {state,html:x.app.innerHTML,json,qr};
+}
+function marshallFlow(make,a,b){
+ const x=make();x.run("start('marshall')");x.click(aLabels[a]);x.click(bLabels[b]);return x;
+}
+for(let a=0;a<3;a++)for(let b=0;b<4;b++)test('R2b parité complète Marshall '+a+'/'+b,()=>{
+ assert.deepEqual(snapshot(marshallFlow(fixture,a,b)),snapshot(marshallFlow(oldFixture,a,b)));
+});
+for(let mask=0;mask<32;mask++)test('R2b parité complète GPAQ '+mask.toString(2).padStart(5,'0'),()=>{
+ assert.deepEqual(snapshot(gpaqFlow(mask)),snapshot(gpaqFlow(mask,oldFixture)));
+});
+test('R2b : les handlers délèguent l’arithmétique, une seule source de calcul',()=>{
+ const mar=between(patient,'function finishMarshall(q2)','function stepsQuestion()');
+ const gpaq=between(patient,'function finishGPAQ()', '\n  \nrender(');
+ assert.match(mar,/PAPActivityQuestionnaires\.calculateMarshall\(/);
+ assert.match(gpaq,/PAPActivityQuestionnaires\.calculateGpaq\(/);
+ assert.doesNotMatch(mar,/score\s*>=|q1\s*\+/);
+ assert.doesNotMatch(gpaq,/MET\s*>=|\*\s*[48]|function minutes/);
+ assert.doesNotMatch(medical,/questionnaire-rules\.js|PAPActivityQuestionnaires/);
+});
+
+for(const [tool,h,m,expected,qr] of [
+ ["marshall",null,null,"",null],["marshall","","","",null],
+ ["marshall","0","0","0","0:0"],["marshall",undefined,"30","0.5","0:30"],
+ ["marshall","7","30","7.5","7:30"],["marshall","7.0","30.0","7.5","7:30"],["marshall","7.5",null,"7.5","7.5"],["gpaq","13","20",String(13+20/60),"13:20"]
+])test("R2c : JSON et QR assis "+tool+" "+String(h)+":"+String(m),()=>{
+ const p=tool==="gpaq"?gpaqFlow(0):fixture();
+ if(tool==="marshall"){p.run("start('marshall')");p.click(aLabels[0]);p.click(bLabels[0]);}
+ Object.assign(p.state()[tool],{sed_h:h,sed_m:m});
+ const j=plain(p.run("buildExportJSON()")),q=payload(j);
+ assert.equal(q.sd,qr);
+ for(const kind of ["JSON","QR"]){
+   const x=doctorFixture();
+   if(kind==="JSON"){x.ctx.initImportExport();x.node("importJSONFile").events.change({target:{files:[{text:JSON.stringify(j)}]}});}
+   else{x.ctx.LZString.decompressFromBase64=()=>JSON.stringify(q);x.ctx.importPatientJSON("QR-simulé");}
+   x.flush();
+   assert.equal(x.selector('input[name="heures_assises"]').value,expected);
+   if(expected==="") {
+     assert.equal(x.selector('input[name="sedentaire"][value="sedentaire"]').checked,false);
+     assert.equal(x.selector('input[name="sedentaire"][value="non_sedentaire"]').checked,false);
+   }
+ }
+});
+
+test("R2c : restitution imprimée/copier distingue absent, zéro et minutes seules",()=>{
+ const c=vm.createContext({});
+ vm.runInContext(between(print,'function patientSedDurationText(data)','function goBack()'),c);
+ const format=(h,m)=>c.patientSedDurationText({meta:{questionnaire:'Marshall'},questionnaires:{marshall:{sedentarite:{heures_par_jour:h,minutes_par_jour:m}},gpaq:{sedentarite:{heures_par_jour:12,minutes_par_jour:0}}}});
+ assert.equal(format(null,null),null);
+ assert.equal(format("",""),null);
+ assert.equal(format(0,0),'0 h 0 min / jour');
+ assert.equal(format(null,30),'0 h 30 min / jour');
+});
+test("R2d : retour, unité visible conservée puis effacée explicitement",()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');x.click('Oui');
+ x.input('d1',2);x.input('h1',1);x.input('m1',15);x.click('Continuer');x.click('Retour');
+ assert.equal(x.el('d1').value,'2');assert.equal(x.el('h1').value,'1');assert.equal(x.el('m1').value,'15');
+ assert.equal(x.el('c1').disabled,false);x.input('m1','');x.click('Continuer');
+ assert.equal(x.state().gpaq.wi_m,undefined);
+ assert.equal(x.state().gpaq.wi_h,'1');
+});
+test("R2c : bilan GPAQ affiche zéro MET explicitement",()=>{
+ const x=gpaqFlow(0);x.run("final()");
+ assert.match(x.app.innerHTML,/0 MET-min\/semaine/);
+});
+
+// R2d : contrôle de restauration au rendu, sans stockage ni mutation par la seule navigation.
+for(const [i,p] of parts.entries())test('R2d : détail '+p.key+' retrouvé, utilisable et modifiable',()=>{
+ const x=fixture();x.run("start('gpaq')");
+ x.run('goToScreen('+JSON.stringify(p.q)+')');x.click('Oui');
+ const n=i+1;
+ assert.equal(x.el('c'+n).disabled,true);
+ x.input('d'+n,2);x.input('h'+n,0);x.input('m'+n,30);x.click('Continuer');
+ const before=plain(x.state().gpaq);x.click('Retour');
+ assert.deepEqual(plain(x.state().gpaq),before);
+ assert.equal(x.el('d'+n).value,'2');assert.equal(x.el('h'+n).value,'0');assert.equal(x.el('m'+n).value,'30');
+ assert.equal(x.el('c'+n).disabled,false);
+ x.click('Continuer');assert.deepEqual(plain(x.state().gpaq),before);x.click('Retour');
+ x.input('m'+n,'');assert.equal(x.el('c'+n).disabled,true);
+ x.input('m'+n,45);x.click('Continuer');assert.equal(x.state().gpaq[p.key+'_m'],'45');
+ x.click('Retour');x.click('Retour');assert.match(x.app.innerHTML,/Réponse précédente : <strong>Oui/);
+ x.click('Non');x.click('Retour');assert.match(x.app.innerHTML,/Réponse précédente : <strong>Non/);
+ x.click('Oui');assert.equal(x.el('d'+n).value,'');assert.equal(x.el('m'+n).value,'');assert.equal(x.el('c'+n).disabled,true);
+});
+for(const [h,m,enabled,warn] of [['0','0',true,false],['','30',true,false],['19','',true,true],['','',false,false],['24','0',false,true]])test('R2d : sédentarité GPAQ '+h+':'+m,()=>{
+ const x=gpaqFlow(0);x.click('Retour');x.input('h6',h);x.input('m6',m);
+ x.click('Retour');x.click('Continuer');
+ assert.equal(x.el('h6').value,h);assert.equal(x.el('m6').value,m);assert.equal(x.el('c6').disabled,!enabled);
+ assert.equal(x.el('g6').style.display,warn?'block':'none');
+ if(enabled){x.click('Terminer');assert.equal(x.state().gpaq.sed_h,h||undefined);assert.equal(x.state().gpaq.sed_m,m||undefined);}
+});
+test('R2d : Marshall choix précédents, zéro et changement',()=>{
+ const x=fixture();x.run("start('marshall')");x.click('Jamais');x.click('Jamais');x.click('Retour');
+ assert.match(x.app.innerHTML,/Réponse précédente : <strong>Jamais/);x.click('Retour');
+ assert.match(x.app.innerHTML,/Réponse précédente : <strong>Jamais/);x.click('≥ 3 fois / semaine');
+ assert.match(x.app.innerHTML,/Réponse précédente : <strong>Jamais/);x.click('1–2 fois / semaine');
+ assert.equal(x.state().result.marshall_score,5);
+});
+for(const tool of ['marshall','gpaq'])test('R2d : '+tool+' EVA, raisons et contexte, aller-retour avant confirmation et export',()=>{
+ const x=fixture();x.run("start('"+tool+"')");
+ x.state().result.niveau='insuffisamment_actif';x.run('motivation()');x.click('Non');x.click('Non');x.click('Oui');
+ assert.equal(x.el('eva_importance_range').value,'5');assert.equal(x.state().result.importance,undefined);
+ x.input('eva_importance_range',0);x.click('Retour');assert.match(x.app.innerHTML,/Réponse précédente : <strong>Oui/);x.click('Oui');
+ assert.equal(x.el('eva_importance_range').value,'0');assert.equal(x.el('eva_importance_value').textContent,'0');
+ x.click('Continuer');const note='Texte "essai" <test>\nLigne 2';
+ x.input('eva_importance_comment',note);x.click('Retour');x.input('eva_importance_range',3);x.click('Continuer');
+ assert.equal(x.el('eva_importance_comment').value,note);x.click('Continuer');
+ x.input('eva_confiance_range',2);x.click('Retour');x.click('Continuer');assert.equal(x.el('eva_confiance_range').value,'2');
+ x.click('Continuer');x.input('eva_confiance_comment',note);x.click('Retour');x.click('Continuer');
+ assert.equal(x.el('eva_confiance_comment').value,note);x.input('eva_confiance_comment','');x.click('Continuer');
+ x.input('patient_engagement_difficulties',note);x.input('patient_engagement_helpers','Aide');x.click('Retour');x.click('Continuer');
+ assert.equal(x.el('patient_engagement_difficulties').value,note);assert.equal(x.el('patient_engagement_helpers').value,'Aide');
+ x.click('Terminer');x.click('Voir mon résumé');
+ const j=plain(x.run('buildExportJSON()'));
+ assert.equal(j.motivation.importance_eva_0_10,'3');assert.equal(j.motivation.confiance_eva_0_10,'2');
+ assert.equal(j.motivation.importance_commentaire,note);assert.equal(j.motivation.confiance_commentaire,'');
+ assert.equal(j.engagement.patient_difficulties,note);assert.equal(j.engagement.patient_helpers,'Aide');
+});
+test('R2d : texte activités et préférences restauré par propriété DOM, non injecté dans HTML',()=>{
+ const x=fixture();x.run("start('marshall')");
+ // Ces deux fonctions construisent des éléments DOM hors du périmètre du faux DOM.
+ // Leur interaction complète est couverte par le banc navigateur R2d.
+ x.run('renderPatientEngagementCompetition=()=>{};initPatientEngagementActivityAutocomplete=()=>{}');
+ const note='Activité "test" <essai>';
+ x.run('engagementActivities()');x.input('patient_activities_past',note);x.input('patient_activities_current','Marche');
+ x.input('patient_activity_experience_comment',note);x.input('patient_current_activity_experience_comment','Expérience');
+ x.click('Continuer');x.input('patient_preferred_activities',note);x.click('Retour');
+ assert.equal(x.el('patient_activities_past').value,note);assert.equal(x.el('patient_activities_current').value,'Marche');
+ assert.equal(x.el('patient_activity_experience_comment').value,note);assert.equal(x.el('patient_current_activity_experience_comment').value,'Expérience');
+ assert.ok(!x.app.innerHTML.includes(note));x.click('Continuer');assert.equal(x.el('patient_preferred_activities').value,note);
+ assert.ok(!x.app.innerHTML.includes(note));
+});
+
+// R2d-bis : reproduction de « Retour au questionnaire » de print.html, nouvel environnement JS
+// et même sessionStorage (comme le nouvel onglet). Aucun objet state ne survit.
+function finishForReload(x,variant=0){
+ x.run('renderPatientEngagementCompetition=()=>{};initPatientEngagementActivityAutocomplete=()=>{}');
+ x.click('Continuer');x.click('Continuer');x.click('Continuer');
+ if(x.state().result.niveau==='insuffisamment_actif'){
+  x.click(variant===1?'Oui':'Non');x.click(variant===2?'Oui':'Non');
+  if(variant!==2)x.click(variant===3?'Non':'Oui');
+ }else x.click(variant===1?'Non':'Oui');
+ x.input('eva_importance_range',0);x.click('Continuer');x.input('eva_importance_comment','Importance "test"\nLigne 2');
+ x.click('Continuer');x.input('eva_confiance_range',2);x.click('Continuer');x.input('eva_confiance_comment','Confiance test');
+ x.click('Continuer');x.input('patient_engagement_difficulties','Difficulté');x.input('patient_engagement_helpers','Aide');
+ x.click('Terminer');x.click('Voir mon résumé');
+}
+function refreshed(x,storage=x.storage){
+ const fresh=fixture(patient,[...storage]);fresh.handlers.load();return fresh;
+}
+function assertRestored(x,fresh){
+ const original=JSON.parse(x.storage.get('preconsultation_final'));
+ assert.deepEqual(JSON.parse(fresh.storage.get('preconsultation_final')),original,'le chargement ne doit pas écraser le bilan');
+ const rebuilt=plain(fresh.run('buildExportJSON()'));
+ delete rebuilt.meta.date;delete original.meta.date;
+ assert.deepEqual(rebuilt,original,'aller-retour JSON → état → JSON complet');
+ assert.deepEqual(plain(fresh.state().navStack),plain(x.state().navStack),'même chemin conditionnel');
+ assert.ok(fresh.state().progress.total>0);
+ assert.equal(fresh.state().progress.current,fresh.state().progress.total);
+ assert.equal(fresh.state().result.marshall_score??null,x.state().result.marshall_score??null);
+ assert.deepEqual(payload(rebuilt),payload(original));
+}
+for(let mask=0;mask<32;mask++)test('R2d-bis : bilan imprimé GPAQ → retour '+mask.toString(2).padStart(5,'0'),()=>{
+ const x=gpaqFlow(mask);x.state().result.pas_mois='6500';
+ finishForReload(x,mask%4);
+ const fresh=refreshed(x);
+ assertRestored(x,fresh);
+ // Sans nav_stack : le chemin doit rester éditable, sans réinventer de réponse.
+ const only=new Map([['preconsultation_final',x.storage.get('preconsultation_final')]]);
+ assertRestored(x,refreshed(x,only));
+});
+for(let a=0;a<3;a++)for(let b=0;b<4;b++)test('R2d-bis : bilan imprimé Marshall → retour '+a+'/'+b,()=>{
+ const x=marshallFlow(fixture,a,b);
+ if(a===0){x.state().marshall.sed_h='0';x.state().marshall.sed_m='0';}
+ if(a===1){x.state().marshall.sed_m='30';}
+ finishForReload(x,b);
+ assertRestored(x,refreshed(x));
+});
+test('R2d-bis : récupération d’un bilan ne crée pas de réponse manquante',()=>{
+ const x=gpaqFlow(0);finishForReload(x);
+ const j=JSON.parse(x.storage.get('preconsultation_final'));
+ j.questionnaires.gpaq.travail.intense.oui_non=null;
+ j.questionnaires.gpaq.sedentarite.heures_par_jour=null;
+ j.questionnaires.gpaq.sedentarite.minutes_par_jour=null;
+ j.motivation.importance_commentaire=null;
+ const storage=new Map([['preconsultation_final',JSON.stringify(j)],['nav_stack','["MAR-Q1","MAR-Q2"]']]);
+ const y=refreshed(x,storage);
+ assert.equal(y.state().gpaq.wi??null,null);assert.equal(y.state().gpaq.sed_h??null,null);
+ assert.equal(y.state().result.importance_comment??null,null);assert.equal(y.state().navStack[0],'GPAQ-INTRO');
+ assert.deepEqual(JSON.parse(y.storage.get('preconsultation_final')),j);
+});
+test('R2d-bis : retour réel rechargé puis modification du temps assis et des EVA',()=>{
+ const x=gpaqFlow(18);finishForReload(x,0);
+ const y=refreshed(x);y.run('renderPatientEngagementCompetition=()=>{};initPatientEngagementActivityAutocomplete=()=>{}');
+ for(let i=0;i<30 && y.state().navStack.at(-1)!=='GPAQ-Q16';i++)y.click('Retour');
+ at(y,'GPAQ-Q16');assert.equal(y.el('h6').value,'7');assert.equal(y.el('m6').value,'30');
+ assert.equal(y.el('c6').disabled,false);y.input('m6',45);y.click('Terminer');
+ y.click('Continuer');y.click('Continuer');y.click('Continuer');
+ // reprendre les choix précédents selon la branche réelle.
+ if(y.state().result.niveau==='insuffisamment_actif'){y.click('Non');y.click('Non');y.click('Oui');}
+ else y.click('Oui');
+ assert.equal(y.el('eva_importance_range').value,'0');y.input('eva_importance_range',3);y.click('Continuer');
+ assert.equal(y.el('eva_importance_comment').value,'Importance "test"\nLigne 2');y.click('Continuer');
+ assert.equal(y.el('eva_confiance_range').value,'2');y.click('Continuer');
+ assert.equal(y.el('eva_confiance_comment').value,'Confiance test');y.click('Continuer');
+ y.click('Terminer');y.click('Voir mon résumé');
+ const j=JSON.parse(y.storage.get('preconsultation_final'));
+ assert.equal(j.questionnaires.gpaq.sedentarite.minutes_par_jour,'45');assert.equal(j.motivation.importance_eva_0_10,'3');
+ assert.equal(j.motivation.confiance_commentaire,'Confiance test');assert.equal(j.resultats.met_minutes_semaine,x.state().result.met);
+});

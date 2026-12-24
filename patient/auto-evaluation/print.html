@@ -453,6 +453,17 @@ table th {
 <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
 <script>
   
+// Présentation de la durée déclarée : zéro explicite distinct de non renseigné.
+function patientSedDurationText(data){
+  const block = data.meta?.questionnaire === "GPAQ"
+    ? data.questionnaires?.gpaq?.sedentarite
+    : data.questionnaires?.marshall?.sedentarite;
+  const h = block?.heures_par_jour, m = block?.minutes_par_jour;
+  const hasH = h != null && String(h).trim() !== "";
+  const hasM = m != null && String(m).trim() !== "";
+  return hasH || hasM ? `${hasH ? h : 0} h ${hasM ? m : 0} min / jour` : null;
+}
+
 function goBack() {
   window.location.href = "index.html";
 }
@@ -548,19 +559,12 @@ ${data.resultats.pas_moyens_jour_1_mois
 
 ${(() => {
 
-const sedH =
-  data.questionnaires?.gpaq?.sedentarite?.heures_par_jour ??
-  data.questionnaires?.marshall?.sedentarite?.heures_par_jour;
-
-const sedM =
-  data.questionnaires?.gpaq?.sedentarite?.minutes_par_jour ??
-  data.questionnaires?.marshall?.sedentarite?.minutes_par_jour;
-
-if(!sedH && !sedM) return "";
+const sedText = patientSedDurationText(data);
+if(sedText === null) return "";
 
 return `<p class="synthese-line">
 <strong>Temps assis / couché (hors sommeil) :</strong>
-${sedH ?? 0} h ${sedM ?? 0} min / jour
+${sedText}
 </p>`;
 
 })()}
@@ -738,8 +742,7 @@ ${(
     </tr>
     <tr>
       <td>
-        ${(data.questionnaires.gpaq?.sedentarite?.heures_par_jour || 0)} h
-        ${(data.questionnaires.gpaq?.sedentarite?.minutes_par_jour || 0)} min / jour
+        ${patientSedDurationText(data) ?? "Non renseigné"}
       </td>
     </tr>
   </table>
@@ -813,15 +816,13 @@ let niveau = data.resultats.niveau_activite;
 if (niveau === "insuffisamment_actif") niveau = "inactif";
 if (niveau === "suffisamment_actif") niveau = "actif";
 
-const sedH =
-  data.questionnaires?.gpaq?.sedentarite?.heures_par_jour ??
-  data.questionnaires?.marshall?.sedentarite?.heures_par_jour ??
-  0;
-
-const sedM =
-  data.questionnaires?.gpaq?.sedentarite?.minutes_par_jour ??
-  data.questionnaires?.marshall?.sedentarite?.minutes_par_jour ??
-  0;
+const sedBlock = data.meta.questionnaire === "GPAQ"
+  ? data.questionnaires?.gpaq?.sedentarite
+  : data.questionnaires?.marshall?.sedentarite;
+const sedH = sedBlock?.heures_par_jour;
+const sedM = sedBlock?.minutes_par_jour;
+const sedHasH = sedH != null && String(sedH).trim() !== "";
+const sedHasM = sedM != null && String(sedM).trim() !== "";
 
 const MAX_COMMENT = 300;
 
@@ -850,7 +851,12 @@ q: data.meta.questionnaire,
 n: niveau,
 m: data.resultats.met_minutes_semaine,
 p: data.resultats.pas_moyens_jour_1_mois,
-sd: `${sedH}:${sedM}`,
+sd: sedHasH || sedHasM ? (
+  sedHasH && (!sedHasM || Number(sedM) === 0) &&
+    (sedH === ">12" || !Number.isInteger(Number(sedH)))
+      ? String(sedH)
+      : `${sedHasH ? String(Number(sedH)) : 0}:${sedHasM ? String(Number(sedM)) : 0}`
+) : null,
 
 // motivation — déterminants TTM transmis ; stade recalculé côté médecin
 aj: data.motivation.augmentation_deja_engagee || null,
@@ -1191,19 +1197,9 @@ output += "Nombre de pas moyen : ";
     output += " pas / jour\n";
   }
 
-  const sedH =
-    data?.questionnaires?.gpaq?.sedentarite?.heures_par_jour ??
-    data?.questionnaires?.marshall?.sedentarite?.heures_par_jour ??
-    null;
-
-  const sedM =
-    data?.questionnaires?.gpaq?.sedentarite?.minutes_par_jour ??
-    data?.questionnaires?.marshall?.sedentarite?.minutes_par_jour ??
-    null;
-
-  if (sedH !== null) {
-output += "Temps assis / couché       : ";
-    output += `${sedH ?? 0} h ${sedM ?? 0} min / jour\n`;
+  const sedText = patientSedDurationText(data);
+  if (sedText !== null) {
+    output += "Temps assis / couché       : " + sedText + "\n";
   }
 
   output += "\n";
@@ -1258,8 +1254,7 @@ output += "Stade motivationnel       : ";
 
     output += "\nSédentarité (hors sommeil)\n";
     output += "Temps assis / couché : " +
-      (g?.sedentarite?.heures_par_jour ?? 0) + " h " +
-      (g?.sedentarite?.minutes_par_jour ?? 0) + " min / jour\n";
+      (patientSedDurationText(data) ?? "Non renseigné") + "\n";
 
     output += "---------------------------------------------\n\n";
   }

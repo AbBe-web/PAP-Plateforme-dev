@@ -220,6 +220,7 @@ label:has(
 <div class="container" id="app"></div>
 
 <script src="../../core/engagement/engagement-rules.js"></script>
+<script src="../../core/activity-assessment/questionnaire-rules.js"></script>
 
 <script>
   
@@ -462,28 +463,57 @@ function safeBack(){
 /*************************************************
  * UX — UTILITAIRES (NON CLINIQUES)
  *************************************************/
+function restorePatientField(id, value){
+  const field = document.getElementById(id);
+  if (field) field.value = value ?? "";
+}
+
+// Le DOM est recréé à chaque écran : réafficher l'état avant de vérifier les boutons.
+function restoreGpaqDuration(key, n){
+  for (const [prefix,suffix] of [["d","_d"],["h","_h"],["m","_m"]]) {
+    restorePatientField(prefix+n, state.gpaq[key+suffix]);
+  }
+  checkRequiredDuration("c"+n,"#d"+n,"#h"+n,"#m"+n);
+  checkDurationGuard("#h"+n,"#m"+n,"g"+n);
+}
+
+// Les libellés proviennent exclusivement des réponses proposées dans l'écran.
+function previousPatientAnswer(value, labels){
+  if (value == null || !Object.hasOwn(labels, value)) return "";
+  return `<div class="back-info">Réponse précédente : <strong>${labels[value]}</strong></div>`;
+}
+
 function checkRequiredDuration(btnId, daySel, hSel, mSel){
   const btn = document.getElementById(btnId);
   if(!btn) return;
 
-  const d = document.querySelector(daySel)?.value;
-  const h = document.querySelector(hSel)?.value;
-  const m = document.querySelector(mSel)?.value;
-
-  const hasDay = d !== "";
-  const hasTime = (h !== "" && Number(h) > 0) || (m !== "" && Number(m) > 0);
-
-  btn.disabled = !(hasDay && hasTime);
+  const d = document.querySelector(daySel);
+  const h = document.querySelector(hSel);
+  const m = document.querySelector(mSel);
+  const badInput = [d,h,m].some(field => field?.validity?.badInput);
+  btn.disabled = badInput || !PAPActivityQuestionnaires.validGpaqDuration(d?.value,h?.value,m?.value);
 }
 
+function gpaqConfirmDuration(key,n,next){
+  const d = document.getElementById("d"+n);
+  const h = document.getElementById("h"+n);
+  const m = document.getElementById("m"+n);
+  if ([d,h,m].some(field => field?.validity?.badInput) ||
+      !PAPActivityQuestionnaires.validGpaqDuration(d?.value,h?.value,m?.value)) return;
+  for (const [suffix,field] of [["_d",d],["_h",h],["_m",m]]) {
+    if (field.value === "") delete state.gpaq[key+suffix];
+    else state.gpaq[key+suffix] = field.value;
+  }
+  next();
+}
 function checkRequiredTimeOnly(btnId, hSel, mSel){
   const btn = document.getElementById(btnId);
   if(!btn) return;
 
-  const h = document.querySelector(hSel)?.value;
-  const m = document.querySelector(mSel)?.value;
-
-  btn.disabled = (h === "" && m === "");
+  const h = document.querySelector(hSel);
+  const m = document.querySelector(mSel);
+  btn.disabled = [h,m].some(field => field?.validity?.badInput) ||
+    PAPActivityQuestionnaires.durationMinutes(h?.value,m?.value) === null;
 }
 function checkDurationGuard(hSel, mSel, guardId){
   const h = Number(document.querySelector(hSel)?.value || 0);
@@ -583,6 +613,7 @@ Au cours d’une semaine habituelle, combien de fois pratiquez-vous au moins 20 
 Exemples : jogging, port de charge lourde, aérobic ou cyclisme à allure rapide.
 </span>
 </p>
+${previousPatientAnswer(state.marshall.q1, {0:"Jamais",2:"1–2 fois / semaine",4:"≥ 3 fois / semaine"})}
 <button class="btn" onclick="state.marshall.q1=4; advanceProgress(1); marshallQ2()">≥ 3 fois / semaine</button>
 <button class="btn" onclick="state.marshall.q1=2; advanceProgress(1); marshallQ2()">1–2 fois / semaine</button>
 <button class="btn" onclick="state.marshall.q1=0; advanceProgress(1); marshallQ2()">Jamais</button>
@@ -601,6 +632,7 @@ Combien de fois par semaine pratiquez-vous pendant au moins 30 minutes une activ
 Exemples : tondre la pelouse, porter des charges légères, faire du vélo à allure modérée ou jouer au tennis en double.
 </span>
 </p>
+${previousPatientAnswer(state.marshall.q2, {0:"Jamais",1:"1–2 fois / semaine",2:"3–4 fois / semaine",4:"≥ 5 fois / semaine"})}
 <button class="btn" onclick="advanceProgress(1); finishMarshall(4)">≥ 5 fois / semaine</button>
 <button class="btn" onclick="advanceProgress(1); finishMarshall(2)">3–4 fois / semaine</button>
 <button class="btn" onclick="advanceProgress(1); finishMarshall(1)">1–2 fois / semaine</button>
@@ -612,9 +644,13 @@ Exemples : tondre la pelouse, porter des charges légères, faire du vélo à al
 
 function finishMarshall(q2){
   state.marshall.q2=q2;
-  const score=state.marshall.q1+q2;
-  state.result.niveau = score>=4 ? "suffisamment_actif" : "insuffisamment_actif";
-  state.result.marshall_score=score;
+  const result = PAPActivityQuestionnaires.calculateMarshall(state.marshall.q1, q2);
+  if (!result) {
+    alert("Une réponse Marshall est manquante. Revenez à la question précédente.");
+    return;
+  }
+  state.result.niveau = result.niveau;
+  state.result.marshall_score = result.marshall_score;
   stepsQuestion();
 }
 function stepsQuestion(){
@@ -682,13 +718,19 @@ oninput="state.marshall.sed_m=this.value">
 /*************************************************
  * GPAQ — FLUX COMPLET
  *************************************************/
+// Un Non explicite rend les anciennes durées de ce domaine inapplicables.
+function gpaqAnswerNo(key){
+  state.gpaq[key] = 0;
+  for (const suffix of ["_d","_h","_m"]) delete state.gpaq[key + suffix];
+}
 function gpaqQ1(){
   pushScreen("GPAQ-Q1");
   render(`
 <h2>Activité au travail – intensité élevée</h2>
 <p>Est-ce que votre travail implique des activités physiques de forte intensité qui nécessitent une augmentation conséquente de la respiration ou du rythme cardiaque, comme soulever des charges lourdes, travailler sur un chantier, effectuer du travail de maçonnerie, pendant au moins 10 minutes d’affilée ?</p>
+${previousPatientAnswer(state.gpaq.wi, {0:"Non",1:"Oui"})}
 <button class="btn" onclick="state.gpaq.wi=1; gpaqQ2()">Oui</button>
-<button class="btn" onclick="state.gpaq.wi=0; gpaqQ4()">Non</button>
+<button class="btn" onclick="gpaqAnswerNo('wi'); gpaqQ4()">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,10);
@@ -700,7 +742,8 @@ pushScreen("GPAQ-Q2");
 <h2>Activité au travail – intensité élevée</h2>
 <p>Lors d’une journée habituelle durant laquelle vous effectuez des activités physiques de forte intensité, combien de temps consacrez-vous à ces activités ?</p>
 
-<input type="number" id="d1" min="0" max="7"
+<p class="back-info">1 à 7 jours par semaine ; au moins 10 min par jour.</p>
+<input type="number" id="d1" min="1" max="7"
 placeholder="Nombre de jours par semaine (ex. : 3)"
 oninput="state.gpaq.wi_d=this.value; checkRequiredDuration('c1','#d1','#h1','#m1')">
 
@@ -716,10 +759,11 @@ oninput="state.gpaq.wi_m=this.value; checkRequiredDuration('c1','#d1','#h1','#m1
 ⚠️ Vérifiez votre saisie (durée inhabituelle)
 </div>
 
-<button class="btn" id="c1" disabled onclick="gpaqQ4()">Continuer</button>
+<button class="btn" id="c1" disabled onclick="gpaqConfirmDuration('wi',1,gpaqQ4)">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,20);
+  restoreGpaqDuration("wi", 1);
 }
 
 function gpaqQ4(){
@@ -728,8 +772,9 @@ advanceProgress(1); // fin bloc "travail intense"
   render(`
 <h2>Activité au travail – intensité modérée</h2>
 <p>Est-ce que votre travail implique des activités physiques d'intensité modérée, comme une marche rapide ou soulever une charge légère, durant au moins 10 minutes d’affilée ?</p>
+${previousPatientAnswer(state.gpaq.wm, {0:"Non",1:"Oui"})}
 <button class="btn" onclick="state.gpaq.wm=1; gpaqQ5()">Oui</button>
-<button class="btn" onclick="state.gpaq.wm=0; gpaqIntroTransport()">Non</button>
+<button class="btn" onclick="gpaqAnswerNo('wm'); gpaqIntroTransport()">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,30);
@@ -741,7 +786,8 @@ pushScreen("GPAQ-Q5");
 <h2>Activité au travail – intensité modérée</h2>
 <p>Habituellement, combien de jours par semaine effectuez-vous des activités physiques d'intensité modérée dans le cadre de votre travail ?</p>
 
-<input type="number" id="d2" min="0" max="7"
+<p class="back-info">1 à 7 jours par semaine ; au moins 10 min par jour.</p>
+<input type="number" id="d2" min="1" max="7"
 placeholder="Nombre de jours par semaine (ex. : 3)"
 oninput="state.gpaq.wm_d=this.value; checkRequiredDuration('c2','#d2','#h2','#m2')">
 
@@ -757,10 +803,11 @@ oninput="state.gpaq.wm_m=this.value; checkRequiredDuration('c2','#d2','#h2','#m2
 ⚠️ Vérifiez votre saisie (durée inhabituelle)
 </div>
 
-<button class="btn" id="c2" disabled onclick="gpaqIntroTransport()">Continuer</button>
+<button class="btn" id="c2" disabled onclick="gpaqConfirmDuration('wm',2,gpaqIntroTransport)">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,40);
+  restoreGpaqDuration("wm", 2);
 }
 
 /*************************************************
@@ -792,8 +839,9 @@ pushScreen("GPAQ-Q7");
   render(`
 <h2>Déplacements</h2>
 <p>Effectuez-vous des trajets d’au moins 10 minutes à pied ou à vélo ?</p>
+${previousPatientAnswer(state.gpaq.tr, {0:"Non",1:"Oui"})}
 <button class="btn" onclick="state.gpaq.tr=1; gpaqQ8()">Oui</button>
-<button class="btn" onclick="state.gpaq.tr=0; gpaqQ10()">Non</button>
+<button class="btn" onclick="gpaqAnswerNo('tr'); gpaqQ10()">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,50);
@@ -805,7 +853,8 @@ pushScreen("GPAQ-Q8");
 <h2>Déplacements</h2>
 
 <p>Habituellement, combien de jours par semaine effectuez-vous des trajets d’au moins 10 minutes à pied ou à vélo ?</p>
-<input type="number" id="d3" min="0" max="7"
+<p class="back-info">1 à 7 jours par semaine ; au moins 10 min par jour.</p>
+<input type="number" id="d3" min="1" max="7"
 placeholder="Nombre de jours par semaine (ex. : 3)"
 oninput="state.gpaq.tr_d=this.value; checkRequiredDuration('c3','#d3','#h3','#m3')">
 
@@ -821,10 +870,11 @@ oninput="state.gpaq.tr_m=this.value; checkRequiredDuration('c3','#d3','#h3','#m3
 ⚠️ Vérifiez votre saisie (durée inhabituelle)
 </div>
 
-<button class="btn" id="c3" disabled onclick="gpaqQ10()">Continuer</button>
+<button class="btn" id="c3" disabled onclick="gpaqConfirmDuration('tr',3,gpaqQ10)">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,60);
+  restoreGpaqDuration("tr", 3);
 }
 
 function gpaqQ10(){
@@ -833,8 +883,9 @@ advanceProgress(1); // fin bloc "déplacements"
   render(`
 <h2>Loisirs – activité intense</h2>
 <p>Est-ce que vous pratiquez des sports, du fitness ou des activités de loisirs de forte intensité qui nécessitent une augmentation importante de la respiration ou du rythme cardiaque (comme courir ou jouer au football) pendant au moins dix minutes d'affilée ?</p>
+${previousPatientAnswer(state.gpaq.li, {0:"Non",1:"Oui"})}
 <button class="btn" onclick="state.gpaq.li=1; gpaqQ11()">Oui</button>
-<button class="btn" onclick="state.gpaq.li=0; gpaqQ13()">Non</button>
+<button class="btn" onclick="gpaqAnswerNo('li'); gpaqQ13()">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,70);
@@ -846,7 +897,8 @@ pushScreen("GPAQ-Q11");
 <h2>Loisirs – activité intense</h2>
 
 <p>Habituellement, combien de jours par semaine pratiquez-vous une activité sportive, du fitness ou d'autres activités de loisirs de forte intensité ?</p>
-<input type="number" id="d4" min="0" max="7"
+<p class="back-info">1 à 7 jours par semaine ; au moins 10 min par jour.</p>
+<input type="number" id="d4" min="1" max="7"
 placeholder="Nombre de jours par semaine (ex. : 3)"
 oninput="state.gpaq.li_d=this.value; checkRequiredDuration('c4','#d4','#h4','#m4')">
 
@@ -862,10 +914,11 @@ oninput="state.gpaq.li_m=this.value; checkRequiredDuration('c4','#d4','#h4','#m4
 ⚠️ Vérifiez votre saisie (durée inhabituelle)
 </div>
 
-<button class="btn" id="c4" disabled onclick="gpaqQ13()">Continuer</button>
+<button class="btn" id="c4" disabled onclick="gpaqConfirmDuration('li',4,gpaqQ13)">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,75);
+  restoreGpaqDuration("li", 4);
 }
 
 function gpaqQ13(){
@@ -874,8 +927,9 @@ function gpaqQ13(){
   render(`
 <h2>Loisirs – activité modérée</h2>
 <p>Est-ce que vous pratiquez des sports, du fitness ou des activités de loisirs d'intensité modérée qui nécessitent une petite augmentation de la respiration ou du rythme cardiaque comme la marche rapide, faire du vélo, nager, jouer au volley, pendant au moins dix minutes d'affilée ?</p>
+${previousPatientAnswer(state.gpaq.lm, {0:"Non",1:"Oui"})}
 <button class="btn" onclick="state.gpaq.lm=1; gpaqQ14()">Oui</button>
-<button class="btn" onclick="state.gpaq.lm=0; gpaqIntroSedentaire()">Non</button>
+<button class="btn" onclick="gpaqAnswerNo('lm'); gpaqIntroSedentaire()">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,80);
@@ -887,7 +941,8 @@ pushScreen("GPAQ-Q14");
 <h2>Loisirs – activité modérée</h2>
 
 <p>Habituellement, combien de jours par semaine pratiquez-vous une activité sportive, du fitness ou d'autres activités de loisirs d'intensité modérée ?</p>
-<input type="number" id="d5" min="0" max="7"
+<p class="back-info">1 à 7 jours par semaine ; au moins 10 min par jour.</p>
+<input type="number" id="d5" min="1" max="7"
 placeholder="Nombre de jours par semaine (ex. : 3)"
 oninput="state.gpaq.lm_d=this.value; checkRequiredDuration('c5','#d5','#h5','#m5')">
 
@@ -903,10 +958,11 @@ oninput="state.gpaq.lm_m=this.value; checkRequiredDuration('c5','#d5','#h5','#m5
 ⚠️ Vérifiez votre saisie (durée inhabituelle)
 </div>
 
-<button class="btn" id="c5" disabled onclick="gpaqIntroSedentaire()">Continuer</button>
+<button class="btn" id="c5" disabled onclick="gpaqConfirmDuration('lm',5,gpaqIntroSedentaire)">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,85);
+  restoreGpaqDuration("lm", 5);
 }
 
 /*************************************************
@@ -951,25 +1007,28 @@ oninput="state.gpaq.sed_m=this.value; checkRequiredTimeOnly('c6','#h6','#m6'); c
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,90);
+  restorePatientField("h6", state.gpaq.sed_h);
+  restorePatientField("m6", state.gpaq.sed_m);
+  checkRequiredTimeOnly("c6","#h6","#m6");
+  checkDurationGuard("#h6","#m6","g6");
 }
 
-function minutes(h,m){ return (Number(h||0)*60)+Number(m||0); }
-
 function finishGPAQ(){
+  const h = document.getElementById("h6"), m = document.getElementById("m6");
+  if ([h,m].some(field => field?.validity?.badInput) ||
+      PAPActivityQuestionnaires.durationMinutes(h?.value,m?.value) === null) return;
+  if (h.value === "") delete state.gpaq.sed_h;
+  else state.gpaq.sed_h = h.value;
+  if (m.value === "") delete state.gpaq.sed_m;
+  else state.gpaq.sed_m = m.value;
+  const result = PAPActivityQuestionnaires.calculateGpaq(state.gpaq);
+  if (!result || PAPActivityQuestionnaires.durationMinutes(state.gpaq.sed_h,state.gpaq.sed_m) === null) {
+    alert("Vérifiez les réponses du GPAQ : jours et durées d’activité, ainsi que le temps assis. Utilisez Retour si nécessaire.");
+    return;
+  }
   advanceProgress(1); // sédentarité = 1 point
-
-  const wi = (state.gpaq.wi_d||0)*minutes(state.gpaq.wi_h,state.gpaq.wi_m);
-  const wm = (state.gpaq.wm_d||0)*minutes(state.gpaq.wm_h,state.gpaq.wm_m);
-  const tr = (state.gpaq.tr_d||0)*minutes(state.gpaq.tr_h,state.gpaq.tr_m);
-  const li = (state.gpaq.li_d||0)*minutes(state.gpaq.li_h,state.gpaq.li_m);
-  const lm = (state.gpaq.lm_d||0)*minutes(state.gpaq.lm_h,state.gpaq.lm_m);
-
-  const MET = wi*8 + li*8 + (wm+tr+lm)*4;
-  state.result.met = MET;
-
-  if(MET>=3000) state.result.niveau="très_actif";
-  else if(MET>=600) state.result.niveau="moyennement_actif";
-  else state.result.niveau="insuffisamment_actif";
+  state.result.met = result.met;
+  state.result.niveau = result.niveau;
 
   stepsQuestion();
 }
@@ -1621,7 +1680,6 @@ function engagementActivities() {
         type="text"
         id="patient_activities_past"
         placeholder="Ex. : natation, football, randonnée"
-        value="${patientEngagementActivitiesText("past")}"
         oninput="updatePatientEngagementActivities('past', this.value)"
       >
 
@@ -1659,7 +1717,6 @@ function engagementActivities() {
         type="text"
         id="patient_activities_current"
         placeholder="Ex. : marche, vélo, tennis"
-        value="${patientEngagementActivitiesText("current")}"
         oninput="updatePatientEngagementActivities('current', this.value)"
       >
 
@@ -1704,6 +1761,9 @@ function engagementActivities() {
     </div>
   `,94);
 
+
+  restorePatientField("patient_activities_past", patientEngagementActivitiesText("past"));
+  restorePatientField("patient_activities_current", patientEngagementActivitiesText("current"));
 
   const activityExperienceCommentField =
     document.getElementById(
@@ -1951,7 +2011,6 @@ function engagementPreferences() {
         type="text"
         id="patient_preferred_activities"
         placeholder="Ex. : randonnée, natation, vélo"
-        value="${patientEngagementPreferredActivitiesText()}"
         oninput="updatePatientEngagementPreferredActivities(this.value)"
       >
 
@@ -2205,6 +2264,8 @@ function engagementPreferences() {
   `, 94);
 
 
+  restorePatientField("patient_preferred_activities", patientEngagementPreferredActivitiesText());
+
   initPatientEngagementActivityAutocomplete(
     document.getElementById(
       "patient_preferred_activities"
@@ -2247,6 +2308,7 @@ function motivation(){
       <h2>Motivation</h2>
       <p>Avez-vous déjà commencé à augmenter votre activité physique par rapport à votre niveau habituel ?</p>
 
+      ${previousPatientAnswer(state.result.augmentation_deja_engagee, {oui:"Oui",non:"Non"})}
       <button class="btn" onclick="
       state.result.augmentation_deja_engagee='oui';
       motivation30Days();
@@ -2271,6 +2333,7 @@ function motivation(){
       <h2>Motivation</h2>
       <p>Êtes-vous actif à ce niveau depuis plus de 6 mois ?</p>
 
+   ${previousPatientAnswer(state.result.actif_depuis, {oui:"Oui",non:"Non"})}
    <button class="btn" onclick="
    advanceProgress(2);
    state.result.actif_depuis='oui';
@@ -2306,6 +2369,7 @@ function motivation30Days(){
     <h2>Motivation</h2>
     <p>Envisagez-vous de poursuivre ou d’augmenter votre activité physique dans les 30 prochains jours ?</p>
 
+    ${previousPatientAnswer(state.result.ap_envisagee, {oui:"Oui",non:"Non"})}
     <button class="btn" onclick="
     advanceProgress(2);
     state.result.ap_envisagee='oui';
@@ -2338,6 +2402,7 @@ function motivation30Days(){
     <h2>Motivation</h2>
     <p>Envisagez-vous de poursuivre ou d’augmenter votre activité physique dans les 30 prochains jours ?</p>
 
+    ${previousPatientAnswer(state.result.ap_envisagee, {oui:"Oui",non:"Non"})}
     <button class="btn" onclick="
     advanceProgress(2);
     state.result.ap_envisagee='oui';
@@ -2445,6 +2510,7 @@ pushScreen(
   render(`
 <h2>Motivation</h2>
 <p>Avez-vous l’intention de vous engager dans une activité physique régulière dans les 6 mois ?</p>
+${previousPatientAnswer(state.result.ap_6_mois, {oui:"Oui",non:"Non"})}
 <button class="btn" onclick="
 advanceProgress(2);
 state.result.ap_6_mois='oui';
@@ -2478,7 +2544,7 @@ type="range"
 min="0"
 max="10"
 value="5"
-oninput="this.nextElementSibling.innerText=this.value">
+oninput="state.result.importance=this.value; this.nextElementSibling.innerText=this.value">
 <div id="eva_importance_value">5</div>
 <button class="btn" onclick="
 advanceProgress(1);
@@ -2522,7 +2588,7 @@ Pouvez-vous indiquer en quelques mots pour quelles raisons vous avez choisi ce c
 <textarea
 id="eva_importance_comment"
 placeholder="Votre réponse (facultative)"
-onchange="state.result.importance_comment=this.value"></textarea>
+oninput="state.result.importance_comment=this.value"></textarea>
 <button class="btn" onclick="advanceProgress(1); evaConfiance()">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
@@ -2555,7 +2621,7 @@ type="range"
 min="0"
 max="10"
 value="5"
-oninput="this.nextElementSibling.innerText=this.value">
+oninput="state.result.confiance=this.value; this.nextElementSibling.innerText=this.value">
 <div id="eva_confiance_value">5</div>
 <button class="btn" onclick="
 advanceProgress(1);
@@ -2599,7 +2665,7 @@ Pouvez-vous indiquer en quelques mots ce qui vous rend confiant(e) en vous ou, a
 <textarea
 id="eva_confiance_comment"
 placeholder="Votre réponse (facultative)"
-onchange="state.result.confiance_comment=this.value"></textarea>
+oninput="state.result.confiance_comment=this.value"></textarea>
 <button class="btn" onclick="advanceProgress(1); engagementDifficultiesAndHelpers()">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
@@ -2702,8 +2768,8 @@ function buildExportJSON(){
         q1: state.marshall.q1 ?? null,
         q2: state.marshall.q2 ?? null,
         sedentarite: {
-          heures_par_jour: state.marshall.sed_h ?? null,
-          minutes_par_jour: state.marshall.sed_m ?? null
+          heures_par_jour: (state.marshall.sed_h === "" ? null : (state.marshall.sed_h ?? null)),
+          minutes_par_jour: (state.marshall.sed_m === "" ? null : (state.marshall.sed_m ?? null))
      }
     },
 
@@ -2711,43 +2777,43 @@ function buildExportJSON(){
         travail: {
           intense: {
             oui_non: state.gpaq.wi ?? null,
-            jours_par_semaine: state.gpaq.wi_d ?? null,
-            heures_par_jour: state.gpaq.wi_h ?? null,
-            minutes_par_jour: state.gpaq.wi_m ?? null
+            jours_par_semaine: state.gpaq.wi === 1 ? (state.gpaq.wi_d ?? null) : null,
+            heures_par_jour: state.gpaq.wi === 1 ? (state.gpaq.wi_h ?? null) : null,
+            minutes_par_jour: state.gpaq.wi === 1 ? (state.gpaq.wi_m ?? null) : null
           },
           moderee: {
             oui_non: state.gpaq.wm ?? null,
-            jours_par_semaine: state.gpaq.wm_d ?? null,
-            heures_par_jour: state.gpaq.wm_h ?? null,
-            minutes_par_jour: state.gpaq.wm_m ?? null
+            jours_par_semaine: state.gpaq.wm === 1 ? (state.gpaq.wm_d ?? null) : null,
+            heures_par_jour: state.gpaq.wm === 1 ? (state.gpaq.wm_h ?? null) : null,
+            minutes_par_jour: state.gpaq.wm === 1 ? (state.gpaq.wm_m ?? null) : null
           }
         },
 
         deplacements: {
           oui_non: state.gpaq.tr ?? null,
-          jours_par_semaine: state.gpaq.tr_d ?? null,
-          heures_par_jour: state.gpaq.tr_h ?? null,
-          minutes_par_jour: state.gpaq.tr_m ?? null
+          jours_par_semaine: state.gpaq.tr === 1 ? (state.gpaq.tr_d ?? null) : null,
+          heures_par_jour: state.gpaq.tr === 1 ? (state.gpaq.tr_h ?? null) : null,
+          minutes_par_jour: state.gpaq.tr === 1 ? (state.gpaq.tr_m ?? null) : null
         },
 
         loisirs: {
           intense: {
             oui_non: state.gpaq.li ?? null,
-            jours_par_semaine: state.gpaq.li_d ?? null,
-            heures_par_jour: state.gpaq.li_h ?? null,
-            minutes_par_jour: state.gpaq.li_m ?? null
+            jours_par_semaine: state.gpaq.li === 1 ? (state.gpaq.li_d ?? null) : null,
+            heures_par_jour: state.gpaq.li === 1 ? (state.gpaq.li_h ?? null) : null,
+            minutes_par_jour: state.gpaq.li === 1 ? (state.gpaq.li_m ?? null) : null
           },
           moderee: {
             oui_non: state.gpaq.lm ?? null,
-            jours_par_semaine: state.gpaq.lm_d ?? null,
-            heures_par_jour: state.gpaq.lm_h ?? null,
-            minutes_par_jour: state.gpaq.lm_m ?? null
+            jours_par_semaine: state.gpaq.lm === 1 ? (state.gpaq.lm_d ?? null) : null,
+            heures_par_jour: state.gpaq.lm === 1 ? (state.gpaq.lm_h ?? null) : null,
+            minutes_par_jour: state.gpaq.lm === 1 ? (state.gpaq.lm_m ?? null) : null
           }
         },
 
         sedentarite: {
-          heures_par_jour: state.gpaq.sed_h ?? null,
-          minutes_par_jour: state.gpaq.sed_m ?? null
+          heures_par_jour: (state.gpaq.sed_h === "" ? null : (state.gpaq.sed_h ?? null)),
+          minutes_par_jour: (state.gpaq.sed_m === "" ? null : (state.gpaq.sed_m ?? null))
         }
       }
     },
@@ -2846,14 +2912,17 @@ function openPrintable() {
 }
 
  
-function final(){
+function final(restoredExport = null){
 
-  state.exportJSON = buildExportJSON();
-
-  sessionStorage.setItem(
-    "preconsultation_final",
-    JSON.stringify(state.exportJSON)
-  );
+  // À la réouverture du bilan, ne pas réécrire le document déjà sauvegardé.
+  // Une nouvelle synthèse est produite uniquement après le parcours de modification.
+  state.exportJSON = restoredExport ?? buildExportJSON();
+  if (restoredExport === null) {
+    sessionStorage.setItem(
+      "preconsultation_final",
+      JSON.stringify(state.exportJSON)
+    );
+  }
 
   console.log("EXPORT JSON", state.exportJSON);
   
@@ -2870,7 +2939,7 @@ render(`
 <p>
   <strong>Niveau d’activité :</strong>
   ${state.result.niveau ? state.result.niveau.replace("_"," ") : "non disponible"}
-  ${state.result.met ? ` (${state.result.met} MET-min/semaine)` : ""}
+  ${state.result.met != null ? ` (${state.result.met} MET-min/semaine)` : ""}
 </p>
 
 ${state.result.pas_mois ? `
@@ -2881,16 +2950,16 @@ ${state.result.pas_mois ? `
 ` : ""}
 ${(() => {
 
-const sedH = state.gpaq?.sed_h ?? state.marshall?.sed_h;
-const sedM = state.gpaq?.sed_m ?? state.marshall?.sed_m;
-
-if(!sedH && !sedM) return "";
+const sed = state.tool === "gpaq" ? state.gpaq : state.marshall;
+const hasH = sed?.sed_h != null && String(sed.sed_h).trim() !== "";
+const hasM = sed?.sed_m != null && String(sed.sed_m).trim() !== "";
+if(!hasH && !hasM) return "";
 
 return `
 <div class="section">
 <strong>Temps passé assis (hors sommeil)</strong>
 <div class="answer">
-${sedH ? sedH + " h " : ""}${sedM ? sedM + " min" : ""}
+${hasH ? sed.sed_h + " h " : ""}${hasM ? sed.sed_m + " min" : ""}
 </div>
 </div>
 `;
@@ -2931,6 +3000,70 @@ function restart() {
   location.reload();
 }
 
+// Restaurer toutes les réponses du document déjà présent en session.
+// Aucune réponse manquante n'est déduite d'un score ; aucun nouveau stockage.
+function restorePatientQuestionnaire(questionnaires) {
+  const mar = questionnaires?.marshall;
+  state.marshall = {
+    q1: mar?.q1 ?? null,
+    q2: mar?.q2 ?? null,
+    sed_h: mar?.sedentarite?.heures_par_jour ?? null,
+    sed_m: mar?.sedentarite?.minutes_par_jour ?? null
+  };
+
+  const gpaq = questionnaires?.gpaq;
+  state.gpaq = {};
+  for (const [key, domain] of [
+    ["wi", gpaq?.travail?.intense],
+    ["wm", gpaq?.travail?.moderee],
+    ["tr", gpaq?.deplacements],
+    ["li", gpaq?.loisirs?.intense],
+    ["lm", gpaq?.loisirs?.moderee]
+  ]) {
+    state.gpaq[key] = domain?.oui_non ?? null;
+    if (state.gpaq[key] === 1) {
+      state.gpaq[key+"_d"] = domain?.jours_par_semaine ?? null;
+      state.gpaq[key+"_h"] = domain?.heures_par_jour ?? null;
+      state.gpaq[key+"_m"] = domain?.minutes_par_jour ?? null;
+    }
+  }
+  state.gpaq.sed_h = gpaq?.sedentarite?.heures_par_jour ?? null;
+  state.gpaq.sed_m = gpaq?.sedentarite?.minutes_par_jour ?? null;
+}
+
+// Le bilan réouvert correspond à la fin du parcours sauvegardé.
+// Reconstruire uniquement les écrans applicables à ses réponses, même sans nav_stack.
+function restorePatientCompletedRoute() {
+  const prefix = state.tool === "marshall" ? "MAR" : "GPAQ";
+  const route = [];
+  if (prefix === "MAR") {
+    route.push("MAR-Q1", "MAR-Q2");
+  } else {
+    route.push("GPAQ-INTRO", "GPAQ-Q1");
+    if (state.gpaq.wi === 1) route.push("GPAQ-Q2");
+    route.push("GPAQ-Q4");
+    if (state.gpaq.wm === 1) route.push("GPAQ-Q5");
+    route.push("GPAQ-INTRO-TRANSPORT", "GPAQ-Q7");
+    if (state.gpaq.tr === 1) route.push("GPAQ-Q8");
+    route.push("GPAQ-Q10");
+    if (state.gpaq.li === 1) route.push("GPAQ-Q11");
+    route.push("GPAQ-Q13");
+    if (state.gpaq.lm === 1) route.push("GPAQ-Q14");
+    route.push("GPAQ-INTRO-SED", "GPAQ-Q16");
+  }
+  route.push(prefix+"-STEPS", prefix+"-ACTIVITIES", prefix+"-PREFERENCES", prefix+"-STAGE1");
+  if (state.result.niveau === "insuffisamment_actif") {
+    route.push(prefix+"-STAGE1B");
+    if (state.result.ap_envisagee === "non") route.push(prefix+"-STAGE2");
+  }
+  route.push(prefix+"-EVA-IMP", prefix+"-EVA-IMP-REASONS", prefix+"-EVA-CONF",
+    prefix+"-EVA-CONF-REASONS", prefix+"-ENGAGEMENT-CONTEXT", prefix+"-THANKS", prefix+"-SUMMARY");
+  state.navStack = route;
+  sessionStorage.setItem("nav_stack", JSON.stringify(route));
+  state.progress.total = prefix === "MAR" ? 8 : 12;
+  state.progress.current = state.progress.total;
+}
+
 window.addEventListener("load", () => {
   const saved = sessionStorage.getItem("preconsultation_final");
 
@@ -2942,7 +3075,8 @@ if (
   !parsed ||
   typeof parsed !== "object" ||
   !parsed.resultats ||
-  !parsed.motivation
+  !parsed.motivation ||
+  !["Marshall", "GPAQ"].includes(parsed.meta?.questionnaire)
 ) {
   throw new Error("Export JSON invalide");
 }
@@ -2952,6 +3086,8 @@ state.exportJSON = parsed;
 state.tool = parsed.meta.questionnaire === "GPAQ"
   ? "gpaq"
   : "marshall";
+
+restorePatientQuestionnaire(parsed.questionnaires);
 
       state.result = {
   niveau: state.exportJSON.resultats?.niveau_activite ?? null,
@@ -2965,8 +3101,15 @@ state.tool = parsed.meta.questionnaire === "GPAQ"
   ap_6_mois: state.exportJSON.motivation?.ap_6_mois ?? null,
 
   importance: state.exportJSON.motivation?.importance_eva_0_10 ?? null,
-  confiance: state.exportJSON.motivation?.confiance_eva_0_10 ?? null
+  importance_comment: state.exportJSON.motivation?.importance_commentaire ?? null,
+  confiance: state.exportJSON.motivation?.confiance_eva_0_10 ?? null,
+  confiance_comment: state.exportJSON.motivation?.confiance_commentaire ?? null
 };
+
+if (state.tool === "marshall") {
+  const score = PAPActivityQuestionnaires.calculateMarshall(state.marshall.q1, state.marshall.q2);
+  if (score) state.result.marshall_score = score.marshall_score;
+}
 
 state.engagement = {
   activities_past:
@@ -3022,7 +3165,8 @@ state.engagement = {
   }
 };
 
-      final();
+      restorePatientCompletedRoute();
+      final(parsed);
       return; // ⛔️ empêche le render accueil
 
     } catch (e) {

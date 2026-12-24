@@ -70,7 +70,12 @@ test('sédentarité : catégorie dans le CR sans durée inventée',()=>{
  const c=context({});vm.runInContext('function phraseFor(p,e){let phrase="";'+fragment('// Sédentarité différenciée','if (e.sedentarite === "non_sedentaire")')+'return phrase;}',c);
  assert.match(c.phraseFor({heures_assises:">12"},{sedentarite:"sedentaire"}),/plus de 12 heures assises par jour/);
  assert.match(c.phraseFor({heures_assises:"13.5"},{sedentarite:"sedentaire"}),/environ 13.5 heures/);
- assert.match(html,/if \(heures === ">12" \|\| heures > 7\)/);
+ // Le seuil historique >7 h a été harmonisé sur >=7 h en R2c (validation médecin).
+ vm.runInContext(fragment('function papSedAssisesStatut(heures)','function importPatientJSON(jsonText)'),c);
+ assert.equal(c.papSedAssisesStatut(6.75),'non_sedentaire');
+ assert.equal(c.papSedAssisesStatut(7),'sedentaire');
+ assert.equal(c.papSedAssisesStatut(">12"),'sedentaire');
+ assert.equal(c.papSedAssisesStatut(null),null);
 });
 test('HAS : aucun défilement passif, ordre DOM, nouvelle condition IMC, retour et interruption',()=>{
  const ids=['age_input','imc_fallback','rcv-container','niveau-container','niveau-vise-container','hasBlock','hasContent','refreshHAS'];

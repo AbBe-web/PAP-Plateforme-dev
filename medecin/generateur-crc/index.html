@@ -14484,18 +14484,7 @@ if (pas !== undefined && pas !== null) {
   if(inputPas) inputPas.value = pas;
 }
 
-// Heures assises (sédentarité)
-const heuresAssises =
-  data?.questionnaires?.gpaq?.sedentarite?.heures_par_jour ??
-  data?.questionnaires?.marshall?.sedentarite?.heures_par_jour ??
-  null;
-
-if (heuresAssises !== null) {
-
-  papSedAssisesSet(heuresAssises);
-
-}
-
+// Durée assise importée intégralement par importPatientJSON (JSON et QR).
       // Questionnaire utilisé
 const q = data?.meta?.questionnaire;
 
@@ -19897,6 +19886,15 @@ document
     });
 
 }    
+// Repère de préremplissage PAP validé le 24/12/2026.
+// HAS, guide adulte 2022 p. 39 : objectif de temps sédentaire < 7 h/j.
+// La valeur canonique a été validée par papSedAssisesValeur.
+// Le médecin demeure libre de modifier le statut.
+function papSedAssisesStatut(heures){
+  if (heures === null) return null;
+  return (heures === ">12" || heures >= 7) ? "sedentaire" : "non_sedentaire";
+}
+
 function importPatientJSON(jsonText) {
 
   papOrientationT6ClearReturn();
@@ -19977,12 +19975,26 @@ if (niveau === "suffisamment_actif") niveau = "actif";
 if (niveau === "insuffisamment_actif") niveau = "inactif";
 if (niveau === "très_actif") niveau = "tres_actif";
     pas = data.p ?? data.pas;
-   sedentarite =
-     data.sd ??
-     data.sedentarite ??
-     data.questionnaires?.gpaq?.sedentarite?.heures_par_jour ??
-     data.questionnaires?.marshall?.sedentarite?.heures_par_jour ??
-     null;
+   // Une seule lecture du bloc assis, sans mélanger les questionnaires.
+   // Le format compact historique sd reste accepté, y compris 0 explicite.
+   const sedQuestionnaire = data.meta?.questionnaire ?? questionnaire;
+   const sedGpaq = data.questionnaires?.gpaq?.sedentarite;
+   const sedMarshall = data.questionnaires?.marshall?.sedentarite;
+   const hasSedValue = value => value != null && String(value).trim() !== "";
+   const hasSedBlock = block => hasSedValue(block?.heures_par_jour) || hasSedValue(block?.minutes_par_jour);
+   const sedBlock = sedQuestionnaire === "GPAQ" ? sedGpaq :
+     sedQuestionnaire === "Marshall" ? sedMarshall :
+     hasSedBlock(sedGpaq) ? sedGpaq : sedMarshall;
+   const sedH = sedBlock?.heures_par_jour;
+   const sedM = sedBlock?.minutes_par_jour;
+   const sedNumber = value => ["number","string"].includes(typeof value) ? Number(value) : NaN;
+   const sedFromJson = hasSedValue(sedM)
+     ? hasSedValue(sedH) && sedNumber(sedM) === 0 &&
+       (sedH === ">12" || !Number.isInteger(sedNumber(sedH)))
+       ? sedH
+       : `${hasSedValue(sedH) ? sedNumber(sedH) : 0}:${sedNumber(sedM)}`
+     : hasSedValue(sedH) ? sedH : null;
+   sedentarite = data.sd !== undefined ? data.sd : data.sedentarite ?? sedFromJson;
 actifDepuis = data.ad ?? data.motivation?.actif_depuis ?? null;
 
 if (actifDepuis === "oui") actifDepuis = "plus_6_mois";
@@ -20427,12 +20439,11 @@ if (sedentarite !== undefined && sedentarite !== null) {
   const heures = papSedAssisesValeur(sedentarite);
   papSedAssisesSet(heures);
 
-  const sedRadio =
-    (heures === ">12" || heures >= 7)
-      ? document.querySelector('input[name="sedentaire"][value="sedentaire"]')
-      : document.querySelector('input[name="sedentaire"][value="non_sedentaire"]');
+  const statut = papSedAssisesStatut(heures);
+  const sedRadio = statut === null ? null :
+    document.querySelector(`input[name="sedentaire"][value="${statut}"]`);
 
-  if (heures !== null && sedRadio) {
+  if (sedRadio) {
     sedRadio.checked = true;
     sedRadio.dispatchEvent(new Event("change"));
   }
@@ -21225,19 +21236,13 @@ function updateSedentariteAuto() {
 
   const heures = papSedAssisesValeur(heuresAssisesInput.value);
 
-  if (heures === null) return;
+  const statut = papSedAssisesStatut(heures);
+  if (statut === null) return;
 
   sedentaireRadios.forEach(r => r.checked = false);
 
-  if (heures === ">12" || heures > 7) {
-
-    document.querySelector('input[name="sedentaire"][value="sedentaire"]').checked = true;
-
-  } else {
-
-    document.querySelector('input[name="sedentaire"][value="non_sedentaire"]').checked = true;
-
-  }
+  const radio = document.querySelector(`input[name="sedentaire"][value="${statut}"]`);
+  if (radio) radio.checked = true;
 
 }
             
