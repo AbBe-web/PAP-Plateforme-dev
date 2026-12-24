@@ -20,5 +20,5 @@ test('Cadres et professionnels inchangés, indépendants du panneau d’aide, qu
  assert.deepEqual(values(card,'orientation_ap'),['kine','ergo','psychomot']);
  assert.deepEqual(values(html,'objectif_ap'),['augmenter_ap','maintenir_ap','reduire_sedentarite','progresser_recommandations']);
  assert.match(html,/id="orientationApaToggleButton"[\s\S]*?aria-expanded="false"/);
- assert.doesNotMatch(card,/\bhidden\b|display:none/);
+ assert.doesNotMatch(card.replace(/aria-hidden="true"/g,""),/\bhidden\b|display:none/);
 });

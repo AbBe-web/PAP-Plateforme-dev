@@ -1099,7 +1099,7 @@ label:has(input[type="radio"]) .info-icon{
         margin-block:3px;
       }
       #papBiologyHeading {margin:8px 0 2px!important}
-      #papMedicalContextSection > label:has(input[name="bio_ok"]) {margin-top:2px}
+      #papBiologySection > label:has(input[name="bio_ok"]) {margin-block:2px 3px}
 
       /* Traitement : hauteur initiale plus courte, toujours redimensionnable. */
       #papQuickTreatmentsDetail > p {margin-block:4px 6px!important}
@@ -1513,7 +1513,7 @@ label:has(input[type="radio"]) .info-icon{
 :is(#papStrengthV19,#papSouplesseV1,#papEquilibreV1) .pv-preset:disabled{opacity:.5;cursor:not-allowed}
 :is(#papStrengthV19,#papEnduranceV1,#papSouplesseV1,#papEquilibreV1) .pv-actions{display:flex;gap:8px;margin-top:8px}
 :is(#papStrengthV19,#papEnduranceV1,#papSouplesseV1,#papEquilibreV1) .pv-actions button{flex:1;min-width:0;max-width:none!important;width:100%;padding:9px 5px;border-radius:7px;border:1px solid #2668b5;background:#fff;color:#2059a1;font-size:12px;font-weight:650}
-:is(#papStrengthV19,#papEnduranceV1,#papSouplesseV1,#papEquilibreV1) .pv-actions .pv-primary{background:#2261ad;color:#fff}
+:is(#papStrengthV19,#papEnduranceV1,#papSouplesseV1,#papEquilibreV1) .pv-actions .pv-primary{background:#e3efff;border-color:#578fc7;color:#1d5794}
 :is(#papStrengthV19 #papRenfoRetain,#papEnduranceV1 #papEnduranceRetain,#papSouplesseV1 #papSouplesseRetain,#papEquilibreV1 #papEquilibreRetain).pv-retained{background:#e9f5eb;border-color:#a9d0b3;color:#246039}
 #papStrengthV19 #papRenfoRetain.pv-initial-link:not(.pv-retained){background:#fff;border-color:#b4cfe8;color:#245585}
 :is(#papStrengthV19,#papEnduranceV1,#papSouplesseV1,#papEquilibreV1) .pv-assist{border:1px solid #bed9ee;border-radius:50%;background:#f1f7ff;color:#3475a6;font-size:10px;width:16px;height:16px;line-height:15px;padding:0;text-align:center;font-weight:bold;flex:none}
@@ -1916,6 +1916,13 @@ label:has(input[type="radio"]) .info-icon{
 /* UX9 — aides Renforcement ancrées au déclencheur, sans déplacement du formulaire. */
 #papStrengthV19 .pv-session-zones-head{margin-top:7px}
 body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;display:block;margin:0;padding:10px 12px;border:1px solid #a9cbe8;border-radius:9px;background:#f6fbff;color:#294f75;box-shadow:0 7px 18px rgba(27,65,107,.20);font:12px/1.4 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+/* P20-R7F : aides simples ciblées ; même fond bleu que la bulle courte, texte 12 px du portail Équilibre. */
+[data-pap-simple-help]:not(.pv-renfo-help-portal){display:none!important}
+body > .pv-renfo-help-portal[data-pap-simple-help]{background:#eff6ff;color:#1e3a8a;border-color:rgba(59,130,246,.18);border-radius:14px;padding:10px 34px 10px 12px;cursor:pointer}
+body > .pv-renfo-help-portal[data-pap-simple-help] > .pap-simple-help-close{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;min-width:20px;min-height:24px;width:20px;margin:0;padding:0;border:0;background:transparent;color:#64748b;font:18px/1 system-ui,sans-serif;cursor:pointer}
+body > .pv-renfo-help-portal[data-pap-simple-help] > .pap-simple-help-close:focus-visible,.pap-simple-help-trigger:focus-visible{outline:2px solid #578fc7;outline-offset:2px;border-radius:4px}
+.pap-simple-help-trigger{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:0;background:transparent;padding:0;margin:0 6px 0 4px;cursor:pointer;width:16px;height:16px}
+.pap-simple-help-trigger > .info-icon{margin:0}
 /* 5-RENFO-02c3-UX10 : actions uniques en fin de composante, synthese et copie locales. */
 :is(#papStrengthV19,#papEnduranceV1,#papSouplesseV1,#papEquilibreV1) .pv-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:8px 0 0;padding-top:0;border-top:0}
 :is(#papStrengthV19,#papEnduranceV1,#papSouplesseV1,#papEquilibreV1) .pv-actions>button{min-width:0;min-height:42px;height:100%;margin:0!important;padding:7px 5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
@@ -3296,6 +3303,331 @@ body > .pv-renfo-help-portal{position:fixed;z-index:10002;box-sizing:border-box;
 /* Même commande secondaire d'accès à la synthèse initiale en Progressif. */
 #papStrengthV19.pv-progression-active #papRenfoOtherSummary,#papEnduranceV1.pe-progress-active #papEnduranceShowSummary,:is(#papSouplesseV1,#papEquilibreV1).pv-progression-active :is(#papSouplesseShowSummary,#papEquilibreShowSummary){box-sizing:border-box;justify-self:start;align-self:start;width:auto;height:auto;min-height:28px;max-width:100%;margin:6px 0;padding:6px 10px;border:1px solid #b4cfe8;border-radius:7px;background:white;color:#245585;font-family:inherit;font-size:12px;font-weight:400;line-height:1.25;white-space:normal}
 </style>
+    <style id="papP20ContextStyles">
+      /* P20 : mêmes colonnes pour les trois lignes et la biologie, sans toucher aux contrôles. */
+      body.pap-quick-mode #papMedicalContextSection {margin-bottom:0}
+      body.pap-quick-mode #papMedicalContextSection > h2 {margin-bottom:4px}
+      body.pap-quick-mode :is(#pathoHelpContainer,#pathoCRContainer,#clinicalCognitiveSafetyV2):empty {display:none!important}
+      body.pap-quick-mode .pap-p20-folded,
+      body.pap-quick-mode #papQuickTreatmentsDetail.pap-p20-folded,
+      body.pap-quick-mode .pap-p20-original-treatment {display:none!important}
+      body.pap-quick-mode #papQuickTreatmentsDetail.pap-p20-treatment-open:not(.pap-p20-folded) {display:block!important;margin:0 0 1rem;padding:.8rem;border:1px solid #e5e7eb;border-radius:.7rem;background:#fff}
+      body.pap-quick-mode :is(.pap-p20-row,#papBiologySection) {
+        display:grid;grid-template-columns:minmax(0,27%) 84px minmax(0,1fr) 100px;
+        align-items:center;gap:3px 8px;padding:3px 0;
+        font-size:.875rem;line-height:1.3;min-width:0;box-sizing:border-box;
+      }
+      body.pap-quick-mode .pap-p20-label,
+      body.pap-quick-mode #papBiologyHeading {font-size:inherit;font-weight:600;color:#0056b3;line-height:inherit;margin:0!important;min-width:0}
+      body.pap-quick-mode :is(.pap-p20-label,#papBiologyHeading) {padding-inline-start:10px;box-sizing:border-box}
+      body.pap-quick-mode #papBiologyHeading strong {font-weight:inherit}
+      body.pap-quick-mode #papBiologySection {margin-top:4px}
+      .crc-page .pathologies-grid {padding-inline-start:9px;box-sizing:border-box}
+      body.pap-quick-mode .pap-p20-summary {color:#475569;font-size:.8rem;min-width:0;overflow-wrap:anywhere;line-height:inherit}
+      body.pap-quick-mode :is(.pap-p20-row,.pap-p20-actions) button:not(.pap-p20-chronic-info) {
+        font:inherit;line-height:1.3;padding:3px 7px;margin:0;min-height:26px;
+        white-space:nowrap;border:1px solid #cbd5e1;border-radius:5px;
+        background:#f8fafc;color:#1f2937;cursor:pointer;box-sizing:border-box;
+      }
+      body.pap-quick-mode .pap-p20-none {justify-self:start;display:inline-flex;align-items:center;gap:5px;width:80px;height:26px;justify-content:flex-start}
+      body.pap-quick-mode .pap-p20-toggle {justify-self:end;width:100px}
+      body.pap-quick-mode .pap-p20-row button[aria-checked=true] {border-color:#0056b3;background:#edf5ff;color:#0056b3}
+      body.pap-quick-mode .pap-p20-none-mark {display:inline-flex;align-items:center;justify-content:center;flex:none;width:12px;height:12px;border:1px solid #64748b;border-radius:2px;box-sizing:border-box;line-height:1}
+      body.pap-quick-mode [aria-checked=true] .pap-p20-none-mark {background:#0056b3;border-color:#0056b3;color:white}
+      body.pap-quick-mode .pap-p20-actions {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+      body.pap-quick-mode .pap-p20-confirm {grid-column:1/-1;background:#f8fafc;border:1px solid #dbe4ee;border-radius:6px;padding:5px 7px}
+      body.pap-quick-mode .pap-p20-confirm p {margin:0 0 4px;line-height:1.3}
+      body.pap-quick-mode :is(.pap-p20-confirm,.pap-p20-return) button[data-p20-action=confirm],
+      body.pap-quick-mode .pap-p20-return button[data-p20-action=validate] {background:#0056b3;color:white;border-color:#0056b3}
+      body.pap-quick-mode .pap-p20-confirm button:disabled {opacity:.55;cursor:not-allowed}
+      body.pap-quick-mode .pap-p20-return {margin:4px 0;justify-content:flex-end;font-size:.875rem}
+      body.pap-quick-mode #papBiologySection > label {grid-column:2/-1;margin:0!important;padding-inline-start:8px;box-sizing:border-box;font-size:inherit;line-height:inherit;min-width:0;display:block}
+      #papBiologySection .pap-p20-bio-end {white-space:nowrap}
+      body.pap-quick-mode #papBiologySection input[name="bio_ok"] {width:12px;height:12px;min-width:12px;min-height:12px;box-sizing:border-box;transform:none;margin:0 4px 0 0;vertical-align:middle}
+      /* Aides de consultation ciblées : mêmes textes et liens, format compact. */
+      #infoModal.pap-compact-consultation-info {padding-right:12px}
+      #infoModal.pap-compact-consultation-info .modal-content {padding:12px;width:360px;max-width:calc(100vw - 24px);box-sizing:border-box;gap:6px;border-radius:8px;font-size:.875rem;line-height:1.35}
+      #infoModal.pap-compact-consultation-info #infoModalTitle {font-size:inherit;font-weight:700;line-height:inherit}
+      #infoModal.pap-compact-consultation-info #infoModalBody {font-size:inherit;line-height:inherit!important;margin:2px 0!important;cursor:pointer}
+      #infoModal.pap-compact-consultation-info #infoModalBody a {cursor:pointer}
+      #infoModal.pap-compact-consultation-info .modal-content > div:last-child {display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px!important}
+      #infoModal.pap-compact-consultation-info .btn {width:auto!important;padding:5px 10px;margin:0;font-size:inherit;border-radius:5px;line-height:1.3}
+      body.pap-quick-mode #papMedicationClassesPanel {margin-block:4px}
+      body.pap-quick-mode .pap-p20-row [hidden],body.pap-quick-mode .pap-p20-return[hidden] {display:none!important}
+      @media(max-width:600px){
+        body.pap-quick-mode :is(.pap-p20-row,#papBiologySection) {grid-template-columns:minmax(0,1fr) auto 94px;gap:3px 6px}
+        body.pap-quick-mode .pap-p20-toggle {width:94px}
+        body.pap-quick-mode .pap-p20-summary {grid-column:1/-1;grid-row:2}
+        body.pap-quick-mode .pap-p20-summary:empty {display:none}
+        body.pap-quick-mode .pap-p20-confirm {grid-row:3}
+        body.pap-quick-mode #papBiologySection > label {grid-column:1/-1}
+      }
+    </style>
+    <style id="papP20ApStyles">
+      /* P20-R2 : même axe que le tableau du contexte médical, aucun champ dupliqué. */
+      body.pap-quick-mode #papP20RcvRow,
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) :is(.pap-ap-sedentarite-block,.pap-ap-current-block,.pap-ap-target-block) {
+        display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr);align-items:center;
+        gap:3px 8px;padding:3px 0!important;margin:0!important;border:0;box-sizing:border-box;font-size:.875rem;line-height:1.3;
+      }
+      body.pap-quick-mode #papP20RcvRow {margin:6px 0!important}
+      body.pap-quick-mode #papP20RcvRow > h2 {margin:0;min-width:0}
+      /* R2B : abaisser légèrement les radios RCV, sans décaler leur axe horizontal. */
+      @media(min-width:601px){
+        body.pap-quick-mode #papP20RcvRow > #rcv-container {position:relative;top:2px}
+      }
+      body.pap-quick-mode .pap-p20-ap-heading {justify-content:space-between;gap:6px;margin:4px 0}
+      body.pap-quick-mode .pap-p20-ap-heading h2 {margin:0}
+      body.pap-quick-mode #papQuickApDetailsToggle,
+      body.pap-quick-mode #papP20ApReturn {font:inherit;font-size:.875rem;line-height:1.3;padding:3px 7px;margin:0;min-height:26px;white-space:nowrap;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;color:#1f2937;cursor:pointer;box-sizing:border-box}
+      body.pap-quick-mode #papQuickApDetailsToggle {width:100px;flex:none}
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) :is(.pap-ap-sedentarite-block > h3,.pap-ap-current-subtitle,.pap-ap-target-block > h3) {
+        grid-column:1;display:block;width:auto;min-width:0;margin:0!important;padding:0 0 0 10px!important;
+        font-size:inherit;font-weight:600;line-height:inherit;color:#0056b3;box-sizing:border-box;
+      }
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) .pap-ap-current-block > h3 {display:none!important}
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) .pap-ap-current-block > .pap-ap-experience-block {display:contents!important}
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) .pap-ap-experience-block > .pap-ap-experience-section,
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) .pap-quick-ap-detail:not(.pap-ap-experience-block),
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) :is(.pap-physical-tests-heading,#physicalTestsBlock) {display:none!important}
+      body.pap-quick-mode #papP20RcvRow > #rcv-container,
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) :is(.pap-ap-sedentarite-block > div:has(> label > input[name="sedentaire"]),#niveau-container,#niveau-vise-container) {
+        grid-column:2;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:3px 8px!important;
+        width:100%;min-width:0;max-width:510px;justify-self:start;box-sizing:border-box;margin:0!important;padding:0 0 0 8px!important;
+      }
+      body.pap-quick-mode #papP20RcvRow > #rcv-container > label,
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) :is(.pap-ap-sedentarite-block > div:has(> label > input[name="sedentaire"]),#niveau-container,#niveau-vise-container) > label {
+        display:inline-flex;align-items:center;gap:5px;min-width:0;margin:0!important;padding:0!important;
+        font-size:.875rem;line-height:1.3;white-space:normal;
+      }
+      body.pap-quick-mode #papP20RcvRow input[type=radio],
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) :is(.pap-ap-sedentarite-block,#niveau-container,#niveau-vise-container) input[type=radio] {transform:none;margin:0!important;flex:none}
+      body.pap-quick-mode :is(#papP20RcvRow,.pap-ap-current-block,.pap-ap-target-block) > #papHasGuideStop {grid-column:2/-1;justify-self:start;margin:0}
+      #papP20ApSummary,#papP20ApReturnRow {display:none}
+      body.pap-quick-mode:not(.pap-quick-show-ap-details) #papP20ApSummary:not([hidden]) {display:block;margin:3px 0 4px 10px;color:#475569;font-size:.8rem;line-height:1.3;overflow-wrap:anywhere}
+      body.pap-quick-mode.pap-quick-show-ap-details #papP20ApReturnRow {display:flex;justify-content:flex-end;margin:4px 0}
+      @media(max-width:600px){
+        body.pap-quick-mode #papP20RcvRow,
+        body.pap-quick-mode:not(.pap-quick-show-ap-details) :is(.pap-ap-sedentarite-block,.pap-ap-current-block,.pap-ap-target-block) {grid-template-columns:minmax(0,1fr);gap:3px 6px}
+        body.pap-quick-mode #papP20RcvRow > #rcv-container,
+        body.pap-quick-mode:not(.pap-quick-show-ap-details) :is(.pap-ap-sedentarite-block > div:has(> label > input[name="sedentaire"]),#niveau-container,#niveau-vise-container) {grid-column:1;gap:4px 6px!important}
+        body.pap-quick-mode :is(#papP20RcvRow,.pap-ap-current-block,.pap-ap-target-block) > #papHasGuideStop {grid-column:1}
+        body.pap-quick-mode #papQuickApDetailsToggle {width:94px}
+      }
+    </style>
+    <style id="papP20GeneralMotivationDecisionsStyles">
+      /* P20-R3 : uniquement les contrôles historiques des sections 1, 5, 6 et 7. */
+      .crc-page .general-data-grid {gap:6px 10px;margin-top:4px;margin-bottom:6px}
+      @media(min-width:701px){
+        .crc-page .general-data-grid {grid-template-columns:repeat(4,80px) minmax(170px,1fr)}
+      }
+      .crc-page .general-data-field .general-data-label {font-size:.875rem;line-height:1.3;margin:0 0 3px}
+      .crc-page .general-data-field input[type="number"],
+      .crc-page #papQuickMotivationDetail input[type="number"]:is([name="importance_ap"],[name="confiance_ap"]) {
+        width:80px;max-width:100%;height:26px;min-height:26px;padding:3px 7px;margin:0;
+        font-size:.875rem;line-height:1.3;border-radius:5px;box-sizing:border-box;
+      }
+      .crc-page :is(.general-data-sex-options,.general-data-imc-result,.general-data-imc-fallback) {min-height:26px;font-size:.875rem;line-height:1.3}
+      .crc-page :is(.general-data-sex-options,.general-data-imc-fallback) {gap:8px}
+      .crc-page :is(.general-data-sex-options,.general-data-imc-fallback) label {font-size:.875rem;line-height:1.3;gap:4px}
+      .crc-page :is(.general-data-sex-options,.general-data-imc-fallback) input[type="radio"] {margin:0;transform:none;flex:none}
+
+      /* Motivation : réduire les blancs, conserver les zones de texte et leurs actions. */
+      body.pap-quick-mode #papQuickMotivationDetail.pap-quick-optional-open {padding-block:6px}
+      .crc-page #papQuickMotivationDetail > .sub-group:has(> :is(textarea[name="leviers"],textarea[name="freins"],input[name="importance_ap"],input[name="confiance_ap"])) {margin-top:4px}
+      .crc-page #papQuickMotivationDetail > .sub-group:has(> :is(textarea[name="leviers"],textarea[name="freins"],input[name="importance_ap"],input[name="confiance_ap"])) > h3 {margin-bottom:3px}
+      .crc-page #papQuickMotivationDetail textarea:is([name="leviers"],[name="freins"]) {margin-top:2px}
+      body.pap-quick-mode .pap-quick-section-heading:has(> #papQuickMotivationToggle) {gap:6px;flex-wrap:wrap}
+      body.pap-quick-mode #papQuickMotivationSummary {font-size:.8rem}
+      body.pap-quick-mode #papQuickMotivationToggle {font:inherit;font-size:.875rem;line-height:1.3;width:100px;flex:none;padding:3px 7px;margin:0 0 0 auto;min-height:26px;white-space:nowrap;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;color:#1f2937;cursor:pointer;box-sizing:border-box}
+
+      /* 6 et 7 : même axe et même pas de colonnes que RCV/AP, titres historiques sur leur ligne. */
+      body.pap-quick-mode .crc-page .form-group:has(> label > input:is([name="consultation_ap"],[name="epreuve_effort"])) {
+        display:grid;grid-template-columns:calc(27% + 8px) repeat(3,minmax(0,min(162px,calc((73% - 32px)/3))));gap:3px 8px;align-items:center;
+      }
+      body.pap-quick-mode .crc-page .form-group:has(> label > input:is([name="consultation_ap"],[name="epreuve_effort"])) > h2 {grid-column:1/-1;margin-bottom:1px}
+      body.pap-quick-mode .crc-page .form-group > label:has(> input:is([name="consultation_ap"],[name="epreuve_effort"])) {
+        display:inline-flex!important;justify-self:start;align-items:center;gap:5px;min-width:0;margin:0!important;padding:0!important;font-size:.875rem;line-height:1.3;white-space:normal;
+      }
+      body.pap-quick-mode .crc-page .form-group > label:has(> input:is([name="consultation_ap"],[name="epreuve_effort"])[value="oui"]) {grid-column:2}
+      body.pap-quick-mode .crc-page .form-group > label:has(> input:is([name="consultation_ap"],[name="epreuve_effort"])[value="non"]) {grid-column:3}
+      body.pap-quick-mode .crc-page .form-group > label:has(> input:is([name="consultation_ap"],[name="epreuve_effort"])[value="peut_etre"]) {grid-column:4}
+      body.pap-quick-mode .crc-page .form-group > label > input:is([name="consultation_ap"],[name="epreuve_effort"]) {transform:none;margin:0!important;flex:none}
+      @media(max-width:600px){
+        body.pap-quick-mode #papQuickMotivationToggle {width:94px}
+        body.pap-quick-mode .crc-page .form-group:has(> label > input:is([name="consultation_ap"],[name="epreuve_effort"])) {grid-template-columns:2px repeat(3,minmax(0,1fr));gap:3px 6px}
+      }
+    </style>
+
+    <style id="papP20ObjectivesCompactStyles">
+      /* P20-R4 : espacement local des décisions médicales, sans changer les radios. */
+      .crc-page .form-group:has(> label > input:is([name="consultation_ap"],[name="epreuve_effort"])) {margin-bottom:5px}
+      .crc-page .form-group:has(> label > input[name="epreuve_effort"]) > h2,
+      .crc-page .form-group:has(> .pap-objectives-level) > h2 {margin-top:7px}
+
+      /* Trois zones historiques : une ligne initiale, contenu intégralement accessible. */
+      .crc-page textarea.pap-objectives-textarea:is(#engagement_patient_goal,#objectif_functional_analysis,[name="objectifs_ap"]) {
+        min-height:30px;padding:5px 10px;margin-top:3px;overflow-y:auto;line-height:1.35;
+      }
+      @supports (field-sizing:content) {
+        .crc-page textarea.pap-objectives-textarea:is(#engagement_patient_goal,#objectif_functional_analysis,[name="objectifs_ap"]) {
+          field-sizing:content;height:auto!important;
+        }
+      }
+      .crc-page textarea.pap-objectives-textarea:is(#engagement_patient_goal,#objectif_functional_analysis,[name="objectifs_ap"]) + div {
+        font-size:.8rem!important;line-height:1.3;
+      }
+
+    </style>
+
+    <style id="papP20FinalConsultationStyles">
+      /* HAS : même bouton et même résultat, moins d’espace réservé. */
+      .crc-page #hasBlock {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:9px 10px;margin:8px 0 4px}
+      .crc-page #hasBlock > div:has(> #refreshHAS) {margin:0 0 0 auto!important;min-width:0}
+      .crc-page #refreshHAS {width:auto;max-width:100%;margin:0;padding:3px 8px;min-height:26px;font-size:.875rem;line-height:1.3;border-radius:5px;border:1px solid #cbd5e1;box-sizing:border-box}
+      .crc-page #hasContent {flex:0 0 100%;min-width:0;margin-top:0!important}
+      .crc-page #hasContent > .pap-has-recommendations {margin-top:0!important;padding:8px 10px!important}
+      .crc-page #hasContent > .pap-has-recommendations > em {display:block;margin-top:3px}
+      .crc-page .form-group:has(> label > input[name="consultation_ap"]) > h2 {margin-top:7px}
+
+      /* 8 : analyse directement accessible si le niveau historique est visible. */
+      #papQuickObjectiveFunctionalDetail {margin:0;padding:0;border:0}
+      #papP20GeneralObjectivesToggle,#papP20GeneralObjectivesSummary {display:none}
+      body.pap-quick-mode #papP20GeneralObjectivesHeading {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+      body.pap-quick-mode #papP20GeneralObjectivesSummary {
+        display:inline;flex:0 1 auto;min-width:0;font-size:.8rem;font-weight:400;line-height:1.3;color:#475569;overflow-wrap:anywhere;
+      }
+      body.pap-quick-mode #papP20GeneralObjectivesToggle {
+        display:inline-block;flex:none;margin:0 0 0 auto;width:100px;min-height:26px;padding:3px 7px;font:inherit;font-weight:400;font-size:.875rem;line-height:1.3;white-space:nowrap;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;color:#1f2937;cursor:pointer;
+      }
+      body.pap-quick-mode #papP20GeneralObjectivesHeading:has(> #papP20GeneralObjectivesToggle[aria-expanded="false"]) + #papP20GeneralObjectivesDetail {display:none}
+      body.pap-quick-mode #papP20GeneralObjectivesHeading:has(> #papP20GeneralObjectivesToggle[aria-expanded="true"]) > #papP20GeneralObjectivesSummary {display:none}
+
+      /* Sections 8 à 11 : uniquement les marges et axes des boutons historiques. */
+      body.pap-quick-mode .crc-page .form-group:has(> .pap-objectives-level),
+      body.pap-quick-mode .crc-page .form-group:has(> #apaLimitationsCompact),
+      body.pap-quick-mode .crc-page .pap-orientation-section {margin-bottom:10px}
+      body.pap-quick-mode :is(#apaLimitationsCompact,.pap-orientation-heading) {flex-wrap:wrap;gap:4px 8px}
+      body.pap-quick-mode :is(#apaLimitationsCompact,.pap-orientation-heading) > h2 {margin-top:8px;margin-bottom:0}
+      body.pap-quick-mode #papPrescriptionSection {margin-top:8px}
+      body.pap-quick-mode :is(#toggleApaLimitationsPanel,#orientationApaToggleButton) {
+        margin:0 0 0 auto;min-height:26px;padding:3px 7px;font:inherit;font-size:.875rem;line-height:1.3;white-space:normal;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;max-width:100%;
+      }
+      body.pap-quick-mode #toggleApaLimitationsPanel {width:100px;flex:none}
+      @media(max-width:600px) {
+        body.pap-quick-mode :is(#papP20GeneralObjectivesToggle,#toggleApaLimitationsPanel) {width:94px}
+      }
+    </style>
+
+    <style id="papP20OrientationCompactStyles">
+      /* Titres et synthèses : même ligne de base, bouton centré. */
+      body.pap-quick-mode #papP20GeneralObjectivesHeading {align-items:baseline}
+      body.pap-quick-mode #papP20GeneralObjectivesToggle {align-self:center}
+      body.pap-quick-mode .crc-page :is(#apaLimitationsCompact,.pap-orientation-heading) {align-items:baseline;margin-top:8px}
+      body.pap-quick-mode .crc-page :is(#apaLimitationsCompact,.pap-orientation-heading) > h2 {margin-top:0;margin-bottom:0}
+      body.pap-quick-mode :is(#apaLimitationsCompactText,#orientationApaStatusSummary) {line-height:1.3;white-space:normal}
+      body.pap-quick-mode :is(#toggleApaLimitationsPanel,#orientationApaToggleButton) {align-self:center}
+
+      /* Les libellés complets restent dans les labels, sans ajouter de champ. */
+      #papOrientationRetainedCard .pap-p20-orientation-short-label {display:none}
+      #papOrientationRetainedCard .pap-p20-orientation-short-label::after {content:attr(data-pap-label)}
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard {
+        display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;
+        gap:4px 12px;padding:2px 0!important;margin:4px 0 0!important;border:0!important;border-radius:0;background:transparent!important;
+      }
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard .pap-p20-orientation-full-label {
+        position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+      }
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard .pap-p20-orientation-short-label {display:inline}
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard > div:first-child {
+        align-self:start;margin:0!important;padding-top:2px;font-size:.875rem;line-height:1.3;
+      }
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papP20OrientationChoices {
+        display:flex!important;align-items:center;flex-wrap:wrap;gap:4px 16px!important;min-width:0;
+      }
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papP20OrientationChoices > label {
+        display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:0;white-space:nowrap;font-size:.875rem;line-height:1.3;
+      }
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papP20OrientationChoices > label > input {
+        margin:0!important;transform:none;flex:none;
+      }
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papP20OrientationProfessions {
+        order:1;flex:0 0 100%;min-width:0;box-sizing:border-box;padding-left:16px!important;margin:0!important;gap:3px 12px!important;
+      }
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard:not(:has(input[name="orientation_framework"][value="rehabilitation"]:checked,input[name="orientation_ap"]:checked)) #papP20OrientationProfessions {display:none!important}
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard > :is(#orientationCoherencePanelT4,div:last-child) {grid-column:1/-1}
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard > div:last-child {margin:0!important;font-size:.8rem!important}
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard .pap-p20-orientation-relay-note {display:none}
+      #papP20OrientationReturnRow {display:none}
+      body.pap-quick-mode #papP20OrientationReturnRow {display:flex;justify-content:flex-end;margin:4px 0}
+      #papP20OrientationReturn {
+        padding:3px 7px;min-height:26px;margin:0;font:inherit;font-size:.875rem;line-height:1.3;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;color:#1f2937;cursor:pointer;box-sizing:border-box;
+      }
+      @media(max-width:600px) {
+        body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard {grid-template-columns:minmax(0,1fr)}
+        body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papP20OrientationChoices {padding-left:8px;gap:4px 12px!important}
+      }
+    </style>
+
+    <style id="papP20ConsultationFinishStyles">
+      /* P20-R7 : hiérarchie, retrait et alignements dans le formulaire uniquement. */
+      .crc-page #consultationForm h2 {font-size:1rem;font-weight:600;line-height:1.35;color:#0056b3}
+      .crc-page #consultationForm h2:has(+ .pathologies-grid),
+      .crc-page #consultationForm .sub-group h3.pap-objectives-level-title,
+      .crc-page #consultationForm .pap-prescription-subtitle,
+      .crc-page #consultationForm .sub-group > h3.pap-prescription-item-title,
+      .crc-page #consultationForm #papOrientationRetainedCard > div:first-child {
+        font-size:.875rem;font-weight:600!important;line-height:1.3;color:#1f2937;
+      }
+      .crc-page #consultationForm .general-data-grid {padding-inline-start:10px;box-sizing:border-box}
+      .crc-page #consultationForm .general-data-field .general-data-label,
+      .crc-page #consultationForm .pap-objectives-subtitle {font-size:.875rem;line-height:1.3;font-weight:600;color:#0056b3}
+      body.pap-quick-mode .pap-orientation-section:has(#orientation_ap_toggle:not(:checked)) #papOrientationRetainedCard {padding-inline-start:18px!important}
+      body.pap-quick-mode #consultationForm :is(.pap-quick-status-summary,.pap-p20-summary,#papP20GeneralObjectivesSummary) {
+        font-size:.8rem;font-weight:400;line-height:1.3;color:#475569;
+      }
+
+      /* P20-R7B : même noir et même graisse pour les sous-titres des blocs 1, 2, 4, 8 et 10. */
+      .crc-page #consultationForm .general-data-field .general-data-label,
+      .crc-page #consultationForm .pap-p20-label,
+      .crc-page #consultationForm #papBiologyHeading,
+      .crc-page #consultationForm #papMedicalContextSection > div:has(+ #precautionSearchBlock) > strong,
+      .crc-page #consultationForm h2:has(+ .pathologies-grid),
+      .crc-page #consultationForm :is(.pap-ap-sedentarite-block > h3,.pap-ap-current-block > h3,.pap-ap-current-subtitle,.pap-ap-target-block > h3),
+      .crc-page #consultationForm #papPastPracticeHeading > span:first-child,
+      .crc-page #consultationForm .sub-group h3.pap-objectives-level-title,
+      .crc-page #consultationForm .pap-objectives-subtitle,
+      .crc-page #consultationForm #papOrientationRetainedCard > div:first-child {
+        font-size:.875rem;font-weight:650!important;color:#3b4149;line-height:1.3;
+      }
+      .crc-page #consultationForm #papObjectiveGeneralReferenceDetails > summary > .pap-cognitive-ux-section-title {
+        font-size:.8rem;font-weight:500;color:#475569;line-height:1.3;
+      }
+
+      /* Les champs existants restent uniques; repli naturel quand la place manque. */
+      #papP20ResourcesHeading {display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;margin:8px 0 6px 10px}
+      #papP20ResourcesHeading > .pap-prescription-subtitle {margin:0;min-width:0}
+      #papP20ResourcesInfo {
+        display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+        background:transparent;border:0;padding:0;margin:0 6px 0 2px;cursor:pointer;width:20px;height:20px;box-sizing:border-box;
+      }
+      #papP20ResourcesInfo > .info-icon {margin:0}
+      #papP20ResourcesInfo:focus-visible {outline:2px solid #0056b3;outline-offset:2px;border-radius:4px}
+      #papP20ResourcesChoices {display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap}
+      .crc-page #consultationForm #papCourrierDestinataireSection:not(.hidden) {
+        display:grid;grid-template-columns:minmax(max-content,calc(27% + 8px)) repeat(2,minmax(0,min(162px,calc((73% - 32px)/3))));gap:4px 8px;align-items:center;
+      }
+      .crc-page #papCourrierDestinataireSection > h2 {margin:0;min-width:0}
+      .crc-page #consultationForm :is(#papP20ResourcesChoices,#papCourrierDestinataireSection) > label {
+        display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:0!important;font-size:.875rem;line-height:1.3;min-width:0;
+      }
+      .crc-page #consultationForm :is(#papP20ResourcesChoices,#papCourrierDestinataireSection) > label > input {margin:0!important;transform:none;flex:none}
+      @media(max-width:700px) {
+        .crc-page #consultationForm #papCourrierDestinataireSection:not(.hidden) {grid-template-columns:repeat(2,minmax(0,1fr))}
+        .crc-page #papCourrierDestinataireSection > h2 {grid-column:1/-1}
+      }
+    </style>
+
 </head>
 <body>
 <div class="container crc-page">
@@ -3886,21 +4218,7 @@ Maladie respiratoire chronique
 </label>
 
 </div>
-  <!-- Biologie -->
-<div id="papBiologyHeading" style="margin:10px 0 6px 0; font-weight:600;">
-  <strong>Biologie récente</strong>
-</div>
 
-<label>
-  <input type="checkbox" name="bio_ok">
-  Bilan biologique (bilan lipidique et créatininémie) datant de moins d’un an
- <span
-  class="info-icon"
-  onclick="event.preventDefault(); event.stopPropagation(); showBiologieInfo();"
->
-  i
-</span>   
-</label>
 </div>
         
     <div class="form-group">
@@ -4124,8 +4442,26 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
 </div>
 </div>
 
+<section id="papBiologySection">
+  <!-- Biologie -->
+<div id="papBiologyHeading" style="margin:10px 0 6px 0; font-weight:600;">
+  <strong>Biologie récente</strong>
+</div>
+
+<label>
+  <input type="checkbox" name="bio_ok">
+  Bilan biologique (bilan lipidique et créatininémie) datant de moins d’un <span class="pap-p20-bio-end">an
+ <span
+  class="info-icon"
+  onclick="event.preventDefault(); event.stopPropagation(); showBiologieInfo();"
+>
+  i
+</span></span>
+</label>
+</section>
+
 <h2>
-  3/ Évaluation du RCV (tableau 3) :
+  3/ Évaluation du RCV :
 
   <span
     class="info-icon"
@@ -5728,14 +6064,14 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
 </div>
     
 <div class="form-group">
-    <h2>6/ Une consultation Médicale d’AP est préconisée :</h2>
+    <h2>6/ Consultation médicale d’AP préconisée :</h2>
     <label><input type="radio" name="consultation_ap" value="oui"> Oui</label>
     <label><input type="radio" name="consultation_ap" value="non"> Non</label>
     <label><input type="radio" name="consultation_ap" value="peut_etre"> Peut être proposée</label>
 </div>
 
 <div class="form-group">
-    <h2>7/ Une épreuve d’effort est préconisée :</h2>
+    <h2>7/ Épreuve d’effort préconisée :</h2>
     <label><input type="radio" name="epreuve_effort" value="oui"> Oui</label>
     <label><input type="radio" name="epreuve_effort" value="non"> Non</label>
     <label><input type="radio" name="epreuve_effort" value="peut_etre"> Peut être proposée</label>
@@ -5770,13 +6106,9 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
       <textarea
         id="engagement_patient_goal"
         class="pap-objectives-textarea"
-        rows="2"
+        rows="1"
         placeholder="Ex. reprendre le vélo avec des amis ; refaire ses courses seul(e) ; continuer les randonnées..."
       ></textarea>
-
-      <div style="margin-top:6px;font-size:0.9rem;color:#555;">
-        Projet initial pouvant être repris, précisé ou reformulé lors de la discussion.
-      </div>
 
     </div>
 
@@ -5801,40 +6133,14 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
   <div class="pap-objectives-level-content">
 
 
-    <!-- Analyse fonctionnelle -->
-
+    <!-- Analyse fonctionnelle : affichage direct sous la condition historique du niveau. -->
     <div class="pap-objectives-subsection">
-
-      <div class="pap-quick-section-heading">
-
-        <span
-          id="papQuickObjectiveFunctionalSummary"
-          class="pap-quick-status-summary hidden"
-        >
-          analyse renseignée
-        </span>
-
-        <button
-          type="button"
-          id="papQuickObjectiveFunctionalToggle"
-          class="pap-quick-optional-toggle pap-quick-inline-toggle"
-          aria-expanded="false"
-          aria-controls="papQuickObjectiveFunctionalDetail"
-        >
-          ▸ Compléter
-        </button>
-
-      </div>
-
-      <div
-        id="papQuickObjectiveFunctionalDetail"
-        class="pap-quick-hide pap-quick-optional-detail"
-      >
+      <div id="papQuickObjectiveFunctionalDetail">
 
         <textarea
           id="objectif_functional_analysis"
           class="pap-objectives-textarea"
-          rows="2"
+          rows="1"
           placeholder="Ex. distance, escaliers, charges, dénivelé, durée, équilibre..."
         ></textarea>
 
@@ -5931,11 +6237,13 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
 
       <div class="pap-objectives-subsection">
 
-        <div class="pap-objectives-subtitle">
-          Objectifs généraux AP / sédentarité
+        <div class="pap-objectives-subtitle" id="papP20GeneralObjectivesHeading">
+          <span>Objectifs généraux AP / sédentarité</span>
+          <span id="papP20GeneralObjectivesSummary" role="status">Non renseignés</span>
+          <button type="button" id="papP20GeneralObjectivesToggle" aria-expanded="false" aria-controls="papP20GeneralObjectivesDetail">▸ Compléter</button>
         </div>
 
-        <div style="margin-left:10px;">
+        <div id="papP20GeneralObjectivesDetail" style="margin-left:10px;">
 
           <div style="margin:0;">
             <label>
@@ -5995,7 +6303,7 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
         <textarea
              name="objectifs_ap"
              class="pap-objectives-textarea"
-             rows="2"
+             rows="1"
              placeholder="Un objectif par ligne. Ex. aller au marché à pied ; reprendre le vélo ; marcher 10 min après le déjeuner..."
            ></textarea>
 
@@ -6788,10 +7096,10 @@ Aucune
   >
 
     <div style="font-weight:700; margin-bottom:8px;">
-      Cadre(s) retenu(s) avec le patient :
+      <span class="pap-p20-orientation-full-label">Cadre(s) retenu(s) avec le patient :</span><span class="pap-p20-orientation-short-label" aria-hidden="true" data-pap-label="Cadre(s) retenu(s) :"></span>
     </div>
 
-    <div
+    <div id="papP20OrientationChoices"
       style="
         display:grid;
         gap:2px; line-height:1.2;
@@ -6804,9 +7112,9 @@ Aucune
           name="orientation_framework"
           value="rehabilitation"
         >
-        Niveau 1 — Rééducation / réadaptation
+        <span class="pap-p20-orientation-full-label">Niveau 1 — Rééducation / réadaptation</span><span class="pap-p20-orientation-short-label" aria-hidden="true" data-pap-label="Rééducation"></span>
       </label>
-        <div style="display:flex; flex-wrap:wrap; gap:12px; padding-left:24px; font-size:0.9rem; margin-top:-5px;">
+        <div id="papP20OrientationProfessions" style="display:flex; flex-wrap:wrap; gap:12px; padding-left:24px; font-size:0.9rem; margin-top:-5px;">
           <label><input type="checkbox" name="orientation_ap" value="kine"> Kinésithérapeute</label>
           <label><input type="checkbox" name="orientation_ap" value="ergo"> Ergothérapeute</label>
           <label><input type="checkbox" name="orientation_ap" value="psychomot"> Psychomotricien.ne</label>
@@ -6818,7 +7126,7 @@ Aucune
           name="orientation_framework"
           value="apa"
         >
-        Niveau 2 — Programme d’APA (enseignant APA)
+        <span class="pap-p20-orientation-full-label">Niveau 2 — Programme d’APA (enseignant APA)</span><span class="pap-p20-orientation-short-label" aria-hidden="true" data-pap-label="APA"></span>
       </label>
 
       <label>
@@ -6827,7 +7135,7 @@ Aucune
           name="orientation_framework"
           value="supervisedOrdinaryAP"
         >
-        Niveau 3 — AP ordinaire supervisée / sport-santé (éducateur sportif)
+        <span class="pap-p20-orientation-full-label">Niveau 3 — AP ordinaire supervisée / sport-santé (éducateur sportif)</span><span class="pap-p20-orientation-short-label" aria-hidden="true" data-pap-label="Sport-santé"></span>
       </label>
 
       <label>
@@ -6836,7 +7144,7 @@ Aucune
           name="orientation_framework"
           value="autonomousOrdinaryAP"
         >
-        Niveau 4 — AP ordinaire en autonomie
+        <span class="pap-p20-orientation-full-label">Niveau 4 — AP ordinaire en autonomie</span><span class="pap-p20-orientation-short-label" aria-hidden="true" data-pap-label="Autonomie"></span>
       </label>
 
     </div>
@@ -6850,7 +7158,7 @@ Aucune
       "
     >
       Plusieurs cadres peuvent être associés.
-      Un relais vers un autre cadre peut être précisé si nécessaire.
+      <span class="pap-p20-orientation-relay-note">Un relais vers un autre cadre peut être précisé si nécessaire.</span>
     </div>
 
   </div>
@@ -7291,6 +7599,9 @@ Aucune
 
     </details>
 
+    <div id="papP20OrientationReturnRow">
+      <button type="button" id="papP20OrientationReturn">↑ Retour au tableau</button>
+    </div>
 
   </div>
 
@@ -7415,7 +7726,7 @@ Aucune
       <button type="button" id="papEnduranceNormal" aria-pressed="true" aria-controls="papEnduranceFields">Synthétique</button><span class="pv-view-pair pv-view-detail"><button type="button" id="papEnduranceDetailToggle" aria-pressed="false" aria-expanded="false" aria-controls="papEnduranceDetail">Détaillée</button><button type="button" class="pv-view-chevron" id="papEnduranceDetailChevron" aria-expanded="false" aria-controls="papEnduranceDetail" aria-label="Déplier la vue détaillée">▸</button></span><span class="pv-view-pair pv-view-progressif"><button type="button" id="papEnduranceProgressionToggle" aria-pressed="false" aria-expanded="false" aria-controls="papEnduranceProgressif">Progressif</button><button type="button" id="papEnduranceProgressionChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papEnduranceProgressif" aria-label="Déplier la vue progressif">▸</button></span>
     </div><div class="pv-main-actions" role="group" aria-label="Actions sur l’endurance"><span class="pv-deactivate-group"><button type="button" id="papEnduranceExclude" aria-label="Exclure l’endurance de la prescription">Exclure de la prescription</button><button type="button" class="pv-assist" data-pv-help="papEnduranceHelpDeactivate" aria-label="Aide sur l’exclusion de la prescription">i</button></span><button type="button" id="papEnduranceReset" aria-label="Réinitialiser l’endurance" title="Réinitialiser l’endurance">Réinitialiser</button></div>
   </div></div>
-  <div class="pv-help" id="papEnduranceHelpDeactivate">Exclut l’endurance des documents sans effacer les saisies de cette consultation. Réactivation possible. La réinitialisation, elle, efface les données de l’endurance.</div>
+  <div class="pv-help" id="papEnduranceHelpDeactivate" data-pap-simple-help>Exclut l’endurance des documents sans effacer les saisies de cette consultation. Réactivation possible. La réinitialisation, elle, efface les données de l’endurance.</div>
   <div id="clinicalCognitiveEnduranceV2" class="pap-cognitive-ux-host pap-cognitive-ux-local-host" style="display:none;"></div>
   <div class="pv-body">
     <fieldset id="papEnduranceFields">
@@ -7457,7 +7768,7 @@ Aucune
       <button type="button" id="papRenfoProgressionModeNormal" aria-pressed="true" aria-controls="papRenfoSessionCard">Synthétique</button><span class="pv-view-pair pv-view-detail"><button type="button" id="papRenfoDetailToggle" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-expanded="false" aria-pressed="false">Détaillée</button><button type="button" id="papRenfoDetailChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-label="Déplier la vue détaillée">▸</button></span><span class="pv-view-pair pv-view-progressif"><button type="button" id="papRenfoProgressionToggle" aria-controls="papRenfoProgressionQuick papRenfoAdvancedCalendar" aria-expanded="false" aria-pressed="false">Progressif</button><button type="button" id="papRenfoProgressionChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papRenfoProgressionQuick papRenfoAdvancedCalendar" aria-label="Déplier la vue progressif">▸</button></span>
     </div><div class="pv-main-actions" role="group" aria-label="Actions sur le renforcement"><span class="pv-deactivate-group"><button type="button" id="papRenfoDeactivate" aria-label="Exclure le renforcement de la prescription">Exclure de la prescription</button><button type="button" class="pv-assist" data-pv-help="papRenfoHelpDeactivate" aria-label="Aide sur l’exclusion de la prescription">i</button></span><button type="button" id="papRenfoResetTop" aria-label="Réinitialiser le renforcement" title="Réinitialiser le renforcement">Réinitialiser</button></div>
   </div></div>
-  <div class="pv-help" id="papRenfoHelpDeactivate">Exclut le renforcement des documents sans effacer les saisies de cette consultation. Réactivation possible. La réinitialisation, elle, efface les données du renforcement.</div>
+  <div class="pv-help" id="papRenfoHelpDeactivate" data-pap-simple-help>Exclut le renforcement des documents sans effacer les saisies de cette consultation. Réactivation possible. La réinitialisation, elle, efface les données du renforcement.</div>
   <div id="clinicalCognitiveStrengthV2" class="pap-cognitive-ux-host pap-cognitive-ux-local-host" style="display:none;"></div>
   <div class="pv-body" id="renforcement_musculaire_subgroup">
     <div id="papRenfoProgressionModes" class="pv-progression-modes" data-pap-progression-preparation hidden><span class="pv-view-pair pv-simple-pair"><button type="button" id="papRenfoProgressionModeRapide">Simple</button><button type="button" id="papRenfoSimpleChevron" class="pv-view-chevron" aria-expanded="false" aria-controls="papRenfoSessionCard papRenfoDetailPanel" aria-label="Déplier Simple — interface complète">▸</button></span><button type="button" id="papRenfoProgressionModeDetaille">Avancé</button></div>
@@ -7488,14 +7799,14 @@ Aucune
       <div class="pv-field" id="papRenfoSessionNameWrap" hidden><label for="papRenfoSessionName">Nom de la séance</label><input id="papRenfoSessionName" placeholder="Ex. Haut du corps"></div>
       <div class="pv-field"><label for="papRenfoFrequency">Séance(s)/semaine <button class="pv-assist" type="button" data-pv-help="papRenfoHelpFreq" aria-label="Aide sur la fréquence">i</button></label><div class="pv-suggest-wrap"><input id="papRenfoFrequency" type="number" min="0" max="10" step="1" placeholder="—"></div><div id="papRenfoHelpFreq" class="pv-help">Fréquence en séances par semaine, à préciser selon le contexte. Une case vide n'entraîne aucune déduction automatique.</div></div>
       <div class="pv-field"><label for="papRenfoDuration">Durée (min/séance)</label><div class="pv-suggest-wrap"><input id="papRenfoDuration" type="number" min="0" max="300" step="1" placeholder="—"></div></div>
-      <div class="pv-field"><label for="papRenfoEffort">Intensité (effort perçu) <button class="pv-assist" type="button" data-pv-help="papRenfoHelpEffort" aria-label="Aide sur l'intensité">i</button></label><select id="papRenfoEffort"><option value="">Non renseigné</option><option>Légère</option><option>Modérée</option><option>Élevée</option><option>À adapter selon le contexte</option></select><div id="papRenfoHelpEffort" class="pv-help">L'effort perçu en renforcement ne se confond pas avec l'intensité cardio-respiratoire. Charges, variantes et récupérations sont disponibles en Détaillée.</div></div>
+      <div class="pv-field"><label for="papRenfoEffort">Intensité (effort perçu) <button class="pv-assist" type="button" data-pv-help="papRenfoHelpEffort" aria-label="Aide sur l'intensité">i</button></label><select id="papRenfoEffort"><option value="">Non renseigné</option><option>Légère</option><option>Modérée</option><option>Élevée</option><option>À adapter selon le contexte</option></select><div id="papRenfoHelpEffort" class="pv-help" data-pap-simple-help>L'effort perçu en renforcement ne se confond pas avec l'intensité cardio-respiratoire. Charges, variantes et récupérations sont disponibles en Détaillée.</div></div>
       <div class="pv-field" id="papRenfoZonesCompact"><label for="papRenfoZonesToggle">Zones ciblées <button type="button" class="pv-assist" data-pv-help="papRenfoHelpZones" aria-label="Aide sur les zones">i</button></label><button type="button" id="papRenfoZonesToggle" aria-expanded="false" aria-controls="papRenfoZonesMenu"><span id="papRenfoZonesToggleText">—</span><span aria-hidden="true">▾</span></button><div id="papRenfoZonesMenu" role="group" aria-label="Zones ciblées — choix multiples" hidden><button type="button" data-pap-zone-compact="MI" aria-pressed="false"><span aria-hidden="true"></span>Membres inférieurs</button><button type="button" data-pap-zone-compact="MS" aria-pressed="false"><span aria-hidden="true"></span>Membres supérieurs</button><button type="button" data-pap-zone-compact="Tronc" aria-pressed="false"><span aria-hidden="true"></span>Tronc</button><button type="button" data-pap-zone-compact="Tout" aria-pressed="false"><span aria-hidden="true"></span>Ensemble du corps</button></div></div>
     </div>
     <div class="pv-days-row" id="papRenfoDays" hidden><span class="pv-days-label" id="papRenfoDaysLabel">Jours de pratique indicatifs</span><div class="pv-days-buttons" role="group" aria-labelledby="papRenfoDaysLabel" aria-describedby="papRenfoDaysWarning"><button type="button" data-pap-renfo-day="lun" aria-pressed="false" aria-label="Lundi">Lun</button><button type="button" data-pap-renfo-day="mar" aria-pressed="false" aria-label="Mardi">Mar</button><button type="button" data-pap-renfo-day="mer" aria-pressed="false" aria-label="Mercredi">Mer</button><button type="button" data-pap-renfo-day="jeu" aria-pressed="false" aria-label="Jeudi">Jeu</button><button type="button" data-pap-renfo-day="ven" aria-pressed="false" aria-label="Vendredi">Ven</button><button type="button" data-pap-renfo-day="sam" aria-pressed="false" aria-label="Samedi">Sam</button><button type="button" data-pap-renfo-day="dim" aria-pressed="false" aria-label="Dimanche">Dim</button></div></div>
     <div id="papRenfoDaysWarning" class="pv-days-warning" role="status" hidden></div>
     <div class="pv-volume"><span>Temps hebdomadaire prévu pour cette séance</span><strong id="papRenfoVolume">À préciser</strong></div>
     <div class="pv-zones-head"><strong>Zones ciblées <button type="button" class="pv-assist" data-pv-help="papRenfoHelpZones" aria-label="Aide sur les zones">i</button></strong><button type="button" id="papRenfoAllZones">Tout sélectionner</button></div>
-    <div id="papRenfoHelpZones" class="pv-help">Choisir une ou plusieurs zones de cette séance. « Ensemble du corps » sélectionne les trois régions.</div>
+    <div id="papRenfoHelpZones" class="pv-help" data-pap-simple-help>Choisir une ou plusieurs zones de cette séance. « Ensemble du corps » sélectionne les trois régions.</div>
     <div class="pv-zones" id="papRenfoZones">
       <label class="pv-zone"><input type="checkbox" value="MI"><span class="pv-label-long">Membres inférieurs</span><span class="pv-label-short">Mb inf</span></label>
       <label class="pv-zone"><input type="checkbox" value="MS"><span class="pv-label-long">Membres supérieurs</span><span class="pv-label-short">Mb sup</span></label>
@@ -7622,7 +7933,7 @@ Aucune
 <div class="pv-help" id="papSouplesseHelpCommonRestReps">Repos facultatif à l’intérieur d’une série, entre deux répétitions ou maintiens répétés, jamais après le dernier. Exemple : 8 répétitions = 7 intervalles. Distinct du repos entre séries.</div>
 <div class="pv-help" id="papSouplesseHelpEx-restReps">Repos facultatif à l’intérieur d’une série, entre deux répétitions ou maintiens répétés, jamais après le dernier. Exemple : 8 répétitions = 7 intervalles. Distinct du repos entre séries. Indiquer 0 si aucun repos.</div>
 <div class="pv-help" id="papSouplesseHelpEx-note">Précisions et adaptations choisies par le médecin.</div>
-<div class="pv-help" id="papSouplesseHelpExclude">Exclut la souplesse des documents sans effacer les saisies. Réactivation possible. La réinitialisation efface les données de souplesse.</div>
+<div class="pv-help" id="papSouplesseHelpExclude" data-pap-simple-help>Exclut la souplesse des documents sans effacer les saisies. Réactivation possible. La réinitialisation efface les données de souplesse.</div>
   <div class="pv-body"><fieldset id="papSouplesseFields" style="border:0;padding:0;margin:0;min-width:0">
     <div id="papSouplesseProgressionQuick" data-pap-progression-preparation hidden><div class="pv-progression-horizon"><label for="papSouplesseProgressionHorizon">Durée du plan</label><input id="papSouplesseProgressionHorizon" data-pap-sm-progression-suggest="count" type="number" min="1" step="1" placeholder="—" aria-label="Valeur de l’échéance"><select id="papSouplesseProgressionUnit" aria-label="Unité de l’échéance"><option value="semaines">semaines</option><option value="mois">mois</option></select><div id="papSouplesseHorizonActions" class="pv-progression-actions" hidden><button type="button" id="papSouplesseProgressionSetHorizon">OK</button><button type="button" id="papSouplesseHorizonClear">Effacer</button><button type="button" id="papSouplesseHorizonCancel">Fermer</button></div><span id="papSouplesseHorizonFeedback" role="status" tabindex="-1"></span></div><div id="papSouplesseProgressionSource" class="pv-sm-status" role="status"></div><div class="pv-progression-actions"><span id="papSouplesseProgressionInitialStatus" class="pv-sm-status"></span><button type="button" id="papSouplesseProgressionCorrect" hidden>Corriger en Détaillée</button></div><div class="pv-help" id="papSouplesseHelpProgressionDebut">S1 reste la séance initiale retenue. Le début et la cible sont choisis volontairement.</div></div>
     <div class="pv-session-tabs" id="papSouplesseSessionTabs" role="group" aria-label="Types de séances de souplesse" hidden></div>
@@ -7632,7 +7943,7 @@ Aucune
       <div class="pv-grid3" id="papSouplesseGoalsRow" hidden><div class="pv-field" id="papSouplesseObjectivesCompact"><label for="papSouplesseObjectivesToggle">Objectifs de pratique <button type="button" class="pv-assist" data-pv-help="papSouplesseHelpObjectives" aria-label="Aide : Objectifs de pratique">i</button></label><button type="button" class="pv-sm-choice-toggle" id="papSouplesseObjectivesToggle" aria-expanded="false" aria-controls="papSouplesseObjectivesMenu"><span id="papSouplesseObjectivesToggleText" class="pv-sm-choice-text">—</span><span aria-hidden="true">▾</span></button><div id="papSouplesseObjectivesMenu" class="pv-sm-choice-menu pv-objectives-menu" role="group" aria-label="Objectifs de pratique — choix multiples" hidden><button type="button" data-pap-sm-clear><span aria-hidden="true">—</span>Non renseigné</button><button type="button" data-pap-sm-choice="Souplesse / étirements" aria-pressed="false"><span aria-hidden="true"></span>Souplesse / étirements</button><button type="button" data-pap-sm-choice="Mobilité active" aria-pressed="false"><span aria-hidden="true"></span>Mobilité active</button><button type="button" data-pap-sm-choice="Mobilité fonctionnelle" aria-pressed="false"><span aria-hidden="true"></span>Mobilité fonctionnelle</button></div><div class="pv-help" id="papSouplesseHelpObjectives">Objectifs facultatifs et cumulables. Aucun exercice ni dosage n’est choisi automatiquement.</div></div><div class="pv-field"><label for="papSouplessePractice">Activité / modalité</label><input id="papSouplessePractice" placeholder="Ex. yoga, étirements…"></div><div class="pv-field"><label for="papSouplesseEquipment">Matériel disponible</label><select id="papSouplesseEquipment"><option value="">Non renseigné</option><option>Sans élastique</option><option>Élastique disponible</option></select></div></div>
       <div id="papSouplesseNameHome"><div class="pv-field" id="papSouplesseNameWrap" hidden><label for="papSouplesseName">Nom de la séance</label><input id="papSouplesseName" placeholder="Ex. mobilité du matin"></div></div>
       <div class="pv-grid3" id="papSouplesseEssentialRow"><div class="pv-field"><label for="papSouplesseFrequency">Séance(s)/semaine</label><div class="pv-suggest-wrap"><input id="papSouplesseFrequency" type="number" min="1" max="10" step="1" placeholder="—"></div></div><div class="pv-field"><label for="papSouplesseDuration">Durée (min/séance)</label><div class="pv-suggest-wrap"><input id="papSouplesseDuration" type="number" min="0" max="600" step="any" placeholder="—"></div></div><div class="pv-field" id="papSouplesseToleranceWrap" hidden><label for="papSouplesseTolerance">Tolérance / amplitude</label><select id="papSouplesseTolerance"><option value="">Non précisée</option><option>Amplitude confortable, sans douleur recherchée</option><option>Légère tension musculaire, sans douleur recherchée</option><option>À préciser dans les consignes</option></select></div><div class="pv-field" id="papSouplesseZonesCompact"><label for="papSouplesseZonesToggle">Zones ciblées <button type="button" class="pv-assist" data-pv-help="papSouplesseHelpZones" aria-label="Aide : Zones ciblées">i</button></label><button type="button" class="pv-sm-choice-toggle" id="papSouplesseZonesToggle" aria-expanded="false" aria-controls="papSouplesseZonesMenu"><span id="papSouplesseZonesToggleText" class="pv-sm-choice-text">—</span><span aria-hidden="true">▾</span></button><div id="papSouplesseZonesMenu" class="pv-sm-choice-menu" role="group" aria-label="Zones ciblées — choix multiples" hidden><button type="button" data-pap-sm-clear><span aria-hidden="true">—</span>Non renseigné</button><button type="button" data-pap-sm-choice="MI" aria-pressed="false"><span aria-hidden="true"></span>Membres inférieurs</button><button type="button" data-pap-sm-choice="MS" aria-pressed="false"><span aria-hidden="true"></span>Membres supérieurs</button><button type="button" data-pap-sm-choice="Tronc" aria-pressed="false"><span aria-hidden="true"></span>Tronc</button><button type="button" data-pap-sm-choice="Tout" aria-pressed="false"><span aria-hidden="true"></span>Ensemble du corps</button></div></div></div>
-      <div class="pv-help" id="papSouplesseHelpZones">Choisir une ou plusieurs zones. « Ensemble du corps » sélectionne les trois régions. Préciser si besoin une localisation dans les adaptations complémentaires.</div>
+      <div class="pv-help" id="papSouplesseHelpZones" data-pap-simple-help>Choisir une ou plusieurs zones. « Ensemble du corps » sélectionne les trois régions. Préciser si besoin une localisation dans les adaptations complémentaires.</div>
       <div id="papSouplesseDetail" hidden><div class="pv-days-row" id="papSouplesseDays" hidden><span class="pv-days-label" id="papSouplesseDaysLabel">Jours de pratique indicatifs</span><div class="pv-days-buttons" role="group" aria-labelledby="papSouplesseDaysLabel" aria-describedby="papSouplesseDaysWarning"><button type="button" data-pap-sm-day="lun" aria-pressed="false" aria-label="Lundi">Lun</button><button type="button" data-pap-sm-day="mar" aria-pressed="false" aria-label="Mardi">Mar</button><button type="button" data-pap-sm-day="mer" aria-pressed="false" aria-label="Mercredi">Mer</button><button type="button" data-pap-sm-day="jeu" aria-pressed="false" aria-label="Jeudi">Jeu</button><button type="button" data-pap-sm-day="ven" aria-pressed="false" aria-label="Vendredi">Ven</button><button type="button" data-pap-sm-day="sam" aria-pressed="false" aria-label="Samedi">Sam</button><button type="button" data-pap-sm-day="dim" aria-pressed="false" aria-label="Dimanche">Dim</button></div></div><div id="papSouplesseDaysWarning" class="pv-days-warning" role="status" hidden></div><div class="pv-zones-head"><strong>Zones ciblées <button type="button" class="pv-assist" data-pv-help="papSouplesseHelpZones" aria-label="Aide sur les zones">i</button></strong><button type="button" id="papSouplesseAllZones">Tout sélectionner</button></div><div class="pv-zones" id="papSouplesseZones" role="group" aria-label="Zones ciblées">
       <label class="pv-zone"><input type="checkbox" value="MI"><span class="pv-label-long">Membres inférieurs</span><span class="pv-label-short">Mb inf</span></label>
       <label class="pv-zone"><input type="checkbox" value="MS"><span class="pv-label-long">Membres supérieurs</span><span class="pv-label-short">Mb sup</span></label>
@@ -7734,7 +8045,7 @@ Aucune
 <div class="pv-help" id="papEquilibreHelpCommonRestReps">Repos facultatif à l’intérieur d’une série, entre deux répétitions ou maintiens répétés, jamais après le dernier. Exemple : 8 répétitions = 7 intervalles. Distinct du repos entre séries.</div>
 <div class="pv-help" id="papEquilibreHelpEx-restReps">Repos facultatif à l’intérieur d’une série, entre deux répétitions ou maintiens répétés, jamais après le dernier. Exemple : 8 répétitions = 7 intervalles. Distinct du repos entre séries. Indiquer 0 si aucun repos.</div>
 <div class="pv-help" id="papEquilibreHelpEx-note">Précisions et adaptations choisies par le médecin.</div>
-<div class="pv-help" id="papEquilibreHelpExclude">Exclut l’équilibre et la coordination des documents sans effacer les saisies. Réactivation possible. La réinitialisation efface les données de cette composante.</div>
+<div class="pv-help" id="papEquilibreHelpExclude" data-pap-simple-help>Exclut l’équilibre et la coordination des documents sans effacer les saisies. Réactivation possible. La réinitialisation efface les données de cette composante.</div>
   <div class="pv-body"><fieldset id="papEquilibreFields" style="border:0;padding:0;margin:0;min-width:0">
     <div class="pv-session-tabs" id="papEquilibreSessionTabs" role="group" aria-label="Séances d’équilibre et de coordination" hidden></div>
     <div id="papEquilibreProgressionQuick" data-pap-progression-preparation hidden><div class="pv-progression-horizon"><label for="papEquilibreProgressionHorizon">Durée du plan</label><input id="papEquilibreProgressionHorizon" data-pap-sm-progression-suggest="count" type="number" min="1" step="1" placeholder="—" aria-label="Valeur de l’échéance"><select id="papEquilibreProgressionUnit" aria-label="Unité de l’échéance"><option value="semaines">semaines</option><option value="mois">mois</option></select><div id="papEquilibreHorizonActions" class="pv-progression-actions" hidden><button type="button" id="papEquilibreProgressionSetHorizon">OK</button><button type="button" id="papEquilibreHorizonClear">Effacer</button><button type="button" id="papEquilibreHorizonCancel">Fermer</button></div><span id="papEquilibreHorizonFeedback" role="status" tabindex="-1"></span></div><div id="papEquilibreProgressionSource" class="pv-sm-status" role="status"></div><div class="pv-progression-actions"><span id="papEquilibreProgressionInitialStatus" class="pv-sm-status"></span><button type="button" id="papEquilibreProgressionCorrect" hidden>Corriger en Détaillée</button></div><div class="pv-help" id="papEquilibreHelpProgressionDebut">S1 reste la séance initiale retenue. Le début et la cible sont choisis volontairement.</div></div>
@@ -7743,7 +8054,7 @@ Aucune
 <div id="papEquilibreSessionTitlebar" class="pv-exercise-head pv-session-titlebar" hidden><h4 id="papEquilibreSessionTitle">Séance type — organisation et dosage</h4><div class="pv-compact-actions"><button id="papEquilibreResetDose" type="button">↻ Réinitialiser les dosages et l'organisation</button><button id="papEquilibreRemoveSession" class="pv-remove-session" type="button">Retirer cette séance type</button></div></div>
 <div id="papEquilibreGoalsRow" hidden><div class="pv-grid3" id="papEquilibreContextRow"><div class="pv-field"><label for="papEquilibrePractice">Activité / modalité</label><input id="papEquilibrePractice" placeholder="À préciser"></div><div class="pv-field"><label for="papEquilibreEquipment">Matériel disponible</label><input id="papEquilibreEquipment" placeholder="À préciser (facultatif)"></div><div class="pv-field"><label for="papEquilibreAssistance">Conditions de réalisation <button type="button" class="pv-assist" data-pv-help="papEquilibreHelpConditions" aria-label="Aide : Conditions de réalisation">i</button></label><select id="papEquilibreAssistance"><option value="">— Non renseigné</option><option>Seul</option><option>En présence d’une autre personne</option><option>Avec assistance humaine</option><option>Sous supervision d’un professionnel</option><option>Variable selon les exercices</option></select></div></div><div id="papEquilibreHelpConditions" class="pv-help">Choix facultatif du médecin pour cette séance, distinct du cadre général d’orientation. Préciser les différences entre exercices dans leurs adaptations. Aucun choix n’est déduit automatiquement.</div></div>
 <div id="papEquilibreNameHome"><div class="pv-field" id="papEquilibreNameWrap" hidden><label for="papEquilibreName">Nom de la séance</label><input id="papEquilibreName" placeholder="À préciser"></div></div>
-<div class="pv-grid3" id="papEquilibreEssentialRow"><div class="pv-field" id="papEquilibreObjectivesCompact"><label for="papEquilibreObjectivesToggle">Objectifs de pratique <button type="button" class="pv-assist" data-pv-help="papEquilibreHelpObjectives" aria-label="Aide : Objectifs de pratique">i</button></label><button type="button" class="pv-sm-choice-toggle" id="papEquilibreObjectivesToggle" aria-expanded="false" aria-controls="papEquilibreObjectivesMenu"><span id="papEquilibreObjectivesToggleText" class="pv-sm-choice-text">—</span><span aria-hidden="true">▾</span></button><div id="papEquilibreObjectivesMenu" class="pv-sm-choice-menu pv-objectives-menu" role="group" aria-label="Objectifs de pratique — choix multiples" hidden><button type="button" data-pap-eq-clear><span aria-hidden="true">—</span>Non renseigné</button><button type="button" data-pap-eq-choice="Équilibre / stabilité" aria-pressed="false"><span aria-hidden="true"></span>Équilibre / stabilité</button><button type="button" data-pap-eq-choice="Équilibre fonctionnel / marche" aria-pressed="false"><span aria-hidden="true"></span>Équilibre fonctionnel / marche</button><button type="button" data-pap-eq-choice="Coordination / agilité" aria-pressed="false"><span aria-hidden="true"></span>Coordination / agilité</button><button type="button" data-pap-eq-choice="Prévention des chutes" aria-pressed="false"><span aria-hidden="true"></span>Prévention des chutes</button></div><div class="pv-help" id="papEquilibreHelpObjectives">Objectifs facultatifs et cumulables. Aucun exercice ni dosage n’est choisi automatiquement.</div></div><div class="pv-field"><label for="papEquilibreFrequency">Séance(s)/semaine</label><div class="pv-suggest-wrap"><input id="papEquilibreFrequency" type="number" min="1" max="10" step="1" placeholder="—"></div></div><div class="pv-field"><label for="papEquilibreDuration">Durée (min/séance)</label><div class="pv-suggest-wrap"><input id="papEquilibreDuration" type="number" min="0" max="600" step="any" placeholder="—"></div></div></div>
+<div class="pv-grid3" id="papEquilibreEssentialRow"><div class="pv-field" id="papEquilibreObjectivesCompact"><label for="papEquilibreObjectivesToggle">Objectifs de pratique <button type="button" class="pv-assist" data-pv-help="papEquilibreHelpObjectives" aria-label="Aide : Objectifs de pratique">i</button></label><button type="button" class="pv-sm-choice-toggle" id="papEquilibreObjectivesToggle" aria-expanded="false" aria-controls="papEquilibreObjectivesMenu"><span id="papEquilibreObjectivesToggleText" class="pv-sm-choice-text">—</span><span aria-hidden="true">▾</span></button><div id="papEquilibreObjectivesMenu" class="pv-sm-choice-menu pv-objectives-menu" role="group" aria-label="Objectifs de pratique — choix multiples" hidden><button type="button" data-pap-eq-clear><span aria-hidden="true">—</span>Non renseigné</button><button type="button" data-pap-eq-choice="Équilibre / stabilité" aria-pressed="false"><span aria-hidden="true"></span>Équilibre / stabilité</button><button type="button" data-pap-eq-choice="Équilibre fonctionnel / marche" aria-pressed="false"><span aria-hidden="true"></span>Équilibre fonctionnel / marche</button><button type="button" data-pap-eq-choice="Coordination / agilité" aria-pressed="false"><span aria-hidden="true"></span>Coordination / agilité</button><button type="button" data-pap-eq-choice="Prévention des chutes" aria-pressed="false"><span aria-hidden="true"></span>Prévention des chutes</button></div><div class="pv-help" id="papEquilibreHelpObjectives" data-pap-simple-help>Objectifs facultatifs et cumulables. Aucun exercice ni dosage n’est choisi automatiquement.</div></div><div class="pv-field"><label for="papEquilibreFrequency">Séance(s)/semaine</label><div class="pv-suggest-wrap"><input id="papEquilibreFrequency" type="number" min="1" max="10" step="1" placeholder="—"></div></div><div class="pv-field"><label for="papEquilibreDuration">Durée (min/séance)</label><div class="pv-suggest-wrap"><input id="papEquilibreDuration" type="number" min="0" max="600" step="any" placeholder="—"></div></div></div>
     <div id="papEquilibreDetail" hidden><div class="pv-days-row" id="papEquilibreDays" hidden><span class="pv-days-label" id="papEquilibreDaysLabel">Jours de pratique indicatifs</span><div class="pv-days-buttons" role="group" aria-labelledby="papEquilibreDaysLabel" aria-describedby="papEquilibreDaysWarning"><button type="button" data-pap-sm-day="lun" aria-pressed="false" aria-label="Lundi">Lun</button><button type="button" data-pap-sm-day="mar" aria-pressed="false" aria-label="Mardi">Mar</button><button type="button" data-pap-sm-day="mer" aria-pressed="false" aria-label="Mercredi">Mer</button><button type="button" data-pap-sm-day="jeu" aria-pressed="false" aria-label="Jeudi">Jeu</button><button type="button" data-pap-sm-day="ven" aria-pressed="false" aria-label="Vendredi">Ven</button><button type="button" data-pap-sm-day="sam" aria-pressed="false" aria-label="Samedi">Sam</button><button type="button" data-pap-sm-day="dim" aria-pressed="false" aria-label="Dimanche">Dim</button></div></div><div id="papEquilibreDaysWarning" class="pv-days-warning" role="status" hidden></div><div class="pv-grid3" id="papEquilibreLegacyConditions" hidden><div class="pv-field" hidden><label for="papEquilibreSupport">Appuis (saisie antérieure)</label><input id="papEquilibreSupport"></div><div class="pv-field" hidden><label for="papEquilibreEnvironment">Environnement (saisie antérieure)</label><input id="papEquilibreEnvironment"></div><div class="pv-field" hidden><label for="papEquilibreSafety">Sécurité (saisie antérieure)</label><input id="papEquilibreSafety"></div></div><section class="pv-dose-integrated" aria-labelledby="papEquilibreDoseTitle"><div class="pv-dose-section-title pv-dose-live-head" id="papEquilibreDoseTitle">Dosage commun de cette séance <span id="papEquilibreLiveDuration" class="pv-dose-live-duration" hidden role="status" aria-live="polite"></span></div><div class="pv-dose-temporal pv-sm-temporal"><div class="pv-sm-fields-grid" id="papEquilibreFieldsGrid">
           <div class="pv-sm-dose-row pv-sm-dose-structure" id="papEquilibreCommonGrid">
             <div class="pv-field"><label for="papEquilibreDoseFormat">Organisation <button type="button" class="pv-assist" data-pv-help="papEquilibreHelpFormat" aria-label="Aide : organisation">i</button></label><select id="papEquilibreDoseFormat" data-pap-sm-dose="Format"><option value="">Non précisée</option><option value="successive">Exercices successifs</option><option value="circuit">Circuit</option></select></div>
@@ -7813,10 +8124,10 @@ Aucune
 <div class="sub-group" id="papSedentaritePrescriptionBlock">
   <h3 class="pap-prescription-item-title">
     Lutte contre la sédentarité :
-    <span class="info-trigger" role="button" tabindex="0"
-      aria-label="Information sur la lutte contre la sédentarité"
-      data-info="Lorsque cela est possible et adapté, réduire les périodes assises prolongées et les interrompre régulièrement."></span>
+    <button type="button" class="pap-simple-help-trigger" data-pv-help="papSedentariteHelp"
+      aria-label="Information sur la lutte contre la sédentarité"><span class="info-icon" aria-hidden="true">i</span></button>
   </h3>
+  <div id="papSedentariteHelp" data-pap-simple-help>Lorsque cela est possible et adapté, réduire les périodes assises prolongées et les interrompre régulièrement.</div>
   <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap; margin-left:12px;">
     <label class="inline-option" style="display:flex; align-items:center; gap:6px;">
       <input type="radio" name="pap_sedentarite_prescrire" value="oui"> Oui
@@ -7848,8 +8159,28 @@ Aucune
 
 
 
-<div class="pap-prescription-subtitle">
-  Informations et ressources pour le patient
+<div id="papP20ResourcesHeading">
+  <div class="pap-prescription-subtitle">
+    Ressources complémentaires remises au patient.e
+    <button type="button" id="papP20ResourcesInfo" aria-label="Information sur les ressources complémentaires"
+      data-pv-help="papP20ResourcesHelp">
+      <span class="info-icon" aria-hidden="true">i</span>
+    </button>
+    <div id="papP20ResourcesHelp" data-pap-simple-help>Ressources complémentaires d’information sur l’activité physique remises au patient, en dehors des ordonnances et des fiches d’exercices.</div>
+  </div>
+  <div id="papP20ResourcesChoices">
+
+    <label class="inline-option" style="display:flex; align-items:center; gap:6px;">
+      <input type="radio" name="fiches_promotion" value="oui">
+      Oui
+    </label>
+
+    <label class="inline-option" style="display:flex; align-items:center; gap:6px;">
+      <input type="radio" name="fiches_promotion" value="non">
+      Non
+    </label>
+
+  </div>
 </div>
 
 <div
@@ -7866,18 +8197,6 @@ Aucune
 ></div>
 
 <!-- ================= FICHES ================= -->
-<div
-  class="pap-patient-content-subtitle"
-  style="
-    margin:8px 0 8px 14px;
-    font-weight:600;
-    color:#005bbb;
-    font-size:1rem;
-  "
->
-  Ressources complémentaires remises
-</div>
-
 <details
   id="resourceSelectionBlock"
   style="
@@ -7959,22 +8278,7 @@ Aucune
   </label>
 </details>
 
-<div style="margin-left:24px; margin-top:10px; margin-bottom:6px;">
-  Autres fiches d’information sur l’activité physique remises au patient
-</div>
-  <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap; margin-left:22px;">
 
-    <label class="inline-option" style="display:flex; align-items:center; gap:6px;">
-      <input type="radio" name="fiches_promotion" value="oui">
-      Oui
-    </label>
-
-    <label class="inline-option" style="display:flex; align-items:center; gap:6px;">
-      <input type="radio" name="fiches_promotion" value="non">
-      Non
-    </label>
-
-  </div>
 </div>
 
 <div
@@ -7986,7 +8290,7 @@ Aucune
 </div>
 
             <div class="form-group" id="papCourrierDestinataireSection">
-                <h2>12/ Le destinataire du courrier est :</h2>
+                <h2>12/ Destinataire du courrier :</h2>
               <label class="inline-option"><input type="radio" name="destinataire" value="consoeur"> Une consœur</label>
 <label class="inline-option"><input type="radio" name="destinataire" value="confrere"> Un confrère</label>
             </div>
@@ -9616,6 +9920,11 @@ document.addEventListener("pointerup", function(e) {
 
   const trigger = e.target.closest(".info-trigger");
 
+  // Le i Maladies chroniques possède sa propre ouverture de modale.
+  if (trigger?.classList.contains("pap-p20-chronic-info")) {
+    closeInfoPopup();
+    return;
+  }
   // clic petit i pathologie
   if (trigger) {
     e.preventDefault();
@@ -10096,6 +10405,7 @@ function initMedicationApaPanel() {
     papSetMedicationPanelOpen(button.getAttribute("aria-expanded") !== "true");
   });
   prescriptionLink?.addEventListener("click", () => {
+    window.papP20OpenTreatmentView?.();
     papSetMedicationPanelOpen(true);
     if (returnButton) returnButton.hidden = false;
     document.getElementById("papMedicationClassesPanel")?.scrollIntoView({block:"start",behavior:"auto"});
@@ -13004,7 +13314,7 @@ function forceUpdateApp() {
   window.location.href = window.location.pathname + "?update=" + Date.now();
 }
 
-function openInfoModal(title, content, link = null) {
+function openInfoModal(title, content, link = null, compact = false) {
 
   document.getElementById("infoModalTitle").textContent = title;
   document.getElementById("infoModalBody").innerHTML = content;
@@ -13018,8 +13328,23 @@ function openInfoModal(title, content, link = null) {
     linkBtn.style.display = "none";
   }
 
-  document.getElementById("infoModal").classList.remove("hidden");
+  const modal = document.getElementById("infoModal");
+  modal.classList.toggle("pap-compact-consultation-info", compact);
+  modal.classList.remove("hidden");
 }
+
+function openCompactConsultationInfo(title, content, link = null) {
+  closeInfoPopup();
+  openInfoModal(title, content, link, true);
+}
+
+function papCloseCompactInfoOnTextClick(event) {
+  if (event.defaultPrevented || !event.target.closest("#infoModal.pap-compact-consultation-info #infoModalBody")) return;
+  if (event.target.closest("a,button,input,select,textarea,[role=button]")) return;
+  if (window.getSelection()?.isCollapsed === false) return;
+  closeInfoModal();
+}
+document.addEventListener("click", papCloseCompactInfoOnTextClick);
 
 // =========================
 // RECHERCHE RAPIDE PRECAUTIONS AP
@@ -13423,13 +13748,14 @@ document.addEventListener("DOMContentLoaded", function(){
     
 function closeInfoModal() {
   document.getElementById("infoModal").classList.add("hidden");
+  document.getElementById("infoModal").classList.remove("pap-compact-consultation-info");
 }
 // =========================
 // FENÊTRES INFO CONTEXTUELLES
 // =========================
     
 function showSymptomesInfo() {
-  openInfoModal(
+  openCompactConsultationInfo(
     "Symptômes évocateurs de pathologie décompensée",
     "Principaux signes d’alerte HAS :<br><br>• Douleur thoracique / gêne évocatrice d’ischémie<br>• Essoufflement au repos ou pour effort faible<br>• Fatigue inhabituelle / dyspnée anormale<br>• Orthopnée<br>• Œdèmes des chevilles<br>• Vertiges / syncopes<br>• Palpitations / tachycardie / rythme irrégulier<br>• Claudication intermittente<br>• Bruits anormaux à l’auscultation antérieure",
     "https://www.has-sante.fr/upload/docs/application/pdf/2018-10/guide_aps_vf.pdf#page=19"
@@ -13437,7 +13763,7 @@ function showSymptomesInfo() {
 }
 
 function showBlessureInfo() {
-  openInfoModal(
+  openCompactConsultationInfo(
     "Situations à risque de blessure musculosquelettique ou cutanée",
     "• Pathologie osseuse ou articulaire, malformation (agénésie, scoliose…)<br>• Ostéopathie fragilisante et/ou avec antécédents de chutes<br>• Antécédents de blessures graves liées à l’activité physique<br>• Personnes âgées fragiles ou à risque de chute<br>• Neuropathie des membres inférieurs avec risque de plaie cutanée (diabète…)<br>• Certaines personnes en situation de handicap :<br>&nbsp;&nbsp;&nbsp;&nbsp;○ Physique<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▪ Amputation, troubles neuro-orthopédiques<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▪ Atteinte musculaire d’origine neurologique, dégénérative ou traumatique<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▪ Lésion médullaire<br>&nbsp;&nbsp;&nbsp;&nbsp;○ Sensoriel, visuel, auditif ou troubles de l’équilibre avec risque accru de chute<br>&nbsp;&nbsp;&nbsp;&nbsp;○ Troubles psychiques / cognitifs / psychotiques / de l’humeur avec comportements à risque ou psychotropes<br>• Personnes avec dispositif médical / aide technique : fauteuil roulant, canne, prothèse, orthèse, stomie…",
     "https://www.has-sante.fr/upload/docs/application/pdf/2018-10/guide_aps_vf.pdf#page=23"
@@ -13445,7 +13771,7 @@ function showBlessureInfo() {
 }
     
 function showContreIndicationsInfo() {
-  openInfoModal(
+  openCompactConsultationInfo(
     "Contre-indications / limitations à l’activité physique",
     "<strong>Contre-indications absolues à l’AP</strong><br>• Insuffisance cardiaque décompensée<br>• Troubles rythmiques ventriculaires complexes<br>• Hypertension artérielle sévère non contrôlée<br>• Hypertension artérielle pulmonaire (> 60 mmHg)<br>• Myocardite ou épanchement péricardique aigu<br>• Myocardiopathie obstructive sévère<br>• Rétrécissement aortique serré et/ou symptomatique<br><br><strong>Contre-indications absolues et temporaires AP ≥ Modérée</strong><br>• Toutes les pathologies aiguës<br>• Toutes pathologies chroniques décompensées / non stabilisées<br>• Dénutrition importante<br>• Fatigue extrême et/ou incapacité physique manifeste à l’AP<br>• Anémie marquée (Hb < 8 g/dL)<br><br><strong>Contre-indications relatives pour AP élevée</strong><br>• Insuffisance respiratoire chronique sous O2 de longue durée<br>• Patho. respiratoire chronique sévère (risque désat. à l’effort)<br>• Diabète avec rétinopathie sévère, traitement récent au laser chirurgical de l’œil ou dysautonomie sévère<br>• Porteurs de drépanocytose",
     "https://www.has-sante.fr/upload/docs/application/pdf/2018-10/guide_aps_vf.pdf#page=27"
@@ -13454,7 +13780,7 @@ function showContreIndicationsInfo() {
 
 
 function showContreIndicationsMSKInfo() {
-  openInfoModal(
+  openCompactConsultationInfo(
     "Contre-indications et limitations musculosquelettiques et cutanées à l’activité physique",
     "<strong>CI absolues et temporaires pour les AP pour la zone concernée</strong><br>• Pathologies traumatiques non consolidées<br>• Path ostéo-articulaires en poussée congestive (arthrose, arthrite)<br><br><strong>CI absolues / temporaires pour AP ≥ modérée pour la zone concernée</strong><br>• Diabète + mal perforant plantaire pour AP avec 2 MI (même si unilat)<br>• Escarre / plaie évolutive ou chronique selon gravité, localisation<br>• Risque contact, frottement physique ou liée à AP (piscine, sable, terre, etc)",
     "https://www.has-sante.fr/upload/docs/application/pdf/2018-10/guide_aps_vf.pdf#page=28"
@@ -13462,7 +13788,7 @@ function showContreIndicationsMSKInfo() {
 }
     
 function showRCVInfo() {
-  openInfoModal(
+  openCompactConsultationInfo(
     "Évaluation du RCV",
     "<strong>Situation 1 : patient.e d'emblée à risque CV élevé ou très élevé</strong><br><br>• Maladie CV documentée (SC et/ou imagerie) : coronaires, maladies vasculaires périphériques (AOMI, revascularisation artérielle) et cérébro-vasculaires (AVC, AIT)<br>• Diabètes de type 1 ou 2 (sauf individus jeunes avec diabète de type 1 et sans autres FDR CV majeurs pouvant être considérés comme à risque modéré ou faible)<br>• IRC modérée (DFG 30-59 ml/min) - sévère (DFG <30 ml/min)<br>• Facteur majeur de RCV nettement augmenté, en particulier : CT > 3,1 g/L (8 mmol/L) ou HTA ≥ 18/11<br><br><strong>Situation 2 : aucunes des situations décrites ci-dessus</strong><br><br>Calculer le RCV par le <a href='https://heartscore.escardio.org/Calculate/quickcalculator.aspx?model=low&_gl=1*1lplgfo*_gcl_au*MjA1ODE1NjE2Ny4xNzA5MTM4MTE2*_ga*NzA0MDEzMjA2LjE3MDkxMTY2MDk.*_ga_TEGGEERRV6*MTcwOTEzODExNi4xLjEuMTcwOTEzODEzMy4wLjAuMA..*_ga_5Y189L6T14*MTcwOTEzODA5Mi4zLjEuMTcwOTEzODEzMy4xOS4wLjA' target='_blank'>SCORE-2</a> ou sur <a href='https://risquecv.fr/' target='_blank'>RisqueCV.fr</a><br><br><strong>Situation 3 : facteurs de risque non pris en charge actuellement mais pouvant l'être</strong><br><br>• Obésité (IMC ≥ 30 kg/m2 et/ou périmètre abdominal > 102 cm homme ou > 88 cm femme) et prédiabète<br>• Maladies auto-immunes avec inflammation élevée<br>• Apnée du sommeil<br>• État de santé des femmes : complications obstétricales sévères, prééclampsie, HTA gravidique, SOPK",
     "https://www.has-sante.fr/upload/docs/application/pdf/2018-10/guide_aps_vf.pdf#page=29"
@@ -13470,7 +13796,7 @@ function showRCVInfo() {
 }
 
 function showBiologieInfo() {
-  openInfoModal(
+  openCompactConsultationInfo(
     "Bilan biologique",
     "La prescription systématique d’examens biologiques n’est pas recommandée, au préalable d’une AP. Toutefois, la consultation médicale d’AP est l’occasion de vérifier le bon suivi et le contrôle des maladies chroniques et des facteurs de RCV du patient :<br><br>• Dans le cadre des recommandations de bonnes pratiques relatives à la maladie, un contrôle à jeun de la glycémie et du bilan lipidique (cholestérol total, LDL, HDL et triglycérides sériques) et de la créatininémie peut se justifier s’ils datent de plus d’un an.<br><br>• Un bilan lipidique peut aussi être prescrit pour le calcul de l’index SCORE2, si son dosage date de plus d’un an.",
     "https://www.has-sante.fr/upload/docs/application/pdf/2018-10/guide_aps_vf.pdf#page=42"
@@ -13478,7 +13804,7 @@ function showBiologieInfo() {
 }
 
 function showIntensiteInfo() {
-  openInfoModal(
+  openCompactConsultationInfo(
     "Classement des activités physiques selon l'intensité et repères",
     "<strong>Sédentaire</strong><br>• MET : ≤ 1,5<br>• Borg : 0–2<br>• Repère : 0<br>• Type AP : Assis, TV, lecture, déplacements motorisés…<br><br><strong>Faible</strong><br>• MET : 1,6–3<br>• Borg : 3–4<br>• Repère : FC perçue<br>• Type AP : Marche < 4 km/h, s’habiller, promener chien, activités debout<br><br><strong>Modérée</strong><br>• MET : 3–6<br>• Borg : 5–6<br>• Repère : Essoufflement, conversation possible<br>• Type AP : Marche 5–6,5 km/h, montée lente escaliers, CAP < 8 km/h, vélo/nage loisir, jardinage<br><br><strong>Intense</strong><br>• MET : 6–9<br>• Borg : 7–8<br>• Repère : Conversation difficile (3 mots)<br>• Type AP : Marche > 6,5 km/h, montée rapide escaliers, CAP 8–9 km/h, vélo 20–25 km/h<br><br><strong>Très intense</strong><br>• MET : > 9<br>• Borg : 9–10<br>• Repère : Conversation impossible<br>• Type AP : CAP > 9 km/h, vélo > 25 km/h",
     "https://www.has-sante.fr/upload/docs/application/pdf/2018-10/guide_aps_vf.pdf#page=60"
@@ -13529,6 +13855,7 @@ function showBackScratchInfo() {
 
 function closeInfoModal() {
   document.getElementById("infoModal").classList.add("hidden");
+  document.getElementById("infoModal").classList.remove("pap-compact-consultation-info");
 }  
     
 function updatePathoHelp(){
@@ -13683,6 +14010,18 @@ function openOrientationAPIfClinicalCue() {
   orientationSubgroup.style.display = "block";
 }
 
+// P19-R2 : état du retour Orientation partagé par la navigation, import et reset.
+let papOrientationT6ScrollTimer = null;
+function papOrientationT6ClearReturn() {
+  if (papOrientationT6ScrollTimer !== null) {
+    window.clearTimeout(papOrientationT6ScrollTimer);
+    papOrientationT6ScrollTimer = null;
+  }
+  document.querySelectorAll('[data-pap-orientation-t6-return]').forEach(button => {
+    button.hidden = true;
+  });
+}
+
 function initUI() {
 
 initIMC();
@@ -13734,16 +14073,6 @@ document.querySelectorAll('input[name="orientation_apa_benefit_assessment"]').fo
 });
 
 // P19-R2 : aller-retour volontaire, état purement visuel et indépendant des réponses.
-let papOrientationT6ScrollTimer = null;
-function papOrientationT6ClearReturn() {
-  if (papOrientationT6ScrollTimer !== null) {
-    window.clearTimeout(papOrientationT6ScrollTimer);
-    papOrientationT6ScrollTimer = null;
-  }
-  document.querySelectorAll('[data-pap-orientation-t6-return]').forEach(button => {
-    button.hidden = true;
-  });
-}
 function papOrientationT6Return() {
   papOrientationT6ClearReturn();
   const subgroup = document.getElementById("orientation_ap_subgroup");
@@ -14782,7 +15111,7 @@ function formatHASRecommendation(text) {
     
 function displayHASRecommendations(reco){
 
-  let html = `<div style="
+  let html = `<div class="pap-has-recommendations" style="
     margin-top:20px;
     padding:12px;
     border:1px solid #e5e7eb;
@@ -14805,7 +15134,7 @@ function displayHASRecommendations(reco){
   html += `• ${formatHASRecommendation(r)}<br>`;
 });
   }
-html += `<br><em>À interpréter selon le contexte clinique.</em></div>`;
+html += `<em>À interpréter selon le contexte clinique.</em></div>`;
 
 const container = document.getElementById("hasContent");
 if (container) {
@@ -19231,6 +19560,8 @@ if (typeof updateMedicationOtherField === "function") {
   updateMedicationOtherField();
 }
 
+window.papP20ResetContextView?.();
+
 // 🔹 reset bloc tests physiques / condition physique
 if (typeof resetPhysicalTestsPanelAfterReset === "function") {
   resetPhysicalTestsPanelAfterReset();
@@ -19570,6 +19901,7 @@ function importPatientJSON(jsonText) {
 
   papOrientationT6ClearReturn();
   papHasGuideStop();
+  window.papP20ResetContextView?.();
   isImporting = true;
   papImcObesiteOrigine = null;
   papImcMesureQualifiante = false;
@@ -20289,6 +20621,7 @@ requestAnimationFrame(() => {
 
     isImporting = false;
     isProgrammaticUpdate = false;
+    window.papP20ResetContextView?.();
 
     if (
       typeof renderObjectiveEngagementContextV2 ===
@@ -21221,7 +21554,8 @@ function initPapRenfoSynthesis() {
   let activeRenfoHelp=null;
   function closeRenfoHelp(restoreFocus=false){
     if(!activeRenfoHelp)return;
-    const {button,content,parent,next}=activeRenfoHelp;
+    const {button,content,parent,next,closeButton}=activeRenfoHelp;
+    closeButton?.remove();
     activeRenfoHelp=null;
     content.classList.remove('pv-open','pv-help-up','pv-renfo-help-portal');
     content.removeAttribute('style');
@@ -21247,7 +21581,7 @@ function initPapRenfoSynthesis() {
     const height=content.getBoundingClientRect().height;
     content.style.top=(up?r.top-gap-height:r.bottom+gap)+'px';
   }
-  const helpHosts=[host,document.getElementById('papEnduranceV1'),document.getElementById('papSouplesseV1'),document.getElementById('papEquilibreV1')].filter(Boolean);
+  const helpHosts=[host,document.getElementById('papEnduranceV1'),document.getElementById('papSouplesseV1'),document.getElementById('papEquilibreV1'),document.getElementById('papSedentaritePrescriptionBlock'),document.getElementById('papP20ResourcesHeading')].filter(Boolean);
   helpHosts.flatMap(h=>Array.from(h.querySelectorAll('[data-pv-help]'))).forEach(button=>{
     const content=$(button.dataset.pvHelp);
     if(!content)return;
@@ -21263,6 +21597,16 @@ function initPapRenfoSynthesis() {
     if(activeRenfoHelp?.button===button){closeRenfoHelp();return;}
     closeRenfoHelp();
     activeRenfoHelp={button,content,parent:content.parentNode,next:content.nextSibling};
+    if(content.hasAttribute('data-pap-simple-help')){
+      closeInfoPopup();
+      const closeButton=document.createElement('button');
+      closeButton.type='button';
+      closeButton.className='pap-simple-help-close';
+      closeButton.setAttribute('aria-label','Fermer l’aide');
+      closeButton.textContent='×';
+      content.append(closeButton);
+      activeRenfoHelp.closeButton=closeButton;
+    }
     content.classList.add('pv-open','pv-renfo-help-portal');
     document.body.append(content);
     button.setAttribute('aria-expanded','true');
@@ -21272,7 +21616,13 @@ function initPapRenfoSynthesis() {
     if(activeRenfoHelp&&!activeRenfoHelp.button.contains(event.target)&&!activeRenfoHelp.content.contains(event.target))closeRenfoHelp();
   });
   document.addEventListener('click',event=>{
-    if(activeRenfoHelp&&!activeRenfoHelp.button.contains(event.target)&&!activeRenfoHelp.content.contains(event.target))closeRenfoHelp();
+    if(!activeRenfoHelp)return;
+    const {button,content}=activeRenfoHelp;
+    if(content.contains(event.target)&&content.hasAttribute('data-pap-simple-help')){
+      closeRenfoHelp(true);
+      return;
+    }
+    if(!button.contains(event.target)&&!content.contains(event.target))closeRenfoHelp();
   });
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&activeRenfoHelp)closeRenfoHelp(true);
@@ -28540,6 +28890,8 @@ function initPapQuickPastPractice() {
 function updatePapQuickOptionalSummaries() {
   updatePapObjectiveFunctionalVisibility();
   updatePapQuickPastPracticeSummary();
+  window.papP20RefreshApSummary?.();
+  window.papP20RefreshGeneralObjectivesSummary?.();
 
   // =========================
   // TRAITEMENTS
@@ -28607,31 +28959,7 @@ const hasMotivationDetails =
     );
   }
 
-  // =========================
-  // ANALYSE FONCTIONNELLE DE L'OBJECTIF
-  // =========================
-  const objectiveFunctionalInput =
-    document.getElementById(
-      "objectif_functional_analysis"
-    );
 
-  const objectiveFunctionalSummary =
-    document.getElementById(
-      "papQuickObjectiveFunctionalSummary"
-    );
-
-  if (objectiveFunctionalSummary) {
-
-    const hasObjectiveFunctionalAnalysis =
-      Boolean(
-        objectiveFunctionalInput?.value?.trim()
-      );
-
-    objectiveFunctionalSummary.classList.toggle(
-      "hidden",
-      !hasObjectiveFunctionalAnalysis
-    );
-  }
 }
 
 function initPapObjectiveTextareaAutosize() {
@@ -28767,45 +29095,6 @@ if (apToggle && apDetails.length) {
           ? "▾ Masquer"
           : "▸ Compléter";
     });
-  }
-
-  // =========================
-  // ANALYSE FONCTIONNELLE DE L'OBJECTIF
-  // =========================
-  const objectiveFunctionalToggle =
-    document.getElementById(
-      "papQuickObjectiveFunctionalToggle"
-    );
-
-  const objectiveFunctionalDetail =
-    document.getElementById(
-      "papQuickObjectiveFunctionalDetail"
-    );
-
-  if (
-    objectiveFunctionalToggle &&
-    objectiveFunctionalDetail
-  ) {
-    objectiveFunctionalToggle.addEventListener(
-      "click",
-      function() {
-
-        const isOpen =
-          objectiveFunctionalDetail.classList.toggle(
-            "pap-quick-optional-open"
-          );
-
-        objectiveFunctionalToggle.setAttribute(
-          "aria-expanded",
-          isOpen ? "true" : "false"
-        );
-
-        objectiveFunctionalToggle.textContent =
-          isOpen
-            ? "▾ Masquer"
-            : "▸ Compléter";
-      }
-    );
   }
 
  // =========================
@@ -29020,34 +29309,6 @@ function initPapConsultationModeToggle() {
 
       detailsElement.open = !isQuickMode;
     });
-
-    const objectiveFunctionalDetail =
-      document.getElementById(
-        "papQuickObjectiveFunctionalDetail"
-      );
-
-    const objectiveFunctionalToggle =
-      document.getElementById(
-        "papQuickObjectiveFunctionalToggle"
-      );
-
-    if (
-      isQuickMode &&
-      objectiveFunctionalDetail &&
-      objectiveFunctionalToggle
-    ) {
-      objectiveFunctionalDetail.classList.remove(
-        "pap-quick-optional-open"
-      );
-
-      objectiveFunctionalToggle.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-
-      objectiveFunctionalToggle.textContent =
-        "▸ Compléter";
-    }
 
     const motivationDetail =
       document.getElementById("papQuickMotivationDetail");
@@ -30605,6 +30866,350 @@ document.addEventListener("DOMContentLoaded", function () {
   // Si le navigateur restaure explicitement Oui, garder la saisie visible.
   setOpen(oui.checked);
 });
+</script>
+<script id="papP20ContextView">
+/* P20 : état de présentation uniquement. Aucun champ clinique créé ou modifié. */
+(function () {
+  "use strict";
+  const specificFields = [
+    ["#grossesse_checkbox","Grossesse en cours"],
+    ["#grossesse_comorbidite_checkbox","Comorbidité associée"],
+    ["#grossesse_complication_checkbox","Complication obstétricale"],
+    ["#symptomes_checkbox","Symptômes signalés"],
+    ["#contre_indications_checkbox","Contre-indications / limitations AP"],
+    ["#contre_indications_msk_checkbox","Contre-indications / limitations MSK et cutanées"],
+    ['input[name="atcd_cv"]',"ATCD cardiovasculaire"],
+    ['input[name="atcd_familial_cv"]',"ATCD familial CV"],
+    ['input[name="cardiotoxicite"]',"ATCD de traitement cardiotoxique"],
+    ["#cancer_suivi_checkbox","Suivi pour cancer"],
+    ["#respiratoire_chronique_checkbox","Maladie respiratoire chronique"],
+    ['input[name="efr_ok"]',"EFR < 1 an"],
+    ["#bpco_severe","Stade sévère"],
+    ['input[name="test_marche_ok"]',"Test de marche < 1 an"],
+    ["#handicap_checkbox","Handicap"],
+    ['input[name="avis_specialise_ok"]',"Avis spécialisé / CMAP < 1 an"],
+    ["#blessure_checkbox","Risque de blessure MSK ou cutanée"]
+  ];
+  let groups = [], active = false;
+  const savedConfirmations = {specific:false,chronic:false,treatment:false};
+  const byId = id => document.getElementById(id);
+  const query = s => document.querySelector(s);
+  function checkedItems(fields) {
+    return fields.filter(([selector]) => query(selector)?.checked).map(([,label]) => label);
+  }
+  function imcConflict() {
+    // Même valeur brute que initIMC ; lecture seule pour la confirmation visuelle.
+    const taille = parseFloat(byId("taille_input")?.value);
+    const poids = parseFloat(byId("poids_input")?.value);
+    if (Number.isFinite(taille) && taille > 0 && Number.isFinite(poids) && poids > 0)
+      return poids / ((taille / 100) ** 2) >= 25;
+    return Boolean(query('input[name="imc_condition"][value=">=35"]:checked'));
+  }
+  function treatmentItems() {
+    const items=[];
+    const value=byId("traitementsActuels")?.value.trim();
+    const classes=byId("papMedicationClassesSummary")?.textContent.trim();
+    if(value)items.push(value.replace(/\s+/g," "));
+    if(classes)items.push(classes);
+    else if(query('input[name="medication_vigilance_class"]:checked'))items.push("Classes médicamenteuses renseignées");
+    return items;
+  }
+  function data(group) {
+    if (group.key === "specific") return {items:checkedItems(specificFields), conflict:false};
+    if (group.key === "treatment") return {items:treatmentItems(), conflict:false};
+    const items = [...group.grid.querySelectorAll(".patho:checked")].map(el => el.closest("label").textContent.trim());
+    const other = byId("autresAtcd")?.value.trim();
+    if (other) items.push("Autres ATCD : " + other);
+    else if (byId("autres_atcd_checkbox")?.checked) items.push("Autres ATCD : à préciser");
+    return {items, conflict:imcConflict()};
+  }
+  function snapshot(group){return JSON.stringify(data(group));}
+  const absenceLabels={specific:"Absence de situations spécifiques",chronic:"Absence de maladie ou situation listée",treatment:"Absence de traitement"};
+  const messages={
+    specific:"Vous confirmez l’absence de situation spécifique parmi les éléments listés : symptômes, contre-indications, ATCD cardiovasculaires ou cardiotoxicité, suivi de cancer, maladie respiratoire, handicap, grossesse ou risque de blessure ?",
+    chronic:"Vous confirmez l’absence de maladie chronique, d’autre antécédent ou de situation figurant dans ce bloc, notamment de surpoids/obésité (IMC < 25) ?",
+    treatment:"Vous confirmez l’absence de traitement et de classe médicamenteuse renseignée ?"
+  };
+  function update(group) {
+    const {items, conflict} = data(group);
+    const blocked = items.length > 0 || conflict;
+    if (blocked) group.confirmed = false;
+    savedConfirmations[group.key] = group.confirmed;
+    group.none.setAttribute("aria-checked", String(group.confirmed));
+    group.none.querySelector(".pap-p20-none-mark").textContent = group.confirmed ? "✓" : "";
+    let summary=items.join(" · ") || (group.confirmed ? "Absence confirmée" : conflict ? "IMC ≥ 25 : à vérifier" : group.key==="treatment"?"Non renseignés":"Non renseigné");
+    if (items.length && conflict && !query('.patho[value="obesite"]:checked')) summary += " · IMC ≥ 25 : à vérifier";
+    group.summary.title=summary;
+    group.summary.textContent=group.key==="treatment" && summary.length>150?summary.slice(0,149)+"…":summary;
+    group.toggle.textContent = group.open ? "▾ Replier" : blocked ? "▸ Modifier" : "▸ Compléter";
+    group.toggle.setAttribute("aria-expanded", String(group.open));
+    group.confirmButton.disabled = blocked;
+    group.validateButton.textContent=blocked?"Valider":absenceLabels[group.key];
+    group.message.textContent = blocked
+      ? "Des éléments sont renseignés ou discordants : vérifiez/corrigez-les avant de confirmer l’absence."
+      : messages[group.key];
+  }
+  function refresh() { if (active) groups.forEach(update); }
+  function setOpen(group, open) {
+    group.open = open;
+    group.parts.forEach(el => el.classList.toggle("pap-p20-folded", !open));
+    group.bottom.hidden = !open;
+    update(group);
+  }
+  function openGroup(group) {
+    if(group.open)return;
+    group.initial=snapshot(group);
+    group.restoreAlert=!group.panel.hidden;
+    group.panel.hidden=true;
+    setOpen(group,true);
+  }
+  function closeGroup(group, action, focus=true) {
+    const current=snapshot(group);
+    if(action==="validate"){
+      const {items,conflict}=data(group);
+      group.confirmed=!(items.length||conflict);
+    }
+    const restore=action==="return"&&group.restoreAlert&&current===group.initial;
+    group.panel.hidden=!restore;
+    group.restoreAlert=false;group.initial=null;
+    setOpen(group,false);
+    if(focus){group.row.scrollIntoView({block:"nearest",behavior:"auto"});group.toggle.focus({preventScroll:true});}
+  }
+  function makeGroup(key, label, parent, before, parts, after, grid = null) {
+    const row = document.createElement("section");
+    row.className = "pap-p20-row";
+    row.id = "papP20Row"+key;
+    row.setAttribute("aria-label",label);
+    row.innerHTML = '<span class="pap-p20-label"></span><button type="button" role="checkbox" aria-checked="false" class="pap-p20-none"><span class="pap-p20-none-mark" aria-hidden="true"></span><span class="pap-p20-none-text"></span></button><span class="pap-p20-summary" role="status"></span><button type="button" class="pap-p20-toggle" aria-expanded="false">▸ Compléter</button><section class="pap-p20-confirm" hidden><p></p><section class="pap-p20-actions"><button type="button" data-p20-action="cancel">Annuler</button><button type="button" data-p20-action="verify">Vérifier/corriger</button><button type="button" data-p20-action="confirm">Confirmer</button></section></section>';
+    const rowLabel=row.querySelector(".pap-p20-label");
+    rowLabel.textContent = label;
+    if(key==="chronic"){
+      const info=document.createElement("button");
+      info.type="button";
+      info.className="info-trigger pap-p20-chronic-info";
+      info.setAttribute("aria-label","Informations sur les maladies chroniques et autres situations");
+      info.innerHTML='<span class="info-icon" aria-hidden="true">i</span>';
+      info.addEventListener("click",()=>openCompactConsultationInfo("Maladies chroniques","Maladies chroniques et autres situations particulières prises en compte dans l’aide à la prescription, notamment le vieillissement, la grossesse et le post-partum."));
+      rowLabel.append(info);
+    }
+    const none = row.querySelector(".pap-p20-none");
+    const noneLabel=key==="treatment"?"Aucun":"Aucune";
+    none.querySelector(".pap-p20-none-text").textContent=noneLabel;
+    none.setAttribute("aria-label",noneLabel+" : "+label);
+    const bottom = document.createElement("section");
+    bottom.className = "pap-p20-actions pap-p20-return";
+    bottom.innerHTML = '<button type="button" data-p20-action="validate"></button><button type="button" data-p20-action="return">↑ Retour au tableau</button>';
+    parent.insertBefore(row,before);
+    after.insertAdjacentElement("afterend",bottom);
+    const group = {key,row,parts,grid,bottom,confirmed:savedConfirmations[key],open:false,none,summary:row.querySelector(".pap-p20-summary"),toggle:row.querySelector(".pap-p20-toggle"),panel:row.querySelector(".pap-p20-confirm"),message:row.querySelector(".pap-p20-confirm p"),confirmButton:row.querySelector('[data-p20-action="confirm"]'),validateButton:bottom.querySelector('[data-p20-action="validate"]'),restoreAlert:false,initial:null};
+    none.addEventListener("click",()=>{
+      if(group.open)closeGroup(group,"return",false);
+      if(group.confirmed){group.confirmed=false;group.panel.hidden=true;update(group);return;}
+      group.panel.hidden=!group.panel.hidden;update(group);
+    });
+    group.toggle.addEventListener("click",()=>{
+      if(group.open)closeGroup(group,"return",false);else openGroup(group);
+    });
+    group.panel.addEventListener("click",event=>{
+      const action=event.target.closest("button")?.dataset.p20Action;
+      if(action==="cancel"){group.panel.hidden=true;none.focus();return;}
+      if(action==="verify"){openGroup(group);return;}
+      if(action==="confirm"){
+        update(group);if(group.confirmButton.disabled)return;
+        group.confirmed=true;group.panel.hidden=true;update(group);none.focus();
+      }
+    });
+    bottom.addEventListener("click",event=>{
+      const action=event.target.closest("button")?.dataset.p20Action;
+      if(action)closeGroup(group,action);
+    });
+    setOpen(group,false);
+    return group;
+  }
+  function activate() {
+    if(active)return;
+    const specific=byId("papMedicalContextSection"),search=byId("precautionSearchBlock"),grid=query(".pathologies-grid"),other=byId("autres_atcd_checkbox")?.closest("div"), treatment=byId("papQuickTreatmentsToggle"), detail=byId("papQuickTreatmentsDetail"), medication=byId("papMedicationClassesPanel"), oldSummary=byId("papQuickTreatmentsSummary");
+    if(!specific||!search||!grid||!other||!treatment||!detail||!medication||!oldSummary)return;
+    const first=search.previousElementSibling, children=[...specific.children], parts=children.slice(children.indexOf(first));
+    const chronicHeading=grid.previousElementSibling, parent=grid.parentElement;
+    if(!first||!parts.length||parts[0]!==first||!chronicHeading||other.parentElement!==parent||treatment.parentElement!==parent)return;
+    active=true;
+    treatment.classList.add("pap-p20-original-treatment");oldSummary.classList.add("pap-p20-original-treatment");detail.classList.add("pap-p20-treatment-open");
+    groups=[
+      makeGroup("specific","Situations spécifiques",specific,first,parts.filter(el=>el.id!=="symptomes_alert"),parts.at(-1)),
+      makeGroup("chronic","Maladies chroniques",parent,chronicHeading,[chronicHeading,grid,other],other,grid),
+      makeGroup("treatment","Traitements",parent,treatment,[detail,medication],medication)
+    ];
+    refresh();
+  }
+  function deactivate() {
+    if(!active)return;
+    for(const group of groups){
+      group.parts.forEach(el=>el.classList.remove("pap-p20-folded"));
+      group.row.remove();group.bottom.remove();
+    }
+    byId("papQuickTreatmentsToggle")?.classList.remove("pap-p20-original-treatment");
+    byId("papQuickTreatmentsSummary")?.classList.remove("pap-p20-original-treatment");
+    byId("papQuickTreatmentsDetail")?.classList.remove("pap-p20-treatment-open");
+    groups=[];active=false;
+  }
+  function resetView(){
+    for(const key of Object.keys(savedConfirmations))savedConfirmations[key]=false;
+    if(!active)return;
+    for(const group of groups){group.confirmed=false;group.panel.hidden=true;group.initial=null;group.restoreAlert=false;setOpen(group,false);}
+    refresh();
+  }
+  window.papP20ResetContextView=resetView;
+  window.papP20OpenTreatmentView=()=>{const group=groups.find(g=>g.key==="treatment");if(group)openGroup(group);};
+  document.addEventListener("DOMContentLoaded",()=>{
+    const syncMode=()=>{if(document.body.classList.contains("pap-quick-mode"))activate();else deactivate();};
+    for(const id of ["papQuickModeBtn","papFullModeBtn","papDirectModeBtn"]) byId(id)?.addEventListener("click",syncMode);
+    const syncSoon=()=>{queueMicrotask(()=>{
+      if(active){refresh();return;}
+      if(checkedItems(specificFields).length) savedConfirmations.specific=false;
+      if(query(".patho:checked")||byId("autres_atcd_checkbox")?.checked||byId("autresAtcd")?.value.trim()||imcConflict()) savedConfirmations.chronic=false;
+      if(treatmentItems().length)savedConfirmations.treatment=false;
+    });};
+    document.addEventListener("input",syncSoon);
+    document.addEventListener("change",syncSoon);
+    syncMode();
+  },{once:true});
+})();
+</script>
+
+<script id="papP20ApView">
+(function(){
+  const byId=id=>document.getElementById(id);
+  const query=s=>document.querySelector(s);
+  function apSummaryItems(){
+    const value=id=>String(byId(id)?.value??"").trim();
+    const text=id=>String(byId(id)?.textContent??"").trim();
+    const items=[];
+    const current=value("activities_current"),past=value("activities_past");
+    const short=v=>v.length>100?v.slice(0,99)+"…":v;
+    if(current)items.push("Activités actuelles : "+short(current));
+    if(past)items.push("Pratique antérieure : "+short(past));
+    if(value("activity_experience_comment")||value("patient_activity_experience_imported"))items.push("Vécu antérieur renseigné");
+    if(value("current_activity_experience_comment")||value("patient_current_activity_experience_imported"))items.push("Vécu actuel renseigné");
+    const hours=String(query('input[name="heures_assises"]')?.value??"").trim();
+    if(hours!=="")items.push("Temps assis : "+hours.replace(".",",")+" h/j");
+    const steps=value("nombre_pas");
+    if(steps!=="")items.push(steps+" pas/j");
+    const questionnaire=query('input[name="questionnaire"]:checked')?.value;
+    if(questionnaire)items.push("Questionnaire : "+questionnaire);
+    if(query('input[name="actif_depuis"]:checked,input[name="augmentation_deja_engagee"]:checked,input[name="ap_envisagee"]:checked,input[name="ap_6_mois"]:checked'))items.push("Compléments motivationnels renseignés");
+    if(text("engagement_preferences_summary"))items.push("Préférences renseignées");
+    const tests=text("physicalTestsStatusSummary");
+    if(tests)items.push("Tests physiques : "+tests);
+    return items;
+  }
+  function refreshSummary(){
+    const summary=byId("papP20ApSummary");
+    if(!summary)return;
+    const items=apSummaryItems();
+    summary.textContent=items.join(" · ");
+    summary.hidden=items.length===0;
+  }
+  window.papP20RefreshApSummary=refreshSummary;
+  document.addEventListener("DOMContentLoaded",()=>{
+    const rcv=byId("rcv-container"),heading=rcv?.previousElementSibling;
+    const toggle=byId("papQuickApDetailsToggle"),apHeading=toggle?.parentElement,apGroup=apHeading?.parentElement;
+    const physical=byId("physicalTestsBlock");
+    if(!rcv||heading?.tagName!=="H2"||!toggle||!apGroup||!physical)return;
+    const row=document.createElement("section");row.id="papP20RcvRow";
+    const summary=document.createElement("div");summary.id="papP20ApSummary";summary.setAttribute("role","status");summary.hidden=true;apGroup.append(summary);
+    const returnRow=document.createElement("div");returnRow.id="papP20ApReturnRow";
+    const back=document.createElement("button");back.id="papP20ApReturn";back.type="button";back.textContent="↑ Retour au tableau";returnRow.append(back);
+    physical.insertAdjacentElement("afterend",returnRow);
+    apHeading.classList.add("pap-p20-ap-heading");
+    function syncMode(){
+      const quick=document.body.classList.contains("pap-quick-mode");
+      if(quick&&!row.isConnected){
+        heading.before(row);row.append(heading,rcv);
+      }else if(!quick&&row.isConnected){
+        row.replaceWith(heading,rcv);
+      }
+      if(quick&&toggle.getAttribute("aria-expanded")==="true")toggle.click();
+      refreshSummary();
+    }
+    for(const id of ["papQuickModeBtn","papFullModeBtn","papDirectModeBtn"])byId(id)?.addEventListener("click",syncMode);
+    toggle.addEventListener("click",refreshSummary);
+    back.addEventListener("click",()=>{
+      if(toggle.getAttribute("aria-expanded")==="true")toggle.click();
+      apHeading.scrollIntoView({block:"nearest",behavior:"auto"});toggle.focus({preventScroll:true});
+    });
+    const soon=()=>queueMicrotask(refreshSummary);
+    for(const type of ["input","change"]){
+      apGroup.addEventListener(type,soon);
+      physical.addEventListener(type,soon);
+    }
+    const observer=new MutationObserver(soon);
+    for(const id of ["engagement_preferences_summary","physicalTestsStatusSummary"]){
+      const el=byId(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});
+    }
+    syncMode();
+  },{once:true});
+})();
+</script>
+<script id="papP20GeneralObjectivesView">
+(function(){
+  const byId=id=>document.getElementById(id);
+  const labels={
+    augmenter_ap:"Commencer / reprendre / augmenter l’AP",
+    maintenir_ap:"Maintenir l’AP",
+    reduire_sedentarite:"Réduire la sédentarité",
+    progresser_recommandations:"Progresser vers les repères HAS / OMS"
+  };
+  function refreshSummary(){
+    const detail=byId("papP20GeneralObjectivesDetail"),summary=byId("papP20GeneralObjectivesSummary");
+    if(!detail||!summary)return;
+    const selected=Array.from(detail.querySelectorAll('input[name="objectif_ap"]:checked'),input=>labels[input.value]||input.closest("label")?.textContent.trim()||input.value);
+    summary.textContent=selected.length?selected.join(" · "):"Non renseignés";
+  }
+  window.papP20RefreshGeneralObjectivesSummary=refreshSummary;
+  document.addEventListener("DOMContentLoaded",()=>{
+    const toggle=byId("papP20GeneralObjectivesToggle"),detail=byId("papP20GeneralObjectivesDetail");
+    if(!toggle||!detail)return;
+    function setOpen(open){
+      toggle.setAttribute("aria-expanded",String(open));
+      toggle.textContent=open?"▾ Masquer":"▸ Compléter";
+      refreshSummary();
+    }
+    toggle.addEventListener("click",()=>setOpen(toggle.getAttribute("aria-expanded")!=="true"));
+    detail.addEventListener("change",refreshSummary);
+    detail.addEventListener("input",refreshSummary);
+    for(const id of ["papQuickModeBtn","papFullModeBtn","papDirectModeBtn"])byId(id)?.addEventListener("click",()=>setOpen(false));
+    setOpen(false);
+  },{once:true});
+})();
+</script>
+<script id="papP20OrientationView">
+(function(){
+  document.addEventListener("DOMContentLoaded",()=>{
+    const button=document.getElementById("orientationApaToggleButton");
+    const detail=document.getElementById("orientation_ap_subgroup");
+    const back=document.getElementById("papP20OrientationReturn");
+    if(!button||!detail||!back)return;
+    const shortCaption="▸ Aide au choix / Détailler";
+    let legacyCaption=button.textContent.trim();
+    function syncCaption(){
+      if(button.getAttribute("aria-expanded")!=="false")return;
+      const current=button.textContent.trim();
+      if(current!==shortCaption)legacyCaption=current;
+      const expected=document.body.classList.contains("pap-quick-mode")?shortCaption:legacyCaption;
+      if(current!==expected)button.textContent=expected;
+    }
+    const observer=new MutationObserver(syncCaption);
+    observer.observe(button,{attributes:true,attributeFilter:["aria-expanded"],childList:true});
+    observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
+    back.addEventListener("click",()=>{
+      if(detail.style.display==="block")button.click();
+      button.parentElement?.scrollIntoView({block:"start",behavior:"auto"});
+      button.focus({preventScroll:true});
+    });
+    syncCaption();
+  },{once:true});
+})();
 </script>
 <script src="reset.js"></script>
         

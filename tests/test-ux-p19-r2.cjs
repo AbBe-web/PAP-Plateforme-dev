@@ -2,6 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm'),{test}=require('node:test');
 const html=fs.readFileSync(path.resolve(__dirname,'../medecin/generateur-crc/index.html'),'utf8');
 const css=html.match(/<style id="papConsultationP19R2UxStyles">([\s\S]*?)<\/style>/)[1];
+const cleanup=html.slice(html.indexOf('// P19-R2 : état du retour Orientation partagé'),html.indexOf('function initUI()'));
+assert.match(cleanup,/function papOrientationT6ClearReturn\(\)/,'Le nettoyage doit être accessible hors initUI');
 const nav=html.slice(html.indexOf('// P19-R2 : aller-retour volontaire'),html.indexOf('// T4.3 : mettre à jour Q2d'));
 const render=html.slice(html.indexOf('function renderOrientationApaMissingInputsT6()'),html.indexOf('// T4.3 : simple projection du contrat'));
 function fixture(){
@@ -33,7 +35,7 @@ function fixture(){
   }};
  const context=vm.createContext({document,Node:{DOCUMENT_POSITION_FOLLOWING:4},
    window:{setTimeout(fn){timers.set(++serial,fn);return serial},clearTimeout(id){timers.delete(id)}}});
- vm.runInContext(nav+'\n'+render,context);
+ vm.runInContext(cleanup+'\n'+nav+'\n'+render,context);
  const flush=()=>{for(const [id,fn] of [...timers]){timers.delete(id);fn()}};
  return {nodes,selected,context,f,a,rf,ra,calls,timers,flush,render:()=>context.renderOrientationApaMissingInputsT6(),clear:()=>context.papOrientationT6ClearReturn()};
 }

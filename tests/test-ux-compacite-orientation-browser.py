@@ -32,7 +32,11 @@ with sync_playwright() as pw:
         assert marker in original
         page.evaluate("() => {document.querySelector('#papConsultationP19Lot1UxStyles').sheet.disabled=true}")
         for quick in [False,True]:
-            if quick: L('#papQuickModeBtn').click()
+            if quick:
+                L('#papQuickModeBtn').click()
+                # Comparer la vue historique sur les controles desormais depliables.
+                if L('#orientation_ap_subgroup').is_hidden(): L('#orientationApaToggleButton').click()
+                if L('#papP20GeneralObjectivesDetail').is_hidden(): L('#papP20GeneralObjectivesToggle').click()
             assert card.is_visible()
             new=metrics()
             css.evaluate('(e,s)=>e.textContent=s',original.split(marker)[0])

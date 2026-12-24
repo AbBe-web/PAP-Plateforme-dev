@@ -84,7 +84,7 @@ with sync_playwright() as pw:
         L('papQuickModeBtn').click()
         project.fill('Marcher')
         assert level.is_visible()
-        L('papQuickObjectiveFunctionalToggle').click()
+        assert analysis.is_visible()
         analysis.fill('Distance')
         L('papFullModeBtn').click()
         assert analysis.input_value()=='Distance'
