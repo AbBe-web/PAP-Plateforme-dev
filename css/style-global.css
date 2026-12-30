@@ -3233,12 +3233,8 @@ body.pap-quick-mode .pap-ap-current-block label.pap-quick-hide {
   display: none !important;
 }
 
-/* Mode rapide : masquer les sous-questions motivationnelles même si le JS les ouvre */
-body.pap-quick-mode:not(.pap-quick-show-ap-details) #actif-subgroup,
-body.pap-quick-mode:not(.pap-quick-show-ap-details) #inactif-subgroup,
-body.pap-quick-mode:not(.pap-quick-show-ap-details) #sixmois-subgroup {
-  display: none !important;
-}
+/* P21 R7 : les questions du stade sont désormais dans le détail du bloc 5,
+   dont le repli est géré par pap-quick-optional-detail. */
 
 @media (max-width: 760px) {
   .pap-ap-sedentarite-block h3,

@@ -8,7 +8,7 @@ test('R3 : taille commune aux champs numériques historiques et aux EVA',()=>{
  for(const n of ['importance_ap','confiance_ap'])assert.match(html,new RegExp('<input type="number" name="'+n+'" min="0" max="10">'));
 });
 test('R3 : compacité motivation et bouton en mode rapide sans suppression de données',()=>{
- assert.match(css,/#papQuickMotivationDetail\.pap-quick-optional-open \{padding-block:6px\}/);
+ assert.match(css,/#papQuickMotivationDetail\.pap-quick-optional-open \{padding-block:6px;margin-top:4px\}/);
  assert.match(css,/body\.pap-quick-mode #papQuickMotivationToggle \{[^}]*margin:0 0 0 auto/);
  assert.match(css,/textarea\[name="leviers"\],textarea\[name="freins"\]/);
  assert.match(html,/id="importance_patient_comment"/);

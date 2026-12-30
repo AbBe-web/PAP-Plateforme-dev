@@ -8,7 +8,12 @@ const root=new URL(process.env.PAP_TEST_URL||'http://127.0.0.1:8787/');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
 const btn=(page,name)=>page.getByRole('button',{name,exact:true});
 const click=(page,name)=>btn(page,name).click();
-const fill=(page,selector,value)=>page.locator(selector).fill(String(value));
+const fill=async(page,selector,value)=>{
+ if(/^#[dhm][1-6]$/.test(selector)&&value!==''){
+  await page.locator(selector).click();
+  await page.locator('#papGpaqNumericMenu button[data-value="'+value+'"]').click();
+ }else await page.locator(selector).fill(String(value));
+};
 const val=async(page,selector,value)=>assert.equal(await page.locator(selector).inputValue(),String(value),selector);
 const prior=async(page,answer)=>assert.equal(await page.getByText('Réponse précédente : '+answer,{exact:true}).isVisible(),true);
 const at=async(page,suffix)=>assert.match(await page.evaluate(()=>state.navStack.at(-1)),new RegExp(suffix+'$'));
@@ -37,8 +42,8 @@ async function gpaq(page,mask=31){
   const ids=['#d'+n,'#h'+n,'#m'+n,'#c'+n];
   const geom=await geometry(page,ids);
   assert.equal(await btn(page,'Continuer').isDisabled(),true);
-  await fill(page,ids[0],2);await fill(page,ids[1],0);await fill(page,ids[2],30);
-  await click(page,'Continuer');await click(page,'Retour');
+  await fill(page,ids[0],2);await val(page,ids[1],0);await fill(page,ids[2],30);
+  await click(page,'Retour');
   await sameGeometry(page,ids,geom);
   await val(page,ids[0],2);await val(page,ids[1],0);await val(page,ids[2],30);
   assert.equal(await btn(page,'Continuer').isEnabled(),true);
@@ -53,7 +58,7 @@ async function gpaq(page,mask=31){
  }
  await click(page,'Continuer'); // introduction sédentarité
  const ids=['#h6','#m6','#c6'],geom=await geometry(page,ids);
- await fill(page,'#h6',0);await fill(page,'#m6',0);await click(page,'Terminer');
+ await fill(page,'#h6',0);await fill(page,'#m6',0);await at(page,'STEPS');
  await click(page,'Retour');await sameGeometry(page,ids,geom);
  await val(page,'#h6',0);await val(page,'#m6',0);
  assert.equal(await btn(page,'Terminer').isEnabled(),true);
@@ -203,7 +208,7 @@ async function engagement(page,tool,mask=31){
  await click(print,'Terminer');await click(print,'Voir mon résumé');
  const edited=await print.evaluate(()=>JSON.parse(sessionStorage.getItem('preconsultation_final')));
  delete edited.meta.date;frozen.motivation.confiance_eva_0_10='4';assert.deepEqual(edited,frozen);
- await click(print,'Recommencer');
+ print.once('dialog',d=>d.accept());await click(print,'Recommencer');
  await print.getByRole('button',{name:'Questionnaire court (Marshall)',exact:true}).waitFor();
  assert.equal(await print.evaluate(()=>sessionStorage.getItem('preconsultation_final')),null);
 }

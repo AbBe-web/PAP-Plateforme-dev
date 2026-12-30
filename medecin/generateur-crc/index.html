@@ -3415,6 +3415,102 @@ body > .pv-renfo-help-portal[data-pap-simple-help] > .pap-simple-help-close:focu
         body.pap-quick-mode #papQuickApDetailsToggle {width:94px}
       }
     </style>
+    <style id="papP21QuestionnaireStyles">
+      /* P21-R3 : un accès, indépendant du repli de la section 4. */
+      .pap-quick-section-heading:has(> #papP21Open) {flex-wrap:wrap;gap:6px}
+      .pap-quick-section-heading:has(> #papP21Open) h2 {flex:1 1 auto;min-width:0}
+      #papP21Open,#papP21QuestionnaireDialog button {
+        font:inherit;font-size:.875rem;line-height:1.35;box-sizing:border-box;
+        padding:5px 10px;margin:0;min-height:26px;border:1px solid #a7bfd9;
+        border-radius:6px;background:#edf5ff;color:#0056b3;cursor:pointer;width:auto;
+      }
+      #papP21Open {flex:none;white-space:normal;padding:3px 7px;max-width:100%}
+      #papP21RetainedScore {font-size:.8rem;color:#475569;margin-left:6px}
+      #papP21RetainedScore[hidden] {display:none!important}
+      body.pap-direct-mode #papP21Open {display:none!important}
+      #papP21QuestionnaireDialog {
+        width:min(880px,calc(100vw - 32px));max-width:calc(100vw - 32px);
+        max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;
+        padding:28px;border:1px solid #cbd5e1;border-radius:16px;background:white;
+        color:#1f2937;font:17px/1.55 Arial,sans-serif;
+      }
+      #papP21QuestionnaireDialog::backdrop {background:rgba(15,23,42,.35)}
+      #papP21QuestionnaireDialog h2 {margin:0 0 14px;font-size:22px;line-height:1.3}
+      #papP21QuestionnaireDialog button {font-size:16px;min-height:44px;padding:8px 14px;max-width:100%;white-space:normal}
+      #papP21QuestionnaireDialog fieldset {border:0;padding:0;margin:0 0 22px;min-width:0}
+      #papP21QuestionnaireDialog legend {font-weight:600;line-height:1.4;padding:0;max-width:100%}
+      #papP21QuestionnaireDialog .pap-p21-examples {font-size:15px;color:#475569;margin:6px 0 10px}
+      #papP21QuestionnaireDialog .pap-p21-choices {display:flex;flex-wrap:wrap;gap:10px}
+      #papP21QuestionnaireDialog .pap-p21-choices button {background:white;color:#1f2937;border-color:#94a3b8;flex:0 1 auto}
+      #papP21QuestionnaireDialog .pap-p21-choices button[aria-pressed=true] {background:#e3efff;border-color:#0056b3;color:#0056b3;font-weight:600;box-shadow:inset 0 0 0 1px #0056b3}
+      #papP21QuestionnaireDialog :is(button:focus-visible,select:focus-visible) {outline:2px solid #0056b3;outline-offset:2px}
+      #papP21Preview {margin:6px 0;color:#1e3a8a;background:#eff6ff;border-radius:6px;padding:8px;font-weight:600}
+      #papP21MotivationNotice {margin:6px 0;padding:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;color:#92400e}
+      #papP21MotivationNotice[hidden] {display:none!important}
+      /* R7 : mêmes radios historiques, chaîne motivationnelle dans le bloc 5. */
+      #papP21StageFields {
+        display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start;
+        column-gap:24px;padding:8px 12px;margin:6px 0 12px;box-sizing:border-box;
+        border-left:3px solid #aac9e9;background:#f5f9fd;border-radius:4px;
+        font-size:.875rem;line-height:1.35;color:#1f2937;
+      }
+      #papP21StageFields[hidden] {display:none!important}
+      #papP21StageFields h4 {margin:0;color:#0056b3;font-size:.875rem;font-weight:650;line-height:1.3}
+      #papP21StageFields .pap-p21-stage-questions {
+        display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;
+        align-items:center;gap:7px 14px;min-width:0;max-width:760px;
+      }
+      #papP21StageFields :is(#inactif-subgroup,.pap-motivation-question-row):not(.hidden) {display:contents!important}
+      #papP21StageFields .hidden {display:none!important}
+      #papP21StageFields .pap-motivation-question-row > span {font-weight:400;font-size:inherit;min-width:0}
+      #papP21StageFields .pap-motivation-question-row > label {
+        display:inline-flex;align-items:center;gap:5px;margin:0;padding:0;
+        font-size:inherit;font-weight:400;line-height:inherit;white-space:nowrap;
+      }
+      #papP21StageFields input[type="radio"] {margin:0;flex:none}
+      /* R7bis : résultat unique sur la ligne du titre, sans reprendre son style. */
+      .pap-quick-section-heading:has(> #papP21StageQuickSummary) {align-items:baseline;flex-wrap:wrap}
+      #papP21StageQuickSummary {font-size:.8rem;font-weight:400;line-height:1.3;color:#475569;margin-inline-start:12px}
+      #papP21StageQuickSummary[hidden] {display:none!important}
+      @media(max-width:720px) {
+        #papP21StageFields {grid-template-columns:minmax(0,1fr);gap:8px}
+        #papP21StageFields .pap-p21-stage-heading {display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+        #papP21StageFields .pap-p21-stage-questions {column-gap:9px}
+      }
+      #papP21MotivationPanel h3 {color:#0056b3;font-size:20px;margin:12px 0}
+      #papP21MotivationPanel .pap-p21-question {font-weight:600}
+      #papP21QuestionnaireDialog #papP21MotivationContinue {background:#0056b3;color:white;border-color:#0056b3}
+      #papP21QuestionnaireDialog #papP21Apply.pap-p21-secondary {background:#f8fafc;color:#334155;border-color:#cbd5e1}
+      #papP21Previous {margin:0 0 16px;color:#475569;font-size:15px}
+      #papP21QuestionnaireDialog [hidden] {display:none!important}
+      #papP21QuestionnaireDialog .pap-p21-tools {margin-bottom:8px}
+      #papP21GpaqPanel h3 {font-size:20px;margin:10px 0;color:#0056b3}
+      #papP21GpaqPanel p {margin:12px 0}
+      #papP21GpaqPanel .pap-p21-question {font-weight:600}
+      #papP21GpaqDuration {margin-top:10px}
+      #papP21GpaqPanel input[data-pap-gpaq-kind] {font:inherit;width:110px;min-width:0;padding:8px 12px;border:1px solid #94b5d7;border-radius:8px;margin:0;box-sizing:border-box;min-height:44px;background:white;color:#24517a;vertical-align:middle}
+      #papP21GpaqPanel input[data-pap-gpaq-kind]:focus {outline:2px solid #96bff0;outline-offset:1px}
+      #papP21GpaqPanel .pap-p21-field {display:inline-flex;align-items:center;gap:8px}
+      #papP21QuestionnaireDialog :is(#papP21GpaqYes,#papP21GpaqNo,#papP21MotivationYes,#papP21MotivationNo) {position:relative;min-width:94px;text-align:center;padding-inline:24px}
+      #papP21QuestionnaireDialog :is(#papP21GpaqYes,#papP21GpaqNo,#papP21MotivationYes,#papP21MotivationNo)[aria-pressed=true]::before {content:"✓";position:absolute;left:8px;top:50%;transform:translateY(-50%)}
+      #papP21Restart {margin-right:auto;color:#475569}
+      #papP21GpaqPanel .pap-p21-time {display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+      #papP21GpaqPanel .pap-p21-time label {display:flex;gap:4px;align-items:center}
+      #papP21GpaqPreview {margin:6px 0;color:#1e3a8a;background:#eff6ff;border-radius:6px;padding:8px;font-weight:600}
+      #papP21GpaqNotice {margin:6px 0;padding:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;color:#92400e}
+      .pap-p21-review > div {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+      .pap-p21-review > div span {font-size:16px}
+      #papP21QuestionnaireDialog .pap-p21-actions {display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px}
+      #papP21QuestionnaireDialog #papP21Cancel {background:#f8fafc;color:#334155;border-color:#cbd5e1}
+      #papP21QuestionnaireDialog #papP21Apply {background:#0056b3;color:white;border-color:#0056b3}
+      #papP21QuestionnaireDialog #papP21Apply:disabled {background:#e2e8f0;color:#64748b;border-color:#cbd5e1;cursor:not-allowed}
+      @media(max-width:600px) {
+        .pap-quick-section-heading:has(> #papP21Open) h2 {flex-basis:100%}
+        #papP21QuestionnaireDialog {padding:16px;font-size:17px;width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+        #papP21QuestionnaireDialog h2 {font-size:21px}
+
+      }
+    </style>
     <style id="papP20GeneralMotivationDecisionsStyles">
       /* P20-R3 : uniquement les contrôles historiques des sections 1, 5, 6 et 7. */
       .crc-page .general-data-grid {gap:6px 10px;margin-top:4px;margin-bottom:6px}
@@ -3433,7 +3529,7 @@ body > .pv-renfo-help-portal[data-pap-simple-help] > .pap-simple-help-close:focu
       .crc-page :is(.general-data-sex-options,.general-data-imc-fallback) input[type="radio"] {margin:0;transform:none;flex:none}
 
       /* Motivation : réduire les blancs, conserver les zones de texte et leurs actions. */
-      body.pap-quick-mode #papQuickMotivationDetail.pap-quick-optional-open {padding-block:6px}
+      body.pap-quick-mode #papQuickMotivationDetail.pap-quick-optional-open {padding-block:6px;margin-top:4px}
       .crc-page #papQuickMotivationDetail > .sub-group:has(> :is(textarea[name="leviers"],textarea[name="freins"],input[name="importance_ap"],input[name="confiance_ap"])) {margin-top:4px}
       .crc-page #papQuickMotivationDetail > .sub-group:has(> :is(textarea[name="leviers"],textarea[name="freins"],input[name="importance_ap"],input[name="confiance_ap"])) > h3 {margin-bottom:3px}
       .crc-page #papQuickMotivationDetail textarea:is([name="leviers"],[name="freins"]) {margin-top:2px}
@@ -3628,6 +3724,7 @@ body > .pv-renfo-help-portal[data-pap-simple-help] > .pap-simple-help-close:focu
       }
     </style>
 
+<link rel="stylesheet" href="../../shared/pap-gpaq-numeric-menu.css">
 </head>
 <body>
 <div class="container crc-page">
@@ -4491,6 +4588,8 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
 <div class="pap-quick-section-heading">
   <h2>4/ Évaluation de l’activité physique</h2>
 
+<button type="button" id="papP21Open" aria-haspopup="dialog" aria-controls="papP21QuestionnaireDialog">Évaluer par questionnaire</button>
+
 <button
   type="button"
   id="papQuickApDetailsToggle"
@@ -4613,6 +4712,7 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
       <div class="pap-quick-hide pap-quick-ap-detail" style="margin-bottom:10px;">
         <label><input type="radio" name="questionnaire" value="GPAQ"> GPAQ</label>
         <label><input type="radio" name="questionnaire" value="Marshall"> Marshall</label>
+        <span id="papP21RetainedScore" hidden></span>
       </div>
 
       <div id="niveau-container" style="display: flex; align-items: center; gap:25px; flex-wrap: wrap;">
@@ -4869,63 +4969,6 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
         </div>
       </details>
 
-      <div id="actif-subgroup" class="hidden">
-        <label>
-          <input type="radio" name="actif_depuis" value="plus_6_mois">
-          Oui, depuis plus de 6 mois
-        </label>
-
-        <label>
-          <input type="radio" name="actif_depuis" value="moins_6_mois">
-          Non, depuis moins de 6 mois
-        </label>
-      </div>
-
-      <div id="inactif-subgroup" class="hidden">
-
-        <div class="pap-motivation-question-row">
-          <span>Augmentation de l’activité physique déjà engagée :</span>
-
-          <label>
-            <input type="radio" name="augmentation_deja_engagee" value="oui">
-            Oui
-          </label>
-
-          <label>
-            <input type="radio" name="augmentation_deja_engagee" value="non">
-            Non
-          </label>
-        </div>
-
-        <div id="month-subgroup" class="hidden pap-motivation-question-row">
-          <span>Poursuite ou augmentation envisagée dans les 30 jours :</span>
-
-          <label>
-            <input type="radio" name="ap_envisagee" value="oui">
-            Oui
-          </label>
-
-          <label>
-            <input type="radio" name="ap_envisagee" value="non">
-            Non
-          </label>
-        </div>
-
-      </div>
-
-      <div id="sixmois-subgroup" class="hidden pap-motivation-question-row">
-        <span>Augmentation envisagée dans les 6 mois :</span>
-
-        <label>
-          <input type="radio" name="ap_6_mois" value="oui">
-          Oui
-        </label>
-
-        <label>
-          <input type="radio" name="ap_6_mois" value="non">
-          Non
-        </label>
-      </div>
 
     </div>
 
@@ -5753,6 +5796,7 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
 
 <div class="pap-quick-section-heading">
   <h2>5/ Évaluation motivationnelle</h2>
+  <span id="papP21StageQuickSummary" class="pap-quick-status-summary" role="status" hidden></span>
 
    <span
     id="papQuickMotivationSummary"
@@ -5775,6 +5819,39 @@ Bisoprolol 2,5 mg/j ; Apixaban 5 mg x2/j">
   id="papQuickMotivationDetail"
   class="pap-quick-hide pap-quick-optional-detail"
 >
+
+<div id="papP21StageFields" hidden>
+  <div class="pap-p21-stage-heading">
+    <h4>Stade motivationnel</h4>
+  </div>
+  <div class="pap-p21-stage-questions">
+    <div id="actif-subgroup" class="hidden pap-motivation-question-row">
+      <span>Êtes-vous actif à ce niveau depuis plus de 6 mois ?</span>
+      <label><input type="radio" name="actif_depuis" value="plus_6_mois"> Oui</label>
+      <label><input type="radio" name="actif_depuis" value="moins_6_mois"> Non</label>
+    </div>
+
+    <div id="inactif-subgroup" class="hidden">
+      <div class="pap-motivation-question-row">
+        <span>Augmentation de l’activité physique déjà engagée :</span>
+        <label><input type="radio" name="augmentation_deja_engagee" value="oui"> Oui</label>
+        <label><input type="radio" name="augmentation_deja_engagee" value="non"> Non</label>
+      </div>
+      <div id="month-subgroup" class="hidden pap-motivation-question-row">
+        <span>Poursuite ou augmentation envisagée dans les 30 jours :</span>
+        <label><input type="radio" name="ap_envisagee" value="oui"> Oui</label>
+        <label><input type="radio" name="ap_envisagee" value="non"> Non</label>
+      </div>
+    </div>
+
+    <div id="sixmois-subgroup" class="hidden pap-motivation-question-row">
+      <span>Augmentation envisagée dans les 6 mois :</span>
+      <label><input type="radio" name="ap_6_mois" value="oui"> Oui</label>
+      <label><input type="radio" name="ap_6_mois" value="non"> Non</label>
+    </div>
+  </div>
+</div>
+
 
 <div
   id="patientEngagementReportedBlock"
@@ -8301,6 +8378,124 @@ Aucune
     
 </form>
 
+<!-- P21 : le brouillon est hors formulaire clinique ; aucune réponse de brouillon n'alimente le modèle. -->
+<dialog id="papP21QuestionnaireDialog" aria-labelledby="papP21QuestionnaireTitle">
+  <h2 id="papP21QuestionnaireTitle">Questionnaire de Marshall</h2>
+  <div class="pap-p21-choices pap-p21-tools" role="group" aria-label="Choisir le questionnaire">
+    <button type="button" id="papP21ChooseMarshall" aria-pressed="true">Marshall (court)</button>
+    <button type="button" id="papP21ChooseGpaq" aria-pressed="false">GPAQ (détaillé)</button>
+  </div>
+  <div id="papP21Previous"></div>
+  <div id="papP21MotivationPanel" hidden>
+    <p id="papP21MotivationApResult" class="pap-p21-examples"></p>
+    <h3 id="papP21MotivationHeading" tabindex="-1">Stade motivationnel</h3>
+    <p id="papP21MotivationQuestion" class="pap-p21-question"></p>
+    <div id="papP21MotivationChoices" class="pap-p21-choices">
+      <button type="button" id="papP21MotivationYes" aria-pressed="false">Oui</button>
+      <button type="button" id="papP21MotivationNo" aria-pressed="false">Non</button>
+    </div>
+  </div>
+  <div id="papP21MarshallPanel">
+  <fieldset>
+    <legend>Au cours d’une semaine habituelle, combien de fois pratiquez-vous au moins 20 minutes une activité physique intense, au point de transpirer ou d'haleter ?</legend>
+    <p class="pap-p21-examples">Exemples : jogging, port de charge lourde, aérobic ou cyclisme à allure rapide.</p>
+    <div class="pap-p21-choices">
+      <button type="button" data-pap-p21-question="q1" data-pap-p21-value="4" aria-pressed="false">≥ 3 fois / semaine</button>
+      <button type="button" data-pap-p21-question="q1" data-pap-p21-value="2" aria-pressed="false">1–2 fois / semaine</button>
+      <button type="button" data-pap-p21-question="q1" data-pap-p21-value="0" aria-pressed="false">Jamais</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Combien de fois par semaine pratiquez-vous pendant au moins 30 minutes une activité physique modérée ou de la marche rapide qui augmente votre fréquence cardiaque ou qui vous fait respirer plus fort que normalement ?</legend>
+    <p class="pap-p21-examples">Exemples : tondre la pelouse, porter des charges légères, faire du vélo à allure modérée ou jouer au tennis en double.</p>
+    <div class="pap-p21-choices">
+      <button type="button" data-pap-p21-question="q2" data-pap-p21-value="4" aria-pressed="false">≥ 5 fois / semaine</button>
+      <button type="button" data-pap-p21-question="q2" data-pap-p21-value="2" aria-pressed="false">3–4 fois / semaine</button>
+      <button type="button" data-pap-p21-question="q2" data-pap-p21-value="1" aria-pressed="false">1–2 fois / semaine</button>
+      <button type="button" data-pap-p21-question="q2" data-pap-p21-value="0" aria-pressed="false">Jamais</button>
+    </div>
+  </fieldset>
+  <div id="papP21Preview" role="status" aria-live="polite">Répondre aux deux questions pour calculer le résultat.</div>
+  <div id="papP21MotivationNotice" role="status" hidden></div>
+  </div>
+  <div id="papP21GpaqPanel" hidden>
+    <p id="papP21GpaqProgress" class="pap-p21-examples" aria-live="polite"></p>
+    <h3 id="papP21GpaqStepTitle" tabindex="-1"></h3>
+    <div id="papP21GpaqPresentation" hidden>
+<p>
+Je vais maintenant vous poser quelques questions sur le temps que vous consacrez à différents types d’activité physique lors d'une semaine typique.
+Veuillez répondre à ces questions même si vous ne vous considérez pas comme quelqu’un d’actif.
+</p>
+
+<p>
+Pensez tout d’abord au temps que vous y consacrez au travail, qu'il s'agisse d'un travail rémunéré ou non, de tâches ménagères,
+de cueillir ou récolter des aliments, de pêcher ou chasser, de chercher un emploi.
+</p>
+
+<p>
+Dans les questions suivantes, les activités physiques de forte intensité sont des activités nécessitant un effort physique important
+et causant une augmentation conséquente de la respiration ou du rythme cardiaque, et les activités physiques d'intensité modérée sont
+des activités qui demandent un effort physique modéré et causant une petite augmentation de la respiration ou du rythme cardiaque.
+</p>
+    </div>
+    <div id="papP21GpaqDomain">
+      <p class="pap-p21-examples" id="papP21GpaqIntro"></p>
+      <p id="papP21GpaqQuestion" class="pap-p21-question"></p>
+      <div class="pap-p21-choices" role="group" aria-labelledby="papP21GpaqQuestion">
+        <button type="button" id="papP21GpaqYes" aria-pressed="false">Oui</button>
+        <button type="button" id="papP21GpaqNo" aria-pressed="false">Non</button>
+      </div>
+      <div id="papP21GpaqDuration" hidden>
+        <p id="papP21GpaqDaysQuestion"></p>
+        <label for="papP21GpaqDays">Jours par semaine</label>
+        <input type="text" data-pap-gpaq-kind="days" aria-expanded="false" inputmode="numeric" id="papP21GpaqDays" aria-label="Jours par semaine" autocomplete="off">
+        <p id="papP21GpaqTimeQuestion"></p>
+        <div class="pap-p21-time">
+          <span class="pap-p21-field"><label for="papP21GpaqHours">Heures</label><input type="text" data-pap-gpaq-kind="hours" aria-expanded="false" inputmode="numeric" id="papP21GpaqHours" aria-label="Heures" autocomplete="off"></span>
+          <span class="pap-p21-field"><label for="papP21GpaqMinutes">Minutes</label><input type="text" data-pap-gpaq-kind="minutes" aria-expanded="false" inputmode="numeric" id="papP21GpaqMinutes" aria-label="Minutes" autocomplete="off"></span>
+        </div>
+        <p class="pap-p21-examples">1 à 7 jours/semaine, au moins 10 min par jour. Choisir les minutes en dernier ou valider la saisie avec Entrée.</p>
+        <p class="pap-p21-examples" id="papP21GpaqGuard" hidden>Vérifiez votre saisie (durée inhabituelle).</p>
+      </div>
+    </div>
+    <div id="papP21GpaqSed" hidden>
+      <p class="pap-p21-examples">La question suivante concerne le temps passé en position assise ou couchée, au travail, à la maison, en déplacement, à rendre visite à des amis, et inclut le temps passé assis devant un bureau, se déplacer en voiture, en bus, en train, à lire, jouer aux cartes ou à regarder la télévision, mais n'inclut pas le temps passé à dormir.</p>
+      <p class="pap-p21-question">Combien de temps passez-vous assis ou couché par jour (hors sommeil) lors d'une journée habituelle ?</p>
+      <p id="papP21GpaqSedExisting" class="pap-p21-examples"></p>
+      <div class="pap-p21-time">
+        <span class="pap-p21-field"><label for="papP21GpaqSedHours">Heures</label><input type="text" data-pap-gpaq-kind="hours" aria-expanded="false" inputmode="numeric" id="papP21GpaqSedHours" aria-label="Heures" autocomplete="off"></span>
+        <span class="pap-p21-field"><label for="papP21GpaqSedMinutes">Minutes</label><input type="text" data-pap-gpaq-kind="minutes" aria-expanded="false" inputmode="numeric" id="papP21GpaqSedMinutes" aria-label="Minutes" autocomplete="off"></span>
+      </div>
+      <p id="papP21GpaqSedGuard" class="pap-p21-examples" hidden>Vérifiez votre saisie (durée inhabituelle).</p>
+      <p class="pap-p21-examples">Facultatif en consultation : une durée non renseignée ne remplace pas la saisie existante.</p>
+    </div>
+    <div id="papP21GpaqReview" hidden>
+      <div id="papP21GpaqPreview" role="status" aria-live="polite"></div>
+      <div id="papP21GpaqNotice" role="status" hidden></div>
+      <div class="pap-p21-review">
+        <div><button type="button" id="papP21GpaqEdit0">Activité au travail – intensité élevée</button><span id="papP21GpaqReview0"></span></div>
+        <div><button type="button" id="papP21GpaqEdit1">Activité au travail – intensité modérée</button><span id="papP21GpaqReview1"></span></div>
+        <div><button type="button" id="papP21GpaqEdit2">Déplacements</button><span id="papP21GpaqReview2"></span></div>
+        <div><button type="button" id="papP21GpaqEdit3">Loisirs – activité intense</button><span id="papP21GpaqReview3"></span></div>
+        <div><button type="button" id="papP21GpaqEdit4">Loisirs – activité modérée</button><span id="papP21GpaqReview4"></span></div>
+        <div><button type="button" id="papP21GpaqEdit5">Comportements sédentaires</button><span id="papP21GpaqReview5"></span></div>
+      </div>
+      <p class="pap-p21-examples">Cliquer sur un domaine pour corriger ses réponses.</p>
+    </div>
+    <p id="papP21GpaqError" class="pap-p21-examples" role="status"></p>
+  </div>
+  <div class="pap-p21-actions">
+    <button type="button" id="papP21Restart" hidden>Recommencer les questionnaires</button>
+    <button type="button" id="papP21Cancel">Annuler</button>
+    <button type="button" id="papP21GpaqBack" hidden>Retour</button>
+    <button type="button" id="papP21GpaqReviewBack" hidden>Retour au bilan</button>
+    <button type="button" id="papP21GpaqNext" hidden>Suivant</button>
+    <button type="button" id="papP21MotivationBack" hidden>Retour</button>
+    <button type="button" id="papP21MotivationContinue" hidden>Compléter le stade motivationnel</button>
+    <button type="button" id="papP21Apply" disabled>Retenir ce résultat</button>
+  </div>
+</dialog>
+
 <div class="action-buttons">
 
   <button type="button" id="generateReport" class="btn">
@@ -8507,6 +8702,8 @@ Aucune
 <script src="../../core/prescriptionRenderer.js?v=p17-rsmeq-r4"></script>
 
 <script src="../../core/engagement/engagement-rules.js"></script>
+<script src="../../core/activity-assessment/questionnaire-rules.js"></script>
+<script src="../../shared/pap-gpaq-numeric-menu.js"></script>
 
 <script src="../../core/clinical-context/context-schema.js"></script>
 
@@ -19499,6 +19696,7 @@ if (toggleBtn) {
 
 function resetFormulaireComplet() {
 
+  window.papP21ResetQuestionnaire?.();
   papHasGuideStop();
   isProgrammaticUpdate = true;
 
@@ -19519,8 +19717,9 @@ document
   papSedAssisesSync();
   // 🔹 reset motivation UI (important)
   document
-    .querySelectorAll('#actif-subgroup, #inactif-subgroup, #sixmois-subgroup')
+    .querySelectorAll('#actif-subgroup, #inactif-subgroup, #month-subgroup, #sixmois-subgroup')
     .forEach(el => {
+      el.classList.add("hidden");
       el.style.display = "none";
     });
 
@@ -19680,6 +19879,7 @@ target.dispatchEvent(
 
 function resetBlocAutoEvaluationPatient() {
 
+  window.papP21ResetQuestionnaire?.();
   // =========================
   // QUESTIONNAIRE
   // =========================
@@ -19876,7 +20076,7 @@ document
 
   document
     .querySelectorAll(
-      '#actif-subgroup, #inactif-subgroup, #sixmois-subgroup'
+      '#actif-subgroup, #inactif-subgroup, #month-subgroup, #sixmois-subgroup'
     )
     .forEach(el => {
 
@@ -19884,6 +20084,7 @@ document
       el.style.display = "none";
 
     });
+  window.papP21RefreshStageView?.();
 
 }    
 // Repère de préremplissage PAP validé le 24/12/2026.
@@ -21261,6 +21462,9 @@ questionnaireRadios.forEach(radio => {
 
     if(isImporting) return;
 
+    // Une source choisie manuellement n’est plus le résultat calculé en consultation.
+    window.papP21ManualSource?.();
+
     // 🔥 2. reset
     document.querySelectorAll('input[name="niveau_actuel"]').forEach(r => r.checked = false);
     resetMotivation();
@@ -21273,8 +21477,10 @@ questionnaireRadios.forEach(radio => {
 
   // 🎯 NIVEAU
   niveauRadios.forEach(radio => {
-    radio.addEventListener("change", function(){
+    radio.addEventListener("change", function(event){
       if(isImporting) return;
+      if(event?.detail?.papP21Applied !== true) window.papP21ManualLevel?.(this.value);
+      if(event?.detail?.papP21PreserveMotivation === true) return;
       updateNiveauUI(this.value);
     });
   });
@@ -28897,6 +29103,7 @@ function updatePapQuickOptionalSummaries() {
   updatePapQuickPastPracticeSummary();
   window.papP20RefreshApSummary?.();
   window.papP20RefreshGeneralObjectivesSummary?.();
+  window.papP21RefreshStageView?.();
 
   // =========================
   // TRAITEMENTS
@@ -31101,8 +31308,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const steps=value("nombre_pas");
     if(steps!=="")items.push(steps+" pas/j");
     const questionnaire=query('input[name="questionnaire"]:checked')?.value;
-    if(questionnaire)items.push("Questionnaire : "+questionnaire);
-    if(query('input[name="actif_depuis"]:checked,input[name="augmentation_deja_engagee"]:checked,input[name="ap_envisagee"]:checked,input[name="ap_6_mois"]:checked'))items.push("Compléments motivationnels renseignés");
+    if(questionnaire){
+      const label=window.papP21CurrentResultLabel?.();
+      items.push("Questionnaire : "+questionnaire+(label?" ("+label+")":""));
+    }
     if(text("engagement_preferences_summary"))items.push("Préférences renseignées");
     const tests=text("physicalTestsStatusSummary");
     if(tests)items.push("Tests physiques : "+tests);
@@ -31218,5 +31427,417 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 <script src="reset.js"></script>
         
+<script id="papP21StageView">
+(() => {
+  const relevant = new Set(["questionnaire","niveau_actuel","actif_depuis","augmentation_deja_engagee","ap_envisagee","ap_6_mois"]);
+  function refresh(){
+    const fields=document.getElementById("papP21StageFields");
+    const summary=document.getElementById("papP21StageQuickSummary");
+    if(!fields||!summary)return;
+    const level=document.querySelector('input[name="niveau_actuel"]:checked')?.value;
+    const stage=level?getStadeMotivation():null;
+    const label=stage?stage[0].toUpperCase()+stage.slice(1):"Non déterminé";
+    fields.hidden=!level;
+    summary.hidden=!level;
+    summary.textContent=level?"Stade : "+label:"";
+  }
+  window.papP21RefreshStageView=refresh;
+  document.addEventListener("DOMContentLoaded",()=>{
+    document.addEventListener("change",event=>{
+      if(relevant.has(event.target?.name))refresh();
+    });
+    document.getElementById("consultationForm")?.addEventListener("reset",()=>queueMicrotask(refresh));
+    refresh();
+  },{once:true});
+})();
+</script>
+<script id="papP21QuestionnaireUI">
+(() => {
+  const byId = id => document.getElementById(id);
+  const selected = name => document.querySelector('input[name="'+name+'"]:checked')?.value ?? null;
+  const labels = {actif:"Actif",moyennement_actif:"Moyennement actif",tres_actif:"Très actif",inactif:"Insuffisamment actif"};
+  const currentLabel = () => {
+    const source = selected("questionnaire"), level = selected("niveau_actuel");
+    return level ? (labels[level] || level) + (source ? " ("+source+")" : " (évaluation clinique)") : "Non renseignée";
+  };
+  const motivationNames = ["actif_depuis","augmentation_deja_engagee","ap_envisagee","ap_6_mois"];
+  const branchAnswers = () => motivationNames.some(name => selected(name) !== null);
+  const motivationQuestions = {
+    actif_depuis:"Êtes-vous actif à ce niveau depuis plus de 6 mois ?",
+    augmentation_deja_engagee:"Avez-vous déjà commencé à augmenter votre activité physique par rapport à votre niveau habituel ?",
+    ap_envisagee:"Envisagez-vous de poursuivre ou d’augmenter votre activité physique dans les 30 prochains jours ?",
+    ap_6_mois:"Avez-vous l’intention de vous engager dans une activité physique régulière dans les 6 mois ?"
+  };
+  const yesNo = value => value==="oui"?true:value==="non"?false:null;
+  const meets = result => normalizeActivityStatusForEngagement(result.source,result.level);
+  function motivationAnswers(result) {
+    const names=meets(result)===true?motivationNames.slice(0,1):motivationNames.slice(1);
+    return Object.fromEntries(names.map(name=>[name,result.preserveMotivation?selected(name):null]));
+  }
+  function stageFor(result,a) {
+    return computeStageOfChange({meetsRecommendations:meets(result),
+      activeDuration:a.actif_depuis==="plus_6_mois"?"gte_6_months":a.actif_depuis==="moins_6_mois"?"lt_6_months":null,
+      increaseAlreadyStarted:yesNo(a.augmentation_deja_engagee),
+      increaseWithinOneMonth:yesNo(a.ap_envisagee),
+      increaseWithinSixMonths:a.ap_envisagee==="non"?yesNo(a.ap_6_mois):null
+    }).stage;
+  }
+  function nextMotivation(result,a) {
+    if(stageFor(result,a)!==null)return null;
+    if(meets(result)===true)return "actif_depuis";
+    if(meets(result)!==false)return null;
+    return motivationNames.slice(1).find(name=>a[name]==null)??null;
+  }
+  const domains = [{"key":"wi","title":"Activité au travail – intensité élevée","question":"Est-ce que votre travail implique des activités physiques de forte intensité qui nécessitent une augmentation conséquente de la respiration ou du rythme cardiaque, comme soulever des charges lourdes, travailler sur un chantier, effectuer du travail de maçonnerie, pendant au moins 10 minutes d’affilée ?","days":"Habituellement, combien de jours par semaine effectuez-vous ces activités physiques de forte intensité dans le cadre de votre travail ?","duration":"Lors d’une journée habituelle durant laquelle vous effectuez des activités physiques de forte intensité, combien de temps consacrez-vous à ces activités ?","intro":""},{"key":"wm","title":"Activité au travail – intensité modérée","question":"Est-ce que votre travail implique des activités physiques d'intensité modérée, comme une marche rapide ou soulever une charge légère, durant au moins 10 minutes d’affilée ?","days":"Habituellement, combien de jours par semaine effectuez-vous des activités physiques d'intensité modérée dans le cadre de votre travail ?","duration":"Lors d’une journée habituelle durant laquelle vous effectuez des activités physiques d'intensité modérée, combien de temps consacrez-vous à ces activités ?","intro":""},{"key":"tr","title":"Déplacements","question":"Effectuez-vous des trajets d’au moins 10 minutes à pied ou à vélo ?","days":"Habituellement, combien de jours par semaine effectuez-vous des trajets d’au moins 10 minutes à pied ou à vélo ?","duration":"Lors d’une journée habituelle, combien de temps consacrez-vous à vos déplacements à pied ou à vélo ?","intro":"Les questions suivantes excluent les activités physiques dans le cadre de votre travail, que vous avez déjà mentionnées. Maintenant, je voudrais connaître votre façon habituelle de vous déplacer d'un endroit à l'autre ; par exemple pour aller au travail, faire des courses, aller au marché, aller à votre lieu consacré au culte."},{"key":"li","title":"Loisirs – activité intense","question":"Est-ce que vous pratiquez des sports, du fitness ou des activités de loisirs de forte intensité qui nécessitent une augmentation importante de la respiration ou du rythme cardiaque (comme courir ou jouer au football) pendant au moins dix minutes d'affilée ?","days":"Habituellement, combien de jours par semaine pratiquez-vous une activité sportive, du fitness ou d'autres activités de loisirs de forte intensité ?","duration":"Lors d’une journée habituelle, combien de temps y consacrez-vous ?","intro":"Les questions suivantes concernent les activités de loisirs, distinctes du travail et des déplacements déjà mentionnés."},{"key":"lm","title":"Loisirs – activité modérée","question":"Est-ce que vous pratiquez des sports, du fitness ou des activités de loisirs d'intensité modérée qui nécessitent une petite augmentation de la respiration ou du rythme cardiaque comme la marche rapide, faire du vélo, nager, jouer au volley, pendant au moins dix minutes d'affilée ?","days":"Habituellement, combien de jours par semaine pratiquez-vous une activité sportive, du fitness ou d'autres activités de loisirs d'intensité modérée ?","duration":"Lors d’une journée habituelle, combien de temps y consacrez-vous ?","intro":""}];
+  const empty = () => ({q1:null,q2:null});
+  const emptyGpaq = () => ({});
+  let retained = {Marshall:null,GPAQ:null}, applied = null, manualGpaq = false;
+  function candidate(q1,q2) {
+    const result = PAPActivityQuestionnaires.calculateMarshall(q1,q2);
+    if (!result) return null;
+    return resultCandidate("Marshall",result.niveau === "suffisamment_actif" ? "actif" : "inactif",result.marshall_score);
+  }
+  function candidateGpaq(data) {
+    const result = PAPActivityQuestionnaires.calculateGpaq(data);
+    if (!result) return null;
+    const level = {"très_actif":"tres_actif",moyennement_actif:"moyennement_actif",insuffisamment_actif:"inactif"}[result.niveau];
+    return resultCandidate("GPAQ",level,result.met);
+  }
+  function resultCandidate(source,level,score) {
+    const oldStatus = normalizeActivityStatusForEngagement(selected("questionnaire") || "clinique",selected("niveau_actuel"));
+    const newStatus = normalizeActivityStatusForEngagement(source,level);
+    const same = oldStatus !== null && oldStatus === newStatus;
+    return {source,level,score,preserveMotivation:same,warn:!same && branchAnswers()};
+  }
+  const calculate = (source,data) => source === "Marshall" ? candidate(data.q1,data.q2) : candidateGpaq(data);
+  const scoreText = result => result.source === "Marshall" ? result.score+"/8" : result.score+" MET-min/sem.";
+  function currentResult() {
+    if (!applied || !retained[applied] || selected("questionnaire") !== applied) return null;
+    const result = calculate(applied,retained[applied]);
+    return result && selected("niveau_actuel") === result.level ? result : null;
+  }
+  function currentScore() {
+    const result=currentResult();
+    return result?.source === "Marshall" ? result.score : null;
+  }
+  function currentResultLabel() {
+    const result=currentResult();
+    return result ? scoreText(result) : manualGpaq && selected("questionnaire")==="GPAQ" ? "niveau corrigé manuellement" : "";
+  }
+  function refreshSource() {
+    const result = currentResult(), label = byId("papP21RetainedScore");
+    const open = byId("papP21Open");
+    if (open) open.textContent = retained.Marshall || retained.GPAQ ? "Revoir le questionnaire" : "Évaluer par questionnaire";
+    if (label) {
+      const manual=manualGpaq && selected("questionnaire")==="GPAQ";
+      label.hidden = !result && !manual;
+      label.textContent = result ? "Réalisé en consultation : "+scoreText(result) : manual ? "Niveau corrigé manuellement" : "";
+    }
+    window.papP20RefreshApSummary?.();
+    window.papP21RefreshStageView?.();
+  }
+  window.papP21CurrentScore = currentScore;
+  window.papP21CurrentResultLabel = currentResultLabel;
+  window.papP21ManualSource = () => { applied = null; manualGpaq = false; refreshSource(); };
+  window.papP21ManualLevel = level => {
+    if (!applied || !retained[applied]) return;
+    if (selected("questionnaire") === applied && calculate(applied,retained[applied])?.level !== level) {
+      // GPAQ conserve ses catégories natives (dont Moyennement actif)
+      // mais le score calculé n'est plus applicable.
+      if(applied === "GPAQ") manualGpaq=true;
+      else {
+        document.querySelectorAll('input[name="questionnaire"]').forEach(r => r.checked = false);
+        updateNiveauButtons("clinique");
+      }
+      applied = null;
+      refreshSource();
+    }
+  };
+
+  function retain(result,draft,sedMinutes=null,motivation=null) {
+    if (!result || isImporting || isProgrammaticUpdate) return false;
+    const questionnaire = document.querySelector('input[name="questionnaire"][value="'+result.source+'"]');
+    const niveau = document.querySelector('input[name="niveau_actuel"][value="'+result.level+'"]');
+    if (!questionnaire || !niveau) return false;
+    const changed = selected("questionnaire") !== result.source || selected("niveau_actuel") !== result.level;
+    questionnaire.checked = true;
+    niveau.checked = true;
+    retained[result.source] = {...draft};
+    applied = result.source; manualGpaq = false;
+    updateNiveauButtons(result.source.toLowerCase());
+    if (changed) niveau.dispatchEvent(new CustomEvent("change",{bubbles:true,detail:{
+      papP21Applied:true,papP21PreserveMotivation:result.preserveMotivation
+    }}));
+    if (result.source === "GPAQ" && sedMinutes !== null) {
+      const input=document.querySelector('input[name="heures_assises"]');
+      const current=papSedAssisesValeur(input?.value);
+      if (input && (typeof current!=="number" || Math.abs(current-sedMinutes/60)>1e-8)) {
+        papSedAssisesSet(sedMinutes/60);
+        input.dispatchEvent(new Event("input",{bubbles:true}));
+        input.dispatchEvent(new Event("change",{bubbles:true}));
+      }
+    }
+    if(motivation){
+      // Renseigner les radios historiques dans leur ordre de dépendance.
+      for(const name of motivationNames){
+        const value=motivation[name];
+        if(value==null)continue;
+        const radio=document.querySelector('input[name="'+name+'"][value="'+value+'"]');
+        if(radio&&!radio.checked){radio.checked=true;radio.dispatchEvent(new Event("change",{bubbles:true}));}
+      }
+    }
+    refreshSource();
+    return true;
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const dialog = byId("papP21QuestionnaireDialog"), open = byId("papP21Open"),
+      cancel = byId("papP21Cancel"), restart = byId("papP21Restart"), apply = byId("papP21Apply"),
+      preview = byId("papP21Preview"), notice = byId("papP21MotivationNotice"), previous = byId("papP21Previous");
+    if (!dialog || !open || !cancel || !apply || !preview || !notice || !previous) return;
+    const choices = [...dialog.querySelectorAll("[data-pap-p21-question]")];
+    const g = suffix=>byId("papP21Gpaq"+suffix);
+    const days=g("Days"),hours=g("Hours"),minutes=g("Minutes"),sedH=g("SedHours"),sedM=g("SedMinutes");
+    const back=g("Back"),next=g("Next"),reviewBack=g("ReviewBack");
+    const numericMenu=PAPGpaqNumericMenu.install(g("Panel"),dialog);
+    let draft=empty(), gpaq=emptyGpaq(), sed={}, invalidDomains={}, step=-1, editingFromReview=false, restartDrafts=false;
+    let tool="Marshall", lastTool="Marshall", autoAdvance=false;
+    const motivationText = "Le statut d’activité change. Si vous retenez ce résultat, les réponses relatives au stade motivationnel seront à réévaluer. Les EVA, commentaires et autres données sont conservés.";
+    const mot=id=>byId("papP21Motivation"+id);
+    let motFlow=null, motActive=false;
+    const finalResult=()=>tool==="Marshall"?candidate(draft.q1,draft.q2):step===6&&stepValid()?candidateGpaq(gpaq):null;
+    function clearMotivation(){motFlow=null;motActive=false;}
+    function showMotivation(){
+      const result=motFlow.result,a=motFlow.answers,key=motFlow.key;
+      byId("papP21MarshallPanel").hidden=true;g("Panel").hidden=true;
+      byId("papP21ChooseMarshall").hidden=byId("papP21ChooseGpaq").hidden=true;
+      back.hidden=next.hidden=reviewBack.hidden=restart.hidden=true;
+      mot("Panel").hidden=false;mot("Continue").hidden=true;mot("Back").hidden=false;
+      mot("ApResult").textContent=result.source+" : "+scoreText(result)+" — "+labels[result.level];
+      mot("Question").textContent=key?motivationQuestions[key]:"Stade motivationnel : "+stageFor(result,a);
+      mot("Choices").hidden=!key;
+      pressed(mot("Yes"),key==="actif_depuis"?a[key]==="plus_6_mois":a[key]==="oui");
+      pressed(mot("No"),key==="actif_depuis"?a[key]==="moins_6_mois":a[key]==="non");
+      apply.hidden=false;apply.disabled=false;apply.classList.toggle("pap-p21-secondary",!!key);
+      apply.textContent=key?"Retenir sans compléter la motivation":"Retenir ce résultat";
+      mot("Heading").focus({preventScroll:true});
+    }
+    function offerMotivation(){
+      const result=finalResult();
+      const missing=!!result&&!!nextMotivation(result,motivationAnswers(result));
+      mot("Continue").hidden=!missing;mot("Back").hidden=true;mot("Panel").hidden=true;
+      byId("papP21ChooseMarshall").hidden=byId("papP21ChooseGpaq").hidden=false;
+      apply.textContent=missing?"Retenir sans compléter la motivation":"Retenir ce résultat";
+      apply.classList.toggle("pap-p21-secondary",missing);
+    }
+    mot("Continue").addEventListener("click",()=>{
+      const result=finalResult();if(!dialog.open||!result)return;
+      if(!motFlow){
+        const answers=motivationAnswers(result),key=nextMotivation(result,answers);
+        if(!key)return;
+        motFlow={result,answers,key,history:[],baseline:{...answers}};
+      }
+      motActive=true;showMotivation();
+    });
+    for(const [button,yes] of [[mot("Yes"),true],[mot("No"),false]])button.addEventListener("click",()=>{
+      if(!dialog.open||!motActive||!motFlow?.key)return;
+      const {key,answers,history,result}=motFlow;
+      const value=key==="actif_depuis"?(yes?"plus_6_mois":"moins_6_mois"):(yes?"oui":"non");
+      if(answers[key]!==value){
+        if(key==="augmentation_deja_engagee"&&yes){
+          for(const name of ["ap_envisagee","ap_6_mois"])answers[name]=motFlow.baseline[name];
+        }
+        if(key==="ap_envisagee"&&yes)answers.ap_6_mois=null;
+      }
+      answers[key]=value;history.push(key);motFlow.key=nextMotivation(result,answers);
+      showMotivation();
+    });
+    mot("Back").addEventListener("click",()=>{
+      if(!motActive||!motFlow)return;
+      if(motFlow.history.length){motFlow.key=motFlow.history.pop();showMotivation();}
+      else {motActive=false;refresh(true);}
+    });
+    const setText=(suffix,text)=>{g(suffix).textContent=text;};
+    const pressed=(el,on)=>el.setAttribute("aria-pressed",String(on));
+    const validFields=(...fields)=>fields.every(field=>{
+      const min=field===days?1:0,max=field===days?7:field===hours||field===sedH?23:59;
+      return field.value==="" || (/^\d+$/.test(field.value)&&Number(field.value)>=min&&Number(field.value)<=max);
+    });
+    function sedValue() {
+      if (!sed.touched) return null;
+      return PAPActivityQuestionnaires.durationMinutes(sed.h,sed.m);
+    }
+    function sedValid() {
+      return !sed.invalid && (!sed.touched || (sed.h===""&&sed.m==="") || sedValue()!==null);
+    }
+    function readSed() {
+      const input=document.querySelector('input[name="heures_assises"]');
+      const raw=input?.value ?? "";
+      const value=typeof papSedAssisesValeur==="function"?papSedAssisesValeur(raw):null;
+      const total=typeof value==="number"?Math.round(value*60):null;
+      const representable=total!==null && total>=0&&total<1440 && Math.abs(value-total/60)<1e-8;
+      return {raw,h:representable?String(Math.floor(total/60)):"",m:representable?String(total%60):"",touched:false,invalid:false};
+    }
+    function domainValid(d) {
+      return gpaq[d.key]===0 || (gpaq[d.key]===1 && !invalidDomains[d.key] && PAPActivityQuestionnaires.validGpaqDuration(gpaq[d.key+"_d"],gpaq[d.key+"_h"],gpaq[d.key+"_m"]));
+    }
+    function stepValid() {
+      if(step===-1)return true;
+      if(step===5)return sedValid();
+      if(step===6)return completed();
+      return domainValid(domains[step]) && (gpaq[domains[step].key]!==1 || validFields(days,hours,minutes));
+    }
+    function completed() {return domains.every(domainValid)&&!!candidateGpaq(gpaq)&&sedValid();}
+    function summary(d) {
+      if(gpaq[d.key]===0)return "Non";
+      if(!domainValid(d))return "À renseigner";
+      const mins=PAPActivityQuestionnaires.durationMinutes(gpaq[d.key+"_h"],gpaq[d.key+"_m"]);
+      return "Oui · "+gpaq[d.key+"_d"]+" j/sem. · "+Math.floor(mins/60)+" h "+String(mins%60).padStart(2,"0")+" /j";
+    }
+    function sedSummary(){
+      const mins=sedValue();
+      return mins!==null?Math.floor(mins/60)+" h "+String(mins%60).padStart(2,"0")+" /j":sed.raw!==""?"Valeur actuelle conservée : "+sed.raw+" h/j":"Non renseigné";
+    }
+    function refreshGpaq(restore=false) {
+      const domain=domains[step], showIntro=step===-1, showDomain=step>=0&&step<5, showSed=step===5, showReview=step===6;
+      g("Progress").hidden=showIntro;
+      setText("Progress",showIntro?"":"Étape "+(step+1)+" / 7");
+      setText("StepTitle",showIntro?"Présentation":domain?.title || (showSed?"Comportements sédentaires":"Bilan GPAQ"));
+      g("Presentation").hidden=!showIntro;g("Domain").hidden=!showDomain; g("Sed").hidden=!showSed; g("Review").hidden=!showReview;
+      if(showDomain){
+        const key=domain.key;
+        setText("Intro",step===0?"":domain.intro);g("Intro").hidden=step===0||!domain.intro;
+        setText("Question",domain.question);setText("DaysQuestion",domain.days);setText("TimeQuestion",domain.duration);
+        pressed(g("Yes"),gpaq[key]===1);pressed(g("No"),gpaq[key]===0);
+        g("Duration").hidden=gpaq[key]!==1;
+        if(restore){
+          autoAdvance=!domainValid(domain);
+          days.value=gpaq[key+"_d"]??"";hours.value=gpaq[key+"_h"]??"0";minutes.value=gpaq[key+"_m"]??"";
+        }
+        const duration=PAPActivityQuestionnaires.durationMinutes(hours.value,minutes.value);
+        g("Guard").hidden=duration===null||duration<=18*60;
+      }else if(showSed){
+        if(restore){autoAdvance=PAPActivityQuestionnaires.durationMinutes(sed.h,sed.m)===null;sedH.value=sed.h;sedM.value=sed.m; }
+        const duration=PAPActivityQuestionnaires.durationMinutes(sed.h,sed.m);
+        g("SedGuard").hidden=duration===null||duration<=18*60;
+        setText("SedExisting",sed.raw!==""?"Durée déjà renseignée : "+sed.raw+" h/j. Elle est conservée si elle n’est pas modifiée.":"");
+      }else if(showReview){
+        const result=candidateGpaq(gpaq);
+        setText("Preview",result?"GPAQ : "+scoreText(result)+" — "+labels[result.level]:"Réponses incomplètes.");
+        g("Notice").hidden=!result?.warn;setText("Notice",result?.warn?motivationText:"");
+        domains.forEach((d,i)=>setText("Review"+i,summary(d)));
+        setText("Review5",sedSummary());
+      }
+      const valid=stepValid();
+      setText("Error",valid?"":showDomain&&gpaq[domain.key]===1?"Renseignez 1 à 7 jours et une durée valide d’au moins 10 minutes.":showDomain?"Choisissez Oui ou Non.":showSed?"Vérifiez les heures (0–23) et minutes (0–59).":"Vérifiez les réponses.");
+      back.hidden=showIntro;back.disabled=showIntro;
+      next.hidden=showReview;next.disabled=!valid;next.textContent=showIntro?"Commencer le questionnaire":step===5?"Voir le bilan":"Suivant";
+      reviewBack.hidden=!editingFromReview||showReview;reviewBack.disabled=!valid||!completed();
+      restart.hidden=!showReview;apply.hidden=!showReview;apply.disabled=!showReview||!valid;
+    }
+    function refresh(restore=false) {
+      if(restore)numericMenu.close();
+      const isMarshall=tool==="Marshall";
+      byId("papP21QuestionnaireTitle").textContent=isMarshall?"Questionnaire de Marshall":"Questionnaire GPAQ – OMS";
+      pressed(byId("papP21ChooseMarshall"),isMarshall);pressed(byId("papP21ChooseGpaq"),!isMarshall);
+      byId("papP21MarshallPanel").hidden=!isMarshall;g("Panel").hidden=isMarshall;
+      previous.textContent="Évaluation actuelle : "+currentLabel()+
+        (!restartDrafts && retained[tool] && applied!==tool ? " · Dernières réponses retrouvées, résultat non appliqué." : "");
+      if(isMarshall){
+        for (const b of choices) pressed(b,draft[b.dataset.papP21Question] === Number(b.dataset.papP21Value));
+        const result=candidate(draft.q1,draft.q2);
+        preview.textContent=result?"Score Marshall : "+scoreText(result)+" — "+labels[result.level]:"Répondre aux deux questions pour calculer le résultat.";
+        restart.hidden=!result;apply.hidden=false;apply.disabled=!result;
+        notice.hidden=!result?.warn;notice.textContent=result?.warn?motivationText:"";
+        back.hidden=next.hidden=reviewBack.hidden=true;
+      }else refreshGpaq(restore);
+      offerMotivation();
+    }
+    function move(index) {
+      clearMotivation();step=index;refresh(true);g("StepTitle").focus({preventScroll:true});
+    }
+    function close() {numericMenu.close();if(dialog.open)dialog.close();}
+    window.papP21CancelQuestionnaire=close;
+    window.papP21ResetQuestionnaire=()=>{
+      retained={Marshall:null,GPAQ:null};applied=null;manualGpaq=false;
+      draft=empty();gpaq=emptyGpaq();sed={};step=-1;lastTool="Marshall";close();refreshSource();
+    };
+    byId("consultationForm")?.addEventListener("reset",window.papP21ResetQuestionnaire);
+    open.addEventListener("click",()=>{
+      if(dialog.open||isImporting||isProgrammaticUpdate)return;
+      clearMotivation();draft=retained.Marshall?{...retained.Marshall}:empty();
+      gpaq=retained.GPAQ?{...retained.GPAQ}:emptyGpaq();
+      sed=readSed();invalidDomains={};restartDrafts=false;step=retained.GPAQ?6:-1;editingFromReview=false;tool=lastTool;
+      refresh(true);dialog.showModal();
+    });
+    byId("papP21ChooseMarshall").addEventListener("click",()=>{if(dialog.open){clearMotivation();tool="Marshall";refresh(true);}});
+    byId("papP21ChooseGpaq").addEventListener("click",()=>{if(dialog.open){clearMotivation();tool="GPAQ";refresh(true);}});
+    for(const b of choices)b.addEventListener("click",()=>{
+      if(!dialog.open||tool!=="Marshall")return;
+      clearMotivation();draft[b.dataset.papP21Question]=Number(b.dataset.papP21Value);refresh();
+    });
+    for(const [el,answer] of [[g("Yes"),1],[g("No"),0]])el.addEventListener("click",()=>{
+      if(!dialog.open||tool!=="GPAQ"||step<0||step>=5)return;
+      const key=domains[step].key;gpaq[key]=answer;
+      if(answer===0){
+        delete invalidDomains[key];for(const suffix of ["_d","_h","_m"])delete gpaq[key+suffix];
+        if(editingFromReview&&completed()){editingFromReview=false;move(6);}else move(step+1);
+        return;
+      }
+      refresh(true);
+    });
+    function advanceAfterSelection() {
+      if(editingFromReview&&completed()){editingFromReview=false;move(6);}else move(step+1);
+    }
+    for(const [el,suffix] of [[days,"_d"],[hours,"_h"],[minutes,"_m"]]){
+      const update=()=>{
+        if(!dialog.open||tool!=="GPAQ"||step<0||step>=5||gpaq[domains[step].key]!==1)return false;
+        const key=domains[step].key;gpaq[key+suffix]=el.value;invalidDomains[key]=!validFields(days,hours,minutes);refresh();return true;
+      };
+      el.addEventListener("input",update);
+      const commit=()=>{
+        if(!update())return;
+        const duration=PAPActivityQuestionnaires.durationMinutes(hours.value,minutes.value);
+        if(autoAdvance && days.value!=="" && hours.value!=="" && minutes.value!=="" && stepValid() && duration<=18*60)advanceAfterSelection();
+      };
+      el.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();commit();}});
+      el.addEventListener("papgpaqcommit",commit);
+    }
+    for(const [el,key] of [[sedH,"h"],[sedM,"m"]]){
+      const update=()=>{
+        if(!dialog.open||tool!=="GPAQ"||step!==5)return false;
+        sed[key]=el.value;sed.touched=true;sed.invalid=!validFields(sedH,sedM);refresh();return true;
+      };
+      el.addEventListener("input",update);
+      const commit=()=>{
+        if(!update())return;
+        const duration=sedValue();
+        if(autoAdvance && sedH.value!=="" && sedM.value!=="" && duration!==null && duration<=18*60 && stepValid())advanceAfterSelection();
+      };
+      el.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();commit();}});
+      el.addEventListener("papgpaqcommit",commit);
+    }
+    back.addEventListener("click",()=>{if(dialog.open&&tool==="GPAQ"&&step>=0){editingFromReview=false;move(step-1);}});
+    next.addEventListener("click",()=>{if(dialog.open&&tool==="GPAQ"&&step<6&&stepValid())move(step+1);});
+    reviewBack.addEventListener("click",()=>{if(dialog.open&&tool==="GPAQ"&&stepValid()&&completed()){editingFromReview=false;move(6);}});
+    for(let i=0;i<6;i++)g("Edit"+i).addEventListener("click",()=>{if(dialog.open&&tool==="GPAQ"&&step===6){editingFromReview=true;move(i);}});
+    restart.addEventListener("click",()=>{
+      if(!dialog.open||restart.hidden||!window.confirm("Recommencer Marshall et GPAQ ? Le résultat déjà retenu dans la consultation reste inchangé tant que vous ne retenez pas un nouveau résultat."))return;
+      clearMotivation();draft=empty();gpaq=emptyGpaq();sed={...readSed(),h:"",m:""};invalidDomains={};step=-1;editingFromReview=false;restartDrafts=true;refresh(true);
+    });
+    cancel.addEventListener("click",close);
+    dialog.addEventListener("close",()=>{
+      if(dialog.open)return;
+      numericMenu.close();
+      clearMotivation();draft=empty();gpaq=emptyGpaq();sed={};restartDrafts=false;
+      if(open.getClientRects().length)open.focus({preventScroll:true});
+    });
+    apply.addEventListener("click",()=>{
+      if(!dialog.open)return;
+      const result=tool==="Marshall"?candidate(draft.q1,draft.q2):step===6&&stepValid()?candidateGpaq(gpaq):null;
+      if(retain(result,tool==="Marshall"?draft:gpaq,tool==="GPAQ"?sedValue():null,motActive&&motFlow?.key===null?motFlow.answers:null)){if(restartDrafts)retained[tool==="Marshall"?"GPAQ":"Marshall"]=null;lastTool=tool;close();}
+    });
+  }, {once:true});
+})();
+</script>
 </body>
 </html>

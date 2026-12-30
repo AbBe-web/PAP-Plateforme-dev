@@ -47,32 +47,31 @@ try{
    await click(page,'Questionnaire détaillé (GPAQ)');
    await click(page,'Commencer le questionnaire');
    await click(page,'Oui'); // travail intense, réponse ensuite révoquée
-   await page.locator('#d1').fill('3');
-   await page.locator('#h1').fill('1');
+   await page.locator('#d1').click();await page.locator('#papGpaqNumericMenu button[data-value="3"]').click();
+   await page.locator('#h1').click();await page.locator('#papGpaqNumericMenu button[data-value="1"]').click();
    await click(page,'Continuer');
    await click(page,'Retour');
    await click(page,'Retour');
    await click(page,'Non');
    assert.equal(await page.evaluate(()=>state.gpaq.wi_d),undefined);
    await click(page,'Oui'); // travail modéré
-   await page.locator('#d2').fill('8');
-   await page.locator('#m2').fill('30');
+   assert.equal(await page.locator('#d2 option[value="8"]').count(),0);
+   await page.locator('#m2').click();await page.locator('#papGpaqNumericMenu button[data-value="5"]').click();
    assert.equal(await page.locator('#c2').isDisabled(),true);
-   await page.locator('#d2').fill('5');
-   await page.locator('#m2').fill('9');
+   await page.locator('#d2').click();await page.locator('#papGpaqNumericMenu button[data-value="5"]').click();
+   assert.equal(await page.locator('#papGpaqNumericMenu button[data-value="9"]').count(),0);
    assert.equal(await page.locator('#c2').isDisabled(),true);
-   await page.locator('#h2').fill('0');
-   await page.locator('#m2').fill('30');
-   assert.equal(await page.locator('#c2').isEnabled(),true);
-   await click(page,'Continuer');
+   assert.equal(await page.locator('#h2').inputValue(),'0');
+   await page.locator('#m2').click();await page.locator('#papGpaqNumericMenu button[data-value="30"]').click();
+   assert.equal(await page.evaluate(()=>state.navStack.at(-1)),'GPAQ-INTRO-TRANSPORT');
    await click(page,'Continuer'); // intro déplacements
    await click(page,'Non');
    await click(page,'Non');
    await click(page,'Non');
    await click(page,'Continuer'); // intro sédentarité
-   await page.locator('#h6').fill('7');
-   await page.locator('#m6').fill('30');
-   await click(page,'Terminer');
+   await page.locator('#h6').click();await page.locator('#papGpaqNumericMenu button[data-value="7"]').click();
+   await page.locator('#m6').click();await page.locator('#papGpaqNumericMenu button[data-value="30"]').click();
+   assert.equal(await page.evaluate(()=>state.navStack.at(-1)),'GPAQ-STEPS');
    assert.equal(await page.evaluate(()=>state.result.met),600);
   }
   await finishPatient(page);

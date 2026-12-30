@@ -1,0 +1,20 @@
+/* Adaptation du portail de prescription PAP au GPAQ (patient et médecin). */
+.pap-gpaq-numeric-menu[hidden]{display:none!important}
+.pap-gpaq-numeric-menu{position:fixed;z-index:10001;box-sizing:border-box;display:flex;overflow:hidden;background:#fff;border:1px solid #b9d6ec;border-radius:7px;padding:3px;box-shadow:0 5px 14px #193c603b}
+.pap-gpaq-numeric-menu button,#papP21QuestionnaireDialog .pap-gpaq-numeric-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;min-height:26px;line-height:18px;padding:4px 9px;border:0;border-radius:3px;background:#fff;color:#24517a;font-family:inherit;font-size:16px;cursor:pointer;margin:0}
+.pap-gpaq-numeric-menu button:hover,.pap-gpaq-numeric-menu button:focus-visible,#papP21QuestionnaireDialog .pap-gpaq-numeric-menu button:hover,#papP21QuestionnaireDialog .pap-gpaq-numeric-menu button:focus-visible{background:#e8f3ff}
+.pap-gpaq-numeric-menu button+button,#papP21QuestionnaireDialog .pap-gpaq-numeric-menu button+button{border-top:1px solid #f1f4f8}
+@media(max-width:767px) and (pointer:coarse){
+ .pap-gpaq-numeric-menu{touch-action:pan-y;-webkit-overflow-scrolling:touch;scroll-padding-bottom:42px}
+ .pap-gpaq-numeric-menu button,#papP21QuestionnaireDialog .pap-gpaq-numeric-menu button{min-height:40px;font-size:16px;line-height:22px;padding:8px 10px}
+ .pap-gpaq-numeric-menu button[data-manual]{position:sticky;bottom:0;z-index:1;font-weight:650;background:#edf5ff;box-shadow:0 -1px 0 #c5d6e9}
+}
+
+.pap-gpaq-numeric-list{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.pap-gpaq-hours-list{scrollbar-width:none}
+.pap-gpaq-hours-list::-webkit-scrollbar{display:none}
+.pap-gpaq-scrollbar[hidden]{display:none!important}
+.pap-gpaq-scrollbar{position:relative;flex:0 0 17px;margin-left:3px;border-radius:6px;background:#edf2f7;touch-action:none;cursor:pointer}
+.pap-gpaq-scroll-thumb{position:absolute;left:2px;right:2px;border-radius:6px;background:#769bbe;cursor:grab}
+.pap-gpaq-scroll-thumb:active{cursor:grabbing;background:#487ba8}
+.pap-gpaq-scrollbar:focus-visible{outline:2px solid #0056b3;outline-offset:-2px}

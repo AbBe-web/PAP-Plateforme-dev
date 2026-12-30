@@ -20,12 +20,12 @@ function fixture(patientSource=patient,initialStorage=[]){
  const cache=new Map(),storage=new Map(initialStorage),handlers={},app={};
  const el=id=>cache.get(id)||null;
  Object.defineProperty(app,'innerHTML',{get(){return this.html||''},set(v){this.html=v;cache.clear();
-  for(const m of v.matchAll(/<(?:input|button|div|textarea)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
-   cache.set(m[1],{value:m[0].match(/\bvalue="([^"]*)"/)?.[1]??'',disabled:/\bdisabled\b/.test(m[0]),style:{},tag:m[0]});
+  for(const m of v.matchAll(/<(?:input|button|div|textarea|select)\b[^>]*\bid="([^"]+)"[^>]*>/g)){
+   cache.set(m[1],{value:m[0].match(/\bvalue="([^"]*)"/)?.[1]??'',disabled:/\bdisabled\b/.test(m[0]),style:{},tag:m[0],handlers:{},addEventListener(k,f){this.handlers[k]=f}});
   }
  }});
  const document={getElementById:id=>id==='app'?app:el(id),querySelector:s=>el(s.replace(/^#/,''))};
- const c=vm.createContext({document,sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},window:{addEventListener:(k,f)=>handlers[k]=f},console,location:{reload(){}},setTimeout(){},alert(){}});
+ const c=vm.createContext({document,PAPGpaqNumericMenu:{install:()=>({close(){},sync(){}})},sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},Event:class{constructor(type){this.type=type}},window:{confirm:()=>true,addEventListener:(k,f)=>handlers[k]=f},console,location:{reload(){}},setTimeout(){},alert(){}});
  vm.runInContext(engagement,c);
  if(patientSource.includes(commonTag)) vm.runInContext(common,c);
  const main=patientSource.match(/<script>\s*const app\s*=([\s\S]*?)<\/script>/);
@@ -33,7 +33,9 @@ function fixture(patientSource=patient,initialStorage=[]){
  const run=code=>vm.runInContext(code,c),state=()=>run('state');
  const click=label=>{const m=[...app.innerHTML.matchAll(/<button\b([^>]*)>([^<]*)<\/button>/g)].find(m=>m[2].trim()===label);assert.ok(m,'Bouton '+label);const id=m[1].match(/\bid="([^"]+)"/)?.[1];assert.ok(id?!el(id).disabled:!(/\bdisabled\b/.test(m[1])),'bouton désactivé '+label);const code=m[1].match(/onclick="([^"]*)"/)?.[1];assert.ok(code,label);run(code)};
  const input=(id,value)=>{const n=el(id);assert.ok(n,id);n.value=String(value);n.nextElementSibling=el(id.replace('_range','_value'));const code=n.tag.match(/oninput="([^"]*)"/)?.[1];assert.ok(code,id);c.__input=n;run('(function(){'+code+'}).call(__input)')};
- return {run,state,click,input,app,el,storage,handlers};
+ const select=(id,value)=>{const n=el(id);input(id,value);assert.ok(n.handlers.papgpaqcommit,id);n.handlers.papgpaqcommit();};
+ const enter=id=>{const n=el(id);c.__input=n;c.event={key:'Enter',preventDefault(){}};run('(function(){'+n.tag.match(/onkeydown="([^"]*)"/)[1]+'}).call(__input)')};
+ return {run,state,click,input,select,enter,app,el,storage,handlers};
 }
 const parts=[
  {key:'wi',q:'GPAQ-Q1',detail:'GPAQ-Q2',d:2,h:0,m:30,w:8},
@@ -219,7 +221,9 @@ test('R2b : les handlers délèguent l’arithmétique, une seule source de calc
  assert.match(gpaq,/PAPActivityQuestionnaires\.calculateGpaq\(/);
  assert.doesNotMatch(mar,/score\s*>=|q1\s*\+/);
  assert.doesNotMatch(gpaq,/MET\s*>=|\*\s*[48]|function minutes/);
- assert.doesNotMatch(medical,/questionnaire-rules\.js|PAPActivityQuestionnaires/);
+ // R3 : le médecin charge à son tour le moteur commun, sans calcul dupliqué.
+ assert.equal(medical.split(commonTag).length-1,1);
+ assert.match(medical,/PAPActivityQuestionnaires\.calculateMarshall\(q1,q2\)/);
 });
 
 for(const [tool,h,m,expected,qr] of [
@@ -410,4 +414,73 @@ test('R2d-bis : retour réel rechargé puis modification du temps assis et des E
  const j=JSON.parse(y.storage.get('preconsultation_final'));
  assert.equal(j.questionnaires.gpaq.sedentarite.minutes_par_jour,'45');assert.equal(j.motivation.importance_eva_0_10,'3');
  assert.equal(j.motivation.confiance_commentaire,'Confiance test');assert.equal(j.resultats.met_minutes_semaine,x.state().result.met);
+});
+
+test('R5 : champs patient uniques et minutes anciennes conservées',()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');x.click('Oui');
+ for(const [id,kind] of [['d1','days'],['h1','hours'],['m1','minutes']]){
+  assert.match(x.el(id).tag,new RegExp('data-pap-gpaq-kind="'+kind+'"'));
+  assert.equal(x.el(id+'Menu'),null);
+ }
+ x.input('d1',7);x.input('m1',17);x.click('Continuer');x.click('Retour');assert.equal(x.el('m1').value,'17');
+});
+test('R4bis : ancienne durée numérique avec zéros initiaux restaurée dans les menus sans perdre les minutes',()=>{
+ const x=fixture();x.run("start('gpaq')");Object.assign(x.state().gpaq,{wi:1,wi_d:'03',wi_h:'01',wi_m:'007',sed_h:'00',sed_m:'00'});
+ x.run('gpaqQ2()');assert.equal(x.el('d1').value,'3');assert.equal(x.el('h1').value,'1');assert.equal(x.el('m1').value,'7');assert.equal(x.el('c1').disabled,false);
+ x.run('gpaqQ16()');assert.equal(x.el('h6').value,'0');assert.equal(x.el('m6').value,'0');assert.equal(x.el('c6').disabled,false);
+});
+
+test('R4ter : patient, auto après choix confirmé, heures 0, retour et corrections multiples',()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');x.click('Oui');
+ assert.equal(x.el('h1').value,'0');assert.equal(x.el('m1').value,'');
+ x.select('d1',3);x.select('m1',5);at(x,'GPAQ-Q2');assert.equal(x.el('c1').disabled,true);
+ x.select('m1',30);at(x,'GPAQ-Q4');assert.equal(x.state().gpaq.wi_h,'0');
+ x.click('Retour');x.select('d1',4);x.select('h1',1);x.select('m1',15);at(x,'GPAQ-Q2');x.click('Continuer');
+ x.click('Oui');x.select('d2',5);x.select('h2',1);at(x,'GPAQ-Q5');x.select('m2',0);at(x,'GPAQ-INTRO-TRANSPORT');
+ x.click('Continuer');x.click('Non');x.click('Non');x.click('Non');x.click('Continuer');
+ x.select('h6',7);at(x,'GPAQ-Q16');x.select('m6',30);at(x,'GPAQ-STEPS');assert.equal(x.state().result.met,3600);
+});
+test('R4ter : patient, durée inhabituelle exige action explicite et garde conservée',()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');x.click('Oui');
+ x.select('d1',1);x.select('h1',19);x.select('m1',0);at(x,'GPAQ-Q2');assert.equal(x.el('g1').style.display,'block');x.click('Continuer');at(x,'GPAQ-Q4');
+ x.click('Non');x.click('Continuer');x.click('Non');x.click('Non');x.click('Non');x.click('Continuer');
+ x.select('h6',19);x.select('m6',0);at(x,'GPAQ-Q16');assert.equal(x.el('g6').style.display,'block');x.click('Terminer');at(x,'GPAQ-STEPS');
+});
+for(let mask=0;mask<32;mask++)test('R4ter : parcours auto patient '+mask.toString(2).padStart(5,'0'),()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');let met=0;
+ parts.forEach((p,i)=>{
+  if(i===2){at(x,'GPAQ-INTRO-TRANSPORT');x.click('Continuer');}
+  at(x,p.q);const yes=Boolean(mask&(1<<i));x.click(yes?'Oui':'Non');
+  if(yes){const n=i+1;x.select('d'+n,p.d);assert.equal(x.el('h'+n).value,'0');x.select('m'+n,p.m);met+=p.d*p.m*p.w;}
+ });
+ at(x,'GPAQ-INTRO-SED');x.click('Continuer');x.select('h6',7);x.select('m6',30);
+ at(x,'GPAQ-STEPS');assert.equal(x.state().result.met,met);assert.equal(x.run('buildExportJSON().resultats.met_minutes_semaine'),met);
+});
+
+test('R4quater : GPAQ patient saisie libre, Enter, réponses restaurées et libellé',()=>{
+ const x=fixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');x.click('Oui');
+ assert.match(x.app.innerHTML,/Habituellement, combien de jours par semaine effectuez-vous ces activités physiques de forte intensité/);
+ x.input('d1',3);for(const bad of ['1e1','1.5','60','-1',' ']){x.input('m1',bad);assert.equal(x.el('c1').disabled,true);}
+ x.input('m1',17);at(x,'GPAQ-Q2');x.enter('m1');at(x,'GPAQ-Q4');
+ x.click('Retour');assert.equal(x.el('m1').value,'17');x.click('Retour');
+ assert.match(x.app.innerHTML,/aria-pressed="true"[^>]*>Oui/);x.click('Oui');x.click('Continuer');x.click('Non');
+ x.click('Retour');assert.match(x.app.innerHTML,/aria-pressed="true"[^>]*>Non/);
+});
+test('R4quater : reset patient confirmé seulement',()=>{
+ const x=fixture();x.storage.set('preconsultation_final','{}');x.storage.set('nav_stack','[]');
+ x.run('window.confirm=()=>false;restart()');assert.equal(x.storage.has('preconsultation_final'),true);assert.equal(x.storage.has('nav_stack'),true);
+ x.run('window.confirm=()=>true;restart()');assert.equal(x.storage.has('preconsultation_final'),false);assert.equal(x.storage.has('nav_stack'),false);
+});
+
+for(const tool of ['marshall','gpaq'])for(const [fn,key,active] of [
+ ['motivation','actif_depuis',true],['motivation','augmentation_deja_engagee',false],
+ ['motivation30Days','ap_envisagee',false],['motivation2','ap_6_mois',false]
+])for(const answer of ['oui','non'])test('R6 patient '+tool+' '+key+' : réponse précédente '+answer+' et Retour',()=>{
+ const x=fixture();x.run("start('"+tool+"')");
+ Object.assign(x.state().result,{niveau:active?(tool==='gpaq'?'moyennement_actif':'suffisamment_actif'):'insuffisamment_actif',[key]:answer});
+ x.run(fn+'()');
+ const buttons=[...x.app.innerHTML.matchAll(/<button\b([^>]*)>(Oui|Non)<\/button>/g)];
+ assert.equal(buttons.length,2);
+ for(const [,attrs,label] of buttons){assert.match(attrs,/pap-gpaq-yesno/);assert.match(attrs,new RegExp('aria-pressed="'+(label.toLowerCase()===answer)+'"'));}
+ assert.match(x.app.innerHTML,/<button class="btn secondary" onclick="back\(\)">Retour<\/button>/);
 });
