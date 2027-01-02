@@ -5,11 +5,11 @@ const css=html.match(/<style id="papP20GeneralMotivationDecisionsStyles">([\s\S]
 test('R3 : taille commune aux champs numériques historiques et aux EVA',()=>{
  assert.match(css,/\.general-data-field input\[type="number"\],\s*\.crc-page #papQuickMotivationDetail input\[type="number"\]:is\(\[name="importance_ap"\],\[name="confiance_ap"\]\)\s*\{\s*width:80px;max-width:100%;height:26px;min-height:26px/);
  for(const id of ['age_input','taille_input','poids_input'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
- for(const n of ['importance_ap','confiance_ap'])assert.match(html,new RegExp('<input type="number" name="'+n+'" min="0" max="10">'));
+ for(const n of ['importance_ap','confiance_ap'])assert.match(html,new RegExp('<input type="number" name="'+n+'" min="0" max="10" placeholder="—" data-pap-p22-eva-field aria-label="[^"]+">'));
 });
 test('R3 : compacité motivation et bouton en mode rapide sans suppression de données',()=>{
  assert.match(css,/#papQuickMotivationDetail\.pap-quick-optional-open \{padding-block:6px;margin-top:4px\}/);
- assert.match(css,/body\.pap-quick-mode #papQuickMotivationToggle \{[^}]*margin:0 0 0 auto/);
+ assert.match(css,/body:is\(\.pap-quick-mode,\.pap-p22-full-mode\) #papQuickMotivationToggle \{[^}]*margin:0 0 0 auto/);
  assert.match(css,/textarea\[name="leviers"\],textarea\[name="freins"\]/);
  assert.match(html,/id="importance_patient_comment"/);
  assert.match(html,/id="confiance_patient_comment"/);

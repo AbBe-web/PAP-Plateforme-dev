@@ -22,7 +22,7 @@ async function finishPatient(page){
  await click(page,'Continuer');
  await click(page,'Continuer');
  await click(page,'Terminer');
- await click(page,'Voir mon résumé');
+ await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/print.html')),click(page,'Voir mon résumé')]);
 }
 try{
  for(const [tool,sitting] of [['Marshall',null],['Marshall','0:0'],['Marshall','7:0'],['GPAQ','7:30']]){
@@ -75,14 +75,14 @@ try{
    assert.equal(await page.evaluate(()=>state.result.met),600);
   }
   await finishPatient(page);
-  const summary=await page.locator('#app').innerText();
-  assert.match(summary, tool==='Marshall'?/suffisamment actif/:/600 MET-min\/semaine/);
-  const popupPromise=page.waitForEvent('popup');
-  await click(page,"Voir mon bilan complet d'activité physique et de sédentarité");
-  const print=await popupPromise;
+  await page.locator('.qr-wrapper canvas').waitFor({state:'visible',timeout:15000});
+  const summary=await page.locator('#content').innerText();
+  assert.match(summary, tool==='Marshall'?/suffisamment actif/:/600 MET-min\s*\/\s*semaine/);
+  const print=page;
   print.on('pageerror',e=>errors.push(String(e)));
   await print.waitForLoadState('load');
   await print.locator('.qr-wrapper canvas').waitFor({state:'visible',timeout:15000});
+ assert.equal(await print.evaluate(()=>document.querySelector('#content').lastElementChild.className==='qr-wrapper' && !!(document.querySelector('.actions-buttons').compareDocumentPosition(document.querySelector('.qr-wrapper')) & Node.DOCUMENT_POSITION_FOLLOWING)),true);
   const qr=await print.evaluate(()=>({encoded:qrData,decoded:JSON.parse(LZString.decompressFromBase64(qrData))}));
   assert.equal(qr.decoded.q,tool);
   assert.equal(qr.decoded.sd,sitting);

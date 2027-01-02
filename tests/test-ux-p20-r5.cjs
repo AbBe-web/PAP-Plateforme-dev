@@ -10,25 +10,25 @@ function setup(){
  const detail=elem();detail.querySelectorAll=sel=>{assert.equal(sel,'input[name="objectif_ap"]:checked');return fields.filter(f=>f.checked)};
  const summary=elem(),toggle=elem(),full=elem(),quick=elem(),direct=elem(),doc=elem();
  const nodes={papP20GeneralObjectivesDetail:detail,papP20GeneralObjectivesSummary:summary,papP20GeneralObjectivesToggle:toggle,papQuickModeBtn:quick,papFullModeBtn:full,papDirectModeBtn:direct};
- doc.getElementById=id=>nodes[id];const window={};
+ doc.getElementById=id=>nodes[id];let modeName="full";doc.body={classList:{contains:k=>k==="pap-p22-full-mode"&&modeName==="full"}};for(const [el,name] of [[full,"full"],[quick,"quick"],[direct,"direct"]])el.addEventListener("click",()=>{modeName=name});const window={};
  vm.runInNewContext(source,{document:doc,window});doc.fire('DOMContentLoaded');
  return {fields,summary,toggle,detail,full,quick,direct,refresh:window.papP20RefreshGeneralObjectivesSummary};
 }
-test('R5 : quatre valeurs historiques uniques, repli mode rapide seulement',()=>{
+test('R5 : quatre valeurs historiques uniques, repli mode rapide et complet',()=>{
  assert.deepEqual([...html.matchAll(/<input\s+type="checkbox"\s+name="objectif_ap"\s+value="([^"]+)"/g)].map(m=>m[1]),['augmenter_ap','maintenir_ap','reduire_sedentarite','progresser_recommandations']);
- assert.match(css,/body\.pap-quick-mode #papP20GeneralObjectivesHeading:has\(> #papP20GeneralObjectivesToggle\[aria-expanded="false"\]\) \+ #papP20GeneralObjectivesDetail \{display:none\}/);
+ assert.match(css,/body:is\(\.pap-quick-mode,\.pap-p22-full-mode\) #papP20GeneralObjectivesHeading:has\(> #papP20GeneralObjectivesToggle\[aria-expanded="false"\]\) \+ #papP20GeneralObjectivesDetail \{display:none\}/);
  assert.match(css,/#papP20GeneralObjectivesToggle,#papP20GeneralObjectivesSummary \{display:none\}/);
  assert.match(html,/id="papObjectiveGeneralReferenceDetails"\s+class="pap-cognitive-ux-section pap-cognitive-ux-section-clinician"/);
  assert.doesNotMatch(source,/\.checked\s*=|\.value\s*=|dispatchEvent\(|updateHAS\(/);
 });
 test('R5 : résumé exact, aucune présélection, conservation après repli, changements de mode, import/reset',()=>{
  const {fields,summary,toggle,detail,full,quick,direct,refresh}=setup();
- assert.equal(toggle.getAttribute('aria-expanded'),'false');assert.equal(summary.textContent,'Non renseignés');assert.ok(fields.every(f=>!f.checked));
- toggle.fire('click');assert.equal(toggle.getAttribute('aria-expanded'),'true');
+ assert.equal(toggle.getAttribute('aria-expanded'),'true');assert.equal(summary.textContent,'Non renseignés');assert.ok(fields.every(f=>!f.checked));
+ toggle.fire('click');assert.equal(toggle.getAttribute('aria-expanded'),'false');assert.equal(toggle.textContent,'▸ Afficher');toggle.fire('click');
  fields[0].checked=true;fields[2].checked=true;detail.fire('change');
  assert.equal(summary.textContent,'Commencer / reprendre / augmenter l’AP · Réduire la sédentarité');
  toggle.fire('click');assert.equal(toggle.getAttribute('aria-expanded'),'false');
- for(const mode of [full,quick,direct,quick]){mode.fire('click');assert.deepEqual(fields.map(f=>f.checked),[true,false,true,false]);assert.equal(toggle.getAttribute('aria-expanded'),'false');}
+ for(const mode of [full,quick,direct,quick]){mode.fire('click');assert.deepEqual(fields.map(f=>f.checked),[true,false,true,false]);assert.equal(toggle.getAttribute('aria-expanded'),mode===full?'true':'false');}
  fields[1].checked=true;fields[3].checked=true;refresh();assert.match(summary.textContent,/Maintenir l’AP.*Progresser vers les repères HAS \/ OMS/);
  for(const f of fields)f.checked=false;refresh();assert.equal(summary.textContent,'Non renseignés');
  assert.match(html,/window\.papP20RefreshGeneralObjectivesSummary\?\.\(\)/);

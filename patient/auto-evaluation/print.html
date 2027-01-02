@@ -53,6 +53,13 @@ p {
   margin: 4px 0;
 }
   
+.patient-review-link {display:block;color:inherit;text-decoration:none;padding:2px 6px;border-radius:4px;cursor:pointer;}
+.patient-review-link:hover,.patient-review-link:focus-visible {background:#e3efff;color:#0056b3;outline:1px solid #93b8e4;}
+.patient-review-link:focus-visible {outline:2px solid #0056b3;}
+.patient-review-link::after {content:" ›";color:#0056b3;font-weight:bold;}
+.patient-review-only {margin:4px 0;}
+@media screen and (max-width:600px){.patient-review-link{padding:2px;white-space:normal;overflow-wrap:anywhere;}}
+@media print {.patient-review-only {display:none!important}.patient-review-link {padding:0;color:inherit;text-decoration:none;outline:none;background:none}.patient-review-link::after {content:none}}
 .synthese-line {
   margin: 2px 0;
 }
@@ -387,15 +394,36 @@ table th {
 /* Bouton retour depuis la version imprimable */
 .nav-back {
   margin-bottom: 15px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 20px;
 }
 
 .nav-back button {
-  background: none;
-  border: none;
-  color: #007BFF;
-  font-size: 14px;
-  padding: 6px 0;
+  background: #fff;
+  border: 1px solid #94b5dc;
+  border-radius: 10px;
+  color: #0056b3;
+  font: inherit;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 8px 14px;
   cursor: pointer;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.nav-back button:first-child {
+  background: #e7f1ff;
+}
+.nav-back button:hover {
+  background: #dceaff;
+  border-color: #0056b3;
+}
+.nav-back button:focus-visible {
+  outline: 2px solid #0056b3;
+  outline-offset: 2px;
 }
 
 /* Jamais affiché à l’impression */
@@ -434,6 +462,7 @@ table th {
 
   <div class="nav-back">
     <button onclick="goBack()">← Retour au questionnaire</button>
+    <button onclick="restart()">Recommencer</button>
   </div>
 
   <h1>Résumé de l'auto-évaluation "activité physique et sédentarité"</h1>
@@ -453,6 +482,9 @@ table th {
 <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
 <script>
   
+const patientShortPrint=/(?:^|[?&])parcours=simplifie(?:&|$)/.test(location.search||"");
+const patientPrintKey=patientShortPrint?"preconsultation_final_simplifie":"preconsultation_final";
+
 // Présentation de la durée déclarée : zéro explicite distinct de non renseigné.
 function patientSedDurationText(data){
   const block = data.meta?.questionnaire === "GPAQ"
@@ -465,8 +497,33 @@ function patientSedDurationText(data){
 }
 
 function goBack() {
-  window.location.href = "index.html";
+  window.location.replace((patientShortPrint?"index.html?parcours=simplifie":"index.html")+"#retour");
 }
+
+function restart(){
+  if(!window.confirm("Recommencer la pré-consultation ? Toutes les réponses de cette pré-consultation seront effacées."))return;
+  sessionStorage.removeItem(patientShortPrint?"nav_stack_simplifie":"nav_stack");
+  sessionStorage.removeItem(patientPrintKey);
+  location.replace(patientShortPrint?"index.html?parcours=simplifie":"index.html");
+}
+
+function patientReviewHref(id){
+  return (patientShortPrint?"index.html?parcours=simplifie":"index.html")+"#revoir="+id;
+}
+function patientReviewLink(id,text){
+  const a=document.createElement("a");
+  a.className="patient-review-link";
+  a.href=patientReviewHref(id);
+  if(text!==undefined)a.textContent=text;
+  a.addEventListener("click",event=>{event.preventDefault();location.replace(a.href);});
+  return a;
+}
+function patientWrapReview(element,id){
+  const a=patientReviewLink(id);
+  while(element.firstChild)a.appendChild(element.firstChild);
+  element.appendChild(a);
+}
+
   
 function safePrint() {
   if (typeof window.print === "function") {
@@ -478,7 +535,7 @@ function safePrint() {
   
 function getJSONFromURL(){
 
-  const stored = sessionStorage.getItem("preconsultation_final");
+  const stored = sessionStorage.getItem(patientPrintKey);
 
   if (!stored) {
     console.warn("Aucune donnée trouvée dans sessionStorage");
@@ -498,7 +555,7 @@ let storedData = null;
 
 if (typeof window.sessionStorage !== "undefined") {
   try {
-    storedData = sessionStorage.getItem("preconsultation_final");
+    storedData = sessionStorage.getItem(patientPrintKey);
   } catch (e) {
     console.warn("Impossible de lire les données de session", e);
   }
@@ -516,7 +573,7 @@ if (storedData) {
 
 const data = parsedStored || rawData;
 
-console.log("Motivation complète :", data.motivation);
+
 
 // 🔹 Affichage date du jour (format français)
 const today = new Date();
@@ -536,7 +593,7 @@ document.getElementById("content").innerHTML = `
 
 <h2>1. Synthèse</h2>
 
-<p class="synthese-line">
+<p class="synthese-line" data-review="AP">
   <strong>Niveau d’activité physique :</strong>
   ${data.resultats.niveau_activite.replace("_"," ")}
   ${
@@ -550,7 +607,7 @@ document.getElementById("content").innerHTML = `
 </p>
 
 ${data.resultats.pas_moyens_jour_1_mois
-  ? `<p class="synthese-line">
+  ? `<p class="synthese-line" data-review="STEPS">
        <strong>Nombre de pas moyen (1 mois) :</strong>
        ${data.resultats.pas_moyens_jour_1_mois} pas / jour
      </p>`
@@ -562,37 +619,38 @@ ${(() => {
 const sedText = patientSedDurationText(data);
 if(sedText === null) return "";
 
-return `<p class="synthese-line">
+return `<p class="synthese-line" data-review="SED">
 <strong>Temps assis / couché (hors sommeil) :</strong>
 ${sedText}
 </p>`;
 
 })()}
-<p class="synthese-line">
+<p class="synthese-line" data-review="STAGE1">
   <strong>Stade motivationnel :</strong>
   ${data.motivation.stade}
 </p>
 
-<p class="synthese-line">
+${patientShortPrint?"":`<p class="synthese-line" data-review="EVA-IMP">
   <strong>Importance de l’activité physique :</strong>
   ${data.motivation.importance_eva_0_10}/10
 </p>
 
 ${data.motivation.importance_commentaire
-  ? `<p class="verbatim small">“${data.motivation.importance_commentaire}”</p>`
+  ? `<p class="verbatim small" data-review="EVA-IMP-REASONS">“${data.motivation.importance_commentaire}”</p>`
   : ""
 }
 
-<p class="synthese-line">
+<p class="synthese-line" data-review="EVA-CONF">
   <strong>Confiance en soi pour augmenter / maintenir son niveau d’activité :</strong>
   ${data.motivation.confiance_eva_0_10}/10
 </p>
 
 ${data.motivation.confiance_commentaire
-  ? `<p class="verbatim small">“${data.motivation.confiance_commentaire}”</p>`
+  ? `<p class="verbatim small" data-review="EVA-CONF-REASONS">“${data.motivation.confiance_commentaire}”</p>`
   : ""
 }
 
+`}
 ${(
   data.engagement?.activity_experience_comment?.trim() ||
   data.engagement?.current_activity_experience_comment?.trim() ||
@@ -606,7 +664,7 @@ ${(
 
   ${data.engagement?.activity_experience_comment?.trim()
     ? `
-    <div class="patient-engagement-item">
+    <div class="patient-engagement-item" data-review="ACTIVITIES">
       <div class="patient-engagement-label">Vécu de la pratique antérieure / raison éventuelle d’arrêt</div>
       <div class="patient-engagement-verbatim">${data.engagement.activity_experience_comment}</div>
     </div>
@@ -616,7 +674,7 @@ ${(
 
   ${data.engagement?.current_activity_experience_comment?.trim()
     ? `
-    <div class="patient-engagement-item">
+    <div class="patient-engagement-item" data-review="ACTIVITIES">
       <div class="patient-engagement-label">Vécu de la pratique actuelle</div>
       <div class="patient-engagement-verbatim">${data.engagement.current_activity_experience_comment}</div>
     </div>
@@ -626,7 +684,7 @@ ${(
 
   ${data.engagement?.patient_difficulties?.trim()
     ? `
-    <div class="patient-engagement-item">
+    <div class="patient-engagement-item" data-review="ENGAGEMENT-CONTEXT">
       <div class="patient-engagement-label">Difficulté(s) évoquée(s)</div>
       <div class="patient-engagement-verbatim">${data.engagement.patient_difficulties}</div>
     </div>
@@ -636,7 +694,7 @@ ${(
 
   ${data.engagement?.patient_helpers?.trim()
     ? `
-    <div class="patient-engagement-item">
+    <div class="patient-engagement-item" data-review="ENGAGEMENT-CONTEXT">
       <div class="patient-engagement-label">Ce qui pourrait vous aider</div>
       <div class="patient-engagement-verbatim">${data.engagement.patient_helpers}</div>
     </div>
@@ -658,7 +716,7 @@ ${(
       <th>Durée par jour</th>
     </tr>
 
-    <tr>
+    <tr data-review-domain="wi">
       <td>Intense</td>
       <td>
         ${data.questionnaires.gpaq?.travail?.intense?.jours_par_semaine ?? 0} jours / semaine
@@ -669,7 +727,7 @@ ${(
       </td>
     </tr>
 
-    <tr>
+    <tr data-review-domain="wm">
       <td>Modérée</td>
       <td>
         ${data.questionnaires.gpaq?.travail?.moderee?.jours_par_semaine ?? 0} jours / semaine
@@ -690,7 +748,7 @@ ${(
       <th>Durée par jour</th>
     </tr>
 
-    <tr>
+    <tr data-review-domain="tr">
       <td>Marche / vélo ≥ 10 min</td>
       <td>
         ${data.questionnaires.gpaq?.deplacements?.jours_par_semaine ?? 0} jours / semaine
@@ -711,7 +769,7 @@ ${(
       <th>Durée par jour</th>
     </tr>
 
-    <tr>
+    <tr data-review-domain="li">
       <td>Intense</td>
       <td>
         ${data.questionnaires.gpaq?.loisirs?.intense?.jours_par_semaine ?? 0} jours / semaine
@@ -722,7 +780,7 @@ ${(
       </td>
     </tr>
 
-    <tr>
+    <tr data-review-domain="lm">
       <td>Modérée</td>
       <td>
         ${data.questionnaires.gpaq?.loisirs?.moderee?.jours_par_semaine ?? 0} jours / semaine
@@ -741,7 +799,7 @@ ${(
       <th>Temps assis / couché (hors sommeil)</th>
     </tr>
     <tr>
-      <td>
+      <td data-review="SED">
         ${patientSedDurationText(data) ?? "Non renseigné"}
       </td>
     </tr>
@@ -775,6 +833,60 @@ ${(
 
 </div>
 `;
+// P22 R4 — liens uniquement à l'écran ; les tableaux imprimés restent identiques.
+function bindPatientReviewLinks(data){
+  const gpaq=data.meta.questionnaire==="GPAQ";
+  const prefix=gpaq?"GPAQ":"MAR";
+  const content=document.getElementById("content");
+  const targets={AP:gpaq?"GPAQ-Q1":"MAR-Q1",SED:gpaq?"GPAQ-Q16":"MAR-STEPS"};
+  for(const el of content.querySelectorAll("[data-review]")){
+    const key=el.dataset.review;
+    patientWrapReview(el,targets[key]||prefix+"-"+key);
+  }
+  const q=data.questionnaires.gpaq;
+  const domains={wi:[q?.travail?.intense,"Q1","Q2"],wm:[q?.travail?.moderee,"Q4","Q5"],tr:[q?.deplacements,"Q7","Q8"],li:[q?.loisirs?.intense,"Q10","Q11"],lm:[q?.loisirs?.moderee,"Q13","Q14"]};
+  for(const row of content.querySelectorAll("[data-review-domain]")){
+    const [domain,question,detail]=domains[row.dataset.reviewDomain];
+    const yes=domain?.oui_non===1;
+    patientWrapReview(row.cells[0],"GPAQ-"+question);
+    const previous=document.createElement("span");previous.className="patient-review-only";
+    previous.textContent=domain?.oui_non===0?" — Non":yes?" — Oui":" — Non renseigné";
+    row.cells[0].firstChild.appendChild(previous);
+    for(const cell of Array.from(row.cells).slice(1))patientWrapReview(cell,"GPAQ-"+(yes?detail:question));
+  }
+  const add=(parent,id,label)=>{
+    const line=document.createElement("div");line.className="patient-review-only";
+    line.appendChild(patientReviewLink(id,label));parent.appendChild(line);
+  };
+  if(!gpaq){
+    const mar=document.getElementById("marshall-section"),m=data.questionnaires.marshall;
+    add(mar,"MAR-Q1","Question 1 — activité intense : "+({0:"Jamais",2:"1–2 fois / semaine",4:"≥ 3 fois / semaine"}[m?.q1]??"Non renseignée"));
+    add(mar,"MAR-Q2","Question 2 — activité modérée : "+({0:"Jamais",1:"1–2 fois / semaine",2:"3–4 fois / semaine",4:"≥ 5 fois / semaine"}[m?.q2]??"Non renseignée"));
+  }
+  const extras=document.createElement("div");extras.className="patient-review-only";
+  const hint=document.createElement("p");hint.className="small";hint.textContent="Cliquez sur une réponse pour la vérifier ou la modifier.";content.prepend(hint);hint.classList.add("patient-review-only");
+  const motivation=data.motivation;
+  const yesno=v=>v==="oui"?"Oui":v==="non"?"Non":"Non renseigné";
+  if(data.resultats.niveau_activite==="insuffisamment_actif"){
+    add(extras,prefix+"-STAGE1","Augmentation déjà engagée : "+yesno(motivation.augmentation_deja_engagee));
+    if(!patientShortPrint||motivation.augmentation_deja_engagee!=="oui"){
+      add(extras,prefix+"-STAGE1B","Poursuite / augmentation dans les 30 jours : "+yesno(motivation.ap_envisagee));
+      if(motivation.ap_envisagee==="non")add(extras,prefix+"-STAGE2","Intention dans les 6 mois : "+yesno(motivation.ap_6_mois));
+    }
+  }else add(extras,prefix+"-STAGE1","Actif depuis plus de 6 mois : "+yesno(motivation.actif_depuis));
+  if(!patientShortPrint){
+    if(data.resultats.pas_moyens_jour_1_mois==null||data.resultats.pas_moyens_jour_1_mois==="")add(extras,prefix+"-STEPS","Nombre de pas — non renseigné");
+    if(!gpaq&&patientSedDurationText(data)===null)add(extras,"MAR-STEPS","Temps assis — non renseigné");
+    add(extras,prefix+"-ACTIVITIES","Pratique antérieure et actuelle");
+    add(extras,prefix+"-PREFERENCES","Préférences de pratique");
+    add(extras,prefix+"-EVA-IMP-REASONS","Raisons de l’importance accordée à l’activité physique");
+    add(extras,prefix+"-EVA-CONF-REASONS","Raisons de la confiance en soi");
+    add(extras,prefix+"-ENGAGEMENT-CONTEXT","Difficultés et aides");
+  }
+  content.insertBefore(extras,content.querySelector(".actions-buttons"));
+}
+bindPatientReviewLinks(data);
+
 // ==============================
 // QR CODE POUR LE MÉDECIN
 // ==============================
@@ -1263,6 +1375,7 @@ output += "Stade motivationnel       : ";
      3. MOTIVATION ET PERCEPTION
   ========================= */
 
+  if(!patientShortPrint){
   output += "3. MOTIVATION ET PERCEPTION\n";
   output += "---------------------------\n";
 
@@ -1275,6 +1388,8 @@ output += "Confiance (0–10) : ";
   output += data.motivation.confiance_eva_0_10 + "/10\n";
   output += "Commentaire :\n";
   output += formatCommentaire(data.motivation.confiance_commentaire) + "\n\n";
+
+  }
 
   if (
     data.engagement?.activity_experience_comment?.trim() ||
@@ -1345,7 +1460,7 @@ const FORCE_DOWNLOAD_TEST = false;
   
 function downloadJSON(){
 
-  const data = sessionStorage.getItem("preconsultation_final");
+  const data = sessionStorage.getItem(patientPrintKey);
 
   if(!data){
     alert("Données indisponibles.");

@@ -10,11 +10,11 @@ function setup(){
  vm.runInContext(script,ctx);
  return {values,queries,summary,refresh:window.papP20RefreshApSummary};
 }
-test('P20 R2 : grille même axe que contexte, mode rapide uniquement, niveaux historiques intacts',()=>{
+test('P20 R2 : grille même axe que contexte, modes rapide et complet replié, niveaux historiques intacts',()=>{
  assert.match(css,/grid-template-columns:minmax\(0,27%\) minmax\(0,1fr\)/);
  assert.match(css,/padding:0 0 0 8px!important/);
  assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
- assert.match(css,/body\.pap-quick-mode:not\(\.pap-quick-show-ap-details\) :is\(\.pap-physical-tests-heading,#physicalTestsBlock\) \{display:none!important\}/);
+ assert.match(css,/body:is\(\.pap-quick-mode,\.pap-p22-full-mode\):not\(\.pap-quick-show-ap-details\) :is\(\.pap-physical-tests-heading,#physicalTestsBlock\) \{display:none!important\}/);
  assert.doesNotMatch(script,/\.checked\s*=|\.value\s*=|dispatchEvent\(|updateHAS\(|getPhysicalTestsModel\(/);
  for(const id of ['niveau_tres_actif','niveau_actif','niveau_moyen','niveau_inactif'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
 });
@@ -46,5 +46,5 @@ test('P20 R2 : repli réutilise le bouton général, sans action sur les tests p
 test('P20 R2B : colonne de départ conservée, largeur commune plafonnée et alignement RCV local',()=>{
  assert.match(css,/grid-column:2;display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);align-items:center;gap:3px 8px!important;/);
  assert.match(css,/width:100%;min-width:0;max-width:510px;justify-self:start;box-sizing:border-box;margin:0!important;padding:0 0 0 8px!important/);
- assert.match(css,/@media\(min-width:601px\)\{\s*body\.pap-quick-mode #papP20RcvRow > #rcv-container \{position:relative;top:2px\}/);
+ assert.match(css,/@media\(min-width:601px\)\{\s*body:is\(\.pap-quick-mode,\.pap-p22-full-mode\) #papP20RcvRow > #rcv-container \{position:relative;top:2px\}/);
 });

@@ -119,21 +119,24 @@ async function engagement(page,tool,mask=31){
  await fill(page,'#patient_engagement_difficulties','Difficulté test');
  await fill(page,'#patient_engagement_helpers','Aide test');await click(page,'Retour');await val(page,'#eva_confiance_comment','');await click(page,'Continuer');
  await val(page,'#patient_engagement_difficulties','Difficulté test');await val(page,'#patient_engagement_helpers','Aide test');
- await click(page,'Terminer');await click(page,'Voir mon résumé');
+ await click(page,'Terminer');await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/print.html')),click(page,'Voir mon résumé')]);
  // Retour depuis le bilan déjà produit et modification, puis nouveau bilan/export.
- await click(page,'Retour');await click(page,'Retour');await click(page,'Retour');await click(page,'Retour');
+ await Promise.all([page.waitForURL(u=>u.hash==='#retour'),click(page,'← Retour au questionnaire')]);
+ await page.waitForFunction(()=>typeof state!=='undefined' && state.navStack.at(-1)?.endsWith('-ENGAGEMENT-CONTEXT'));
+ await click(page,'Retour');await click(page,'Retour');
  await val(page,'#eva_confiance_range',2);await fill(page,'#eva_confiance_range',1);await click(page,'Continuer');
  await val(page,'#eva_confiance_comment','');await click(page,'Continuer');
- await val(page,'#patient_engagement_difficulties','Difficulté test');await click(page,'Terminer');await click(page,'Voir mon résumé');
- const summary=await page.locator('#app').innerText();
+ await val(page,'#patient_engagement_difficulties','Difficulté test');await click(page,'Terminer');await Promise.all([page.waitForURL(u=>u.pathname.endsWith('/print.html')),click(page,'Voir mon résumé')]);
+ await page.locator('.qr-wrapper canvas').waitFor({state:'visible',timeout:15000});
+  const summary=await page.locator('#content').innerText();
  assert.match(summary,/3\/10/);assert.match(summary,/1\/10/);assert.match(summary,/7000 pas/);assert.match(summary,/7 h 15 min/);
  const j=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('preconsultation_final')));
  assert.equal(j.motivation.importance_eva_0_10,'3');assert.equal(j.motivation.confiance_eva_0_10,'1');
  assert.equal(j.motivation.importance_commentaire,'Raison corrigée\nDeuxième ligne');assert.equal(j.motivation.confiance_commentaire,'');
  assert.equal(j.engagement.activity_experience_comment,'Bon souvenir');assert.equal(j.engagement.current_activity_experience_comment,'À mon rythme');
  assert.equal(j.engagement.patient_difficulties,'Difficulté test');assert.equal(j.engagement.patient_helpers,'Aide test');
- const popup=page.waitForEvent('popup');await click(page,"Voir mon bilan complet d'activité physique et de sédentarité");
- const print=await popup;await print.waitForLoadState('load');await print.locator('.qr-wrapper canvas').waitFor({state:'visible',timeout:15000});
+ const print=page;await print.waitForLoadState('load');await print.locator('.qr-wrapper canvas').waitFor({state:'visible',timeout:15000});
+ assert.equal(await print.evaluate(()=>document.querySelector('#content').lastElementChild.className==='qr-wrapper' && !!(document.querySelector('.actions-buttons').compareDocumentPosition(document.querySelector('.qr-wrapper')) & Node.DOCUMENT_POSITION_FOLLOWING)),true);
  const q=await print.evaluate(()=>JSON.parse(LZString.decompressFromBase64(qrData)));
  assert.equal(q.i,'3');assert.equal(q.c,'1');assert.equal(q.ci,'Raison corrigée\nDeuxième ligne');assert.equal(q.cc,undefined);
  assert.equal(q.sd,'7:15');assert.equal(q.p,'7000');assert.equal(q.pd,'Difficulté test');assert.equal(q.ph,'Aide test');
@@ -146,6 +149,23 @@ async function engagement(page,tool,mask=31){
  assert.deepEqual(exported,j);
  const pdf=await print.pdf({format:'A4'});assert.equal(pdf.subarray(0,4).toString(),'%PDF');
 
+ // P22 R4 : un lien du bilan ouvre directement la question et revient au bilan dans le même onglet.
+ const reviewed=tool==='Marshall'?'MAR-Q1':'GPAQ-Q16';
+ const beforeReview=await print.evaluate(()=>sessionStorage.getItem('preconsultation_final'));
+ const pageCount=print.context().pages().length;
+ await Promise.all([
+  print.waitForURL(u=>u.hash==='#revoir='+reviewed),
+  print.locator('a[href$="#revoir='+reviewed+'"]:visible').first().click()
+ ]);
+ await print.waitForFunction(id=>typeof state!=="undefined" && state.navStack.at(-1)===id,reviewed);
+ await at(print,reviewed);
+ if(tool==='Marshall')assert.equal(await print.locator('.pap-gpaq-yesno[aria-pressed=true]').innerText(),'Jamais');
+ else await val(print,'#h6',7);
+ await Promise.all([print.waitForURL(u=>u.pathname.endsWith('/print.html')),click(print,'Retour au bilan')]);
+ await print.locator('.qr-wrapper canvas').waitFor({state:'visible',timeout:15000});
+ assert.equal(print.context().pages().length,pageCount);
+ assert.equal(await print.evaluate(()=>sessionStorage.getItem('preconsultation_final')),beforeReview);
+
  // R2d-bis : il faut réellement cliquer le lien du bilan complet.
  // Ce lien recharge index.html dans l'onglet du bilan, sans conserver l'ancien state JS.
  const frozen=await print.evaluate(()=>JSON.parse(sessionStorage.getItem('preconsultation_final')));
@@ -153,7 +173,7 @@ async function engagement(page,tool,mask=31){
   print.waitForURL(url=>url.pathname.endsWith('/patient/auto-evaluation/index.html')),
   print.getByRole('button',{name:'← Retour au questionnaire',exact:true}).click()
  ]);
- await print.waitForFunction(()=>typeof state!=='undefined' && state.navStack.at(-1)?.endsWith('-SUMMARY') && document.querySelector('#app')?.innerText.includes('Bilan résumé'));
+ await print.waitForFunction(()=>typeof state!=='undefined' && state.navStack.at(-1)?.endsWith('-ENGAGEMENT-CONTEXT'));
  assert.deepEqual(await print.evaluate(()=>JSON.parse(sessionStorage.getItem('preconsultation_final'))),frozen);
  assert.equal(await print.evaluate(()=>state.progress.total),tool==='Marshall'?8:12);
 
@@ -197,15 +217,17 @@ async function engagement(page,tool,mask=31){
  await val(print,'#eva_confiance_range',1);await click(print,'Continuer');
  await val(print,'#eva_confiance_comment','');await click(print,'Continuer');
  await val(print,'#patient_engagement_difficulties','Difficulté test');await val(print,'#patient_engagement_helpers','Aide test');
- await click(print,'Terminer');await click(print,'Voir mon résumé');
+ await click(print,'Terminer');await Promise.all([print.waitForURL(u=>u.pathname.endsWith('/print.html')),click(print,'Voir mon résumé')]);
  const roundTrip=await print.evaluate(()=>JSON.parse(sessionStorage.getItem('preconsultation_final')));
  delete roundTrip.meta.date;delete frozen.meta.date;
  assert.deepEqual(roundTrip,frozen,'reparcourir sans modification ne perd aucune réponse');
  // Une modification après réouverture ne doit changer que la réponse choisie.
- for(let i=0;i<4;i++)await click(print,'Retour');
+ await Promise.all([print.waitForURL(u=>u.hash==='#retour'),click(print,'← Retour au questionnaire')]);
+ await print.waitForFunction(()=>typeof state!=='undefined' && state.navStack.at(-1)?.endsWith('-ENGAGEMENT-CONTEXT'));
+ for(let i=0;i<2;i++)await click(print,'Retour');
  await val(print,'#eva_confiance_range',1);await fill(print,'#eva_confiance_range',4);await click(print,'Continuer');
  await val(print,'#eva_confiance_comment','');await click(print,'Continuer');
- await click(print,'Terminer');await click(print,'Voir mon résumé');
+ await click(print,'Terminer');await Promise.all([print.waitForURL(u=>u.pathname.endsWith('/print.html')),click(print,'Voir mon résumé')]);
  const edited=await print.evaluate(()=>JSON.parse(sessionStorage.getItem('preconsultation_final')));
  delete edited.meta.date;frozen.motivation.confiance_eva_0_10='4';assert.deepEqual(edited,frozen);
  print.once('dialog',d=>d.accept());await click(print,'Recommencer');

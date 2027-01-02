@@ -88,6 +88,15 @@ label:has(
   display:none;
 }
 
+/* Réponses choisies : même bleu clair pour les choix multiples. */
+label:has(input[name^="patient_preferred_"]:checked),
+label:has(input[name^="patient_engagement_competition_"]:checked) {
+  background:#e3efff;
+  color:#0056b3;
+  border-radius:5px;
+  outline:1px solid #93b8e4;
+}
+
 /* ===== Autocomplétion activités physiques ===== */
 
 .patient-engagement-autocomplete-list {
@@ -235,6 +244,15 @@ label:has(
 <script>
   
 const app = document.getElementById("app");
+// Deux parcours, un seul moteur ; sessions séparées pour ne pas restaurer le mauvais bilan.
+const patientShortFlow=/(?:^|[?&])parcours=simplifie(?:&|$)/.test(location.search||"");
+const patientNavKey=patientShortFlow?"nav_stack_simplifie":"nav_stack";
+const patientFinalKey=patientShortFlow?"preconsultation_final_simplifie":"preconsultation_final";
+let patientReviewAvailable=false;
+let patientDirectReview=false;
+let patientReviewMessage="";
+let patientReviewActivityClass=null;
+
 const gpaqNumericMenu=PAPGpaqNumericMenu.install(app,document.body);
 
 if (!app) {
@@ -278,7 +296,7 @@ const state = {
   }
 };
 
-const savedNav = sessionStorage.getItem("nav_stack");
+const savedNav = sessionStorage.getItem(patientNavKey);
 if (savedNav) {
   try {
     const parsed = JSON.parse(savedNav);
@@ -289,12 +307,12 @@ if (savedNav) {
       state.navStack = parsed;
     } else {
       state.navStack = [];
-      sessionStorage.removeItem("nav_stack");
+      sessionStorage.removeItem(patientNavKey);
     }
 
   } catch (e) {
     state.navStack = [];
-    sessionStorage.removeItem("nav_stack");
+    sessionStorage.removeItem(patientNavKey);
   }
 }
 
@@ -312,13 +330,19 @@ function render(html, progress = 0) {
           )
         : 0;
 
-    app.innerHTML = `
+    if(patientReviewAvailable && !state.navStack.at(-1)?.endsWith("-SUMMARY")){
+      const button='<button class="btn secondary patient-review-return" onclick="returnToPatientSummary()">Retour au bilan</button>';
+      const backButton=/<button\b[^>]*onclick="back\(\)"[^>]*>\s*Retour\s*<\/button>/;
+      html=backButton.test(html)?html.replace(backButton, match=>match+button):html+button;
+      if(patientReviewMessage)html='<div role="status" class="back-info">'+patientReviewMessage+'</div>'+html;
+    }
+    app.innerHTML = `${patientShortFlow ? (state.navStack.length ? `<div class="progress-step">Étape ${state.navStack.length}</div>` : "") : `
       <div class="progress">
         <div class="progress-bar" style="width:${percent}%"></div>
       </div>
       <div class="progress-step">
         Étape ${state.progress.current} / ${state.progress.total}
-      </div>
+      </div>`}
       ${html}
     `;
     gpaqNumericMenu.sync();
@@ -349,7 +373,7 @@ function pushScreen(screenId) {
     state.navStack.push(screenId);
 
     sessionStorage.setItem(
-      "nav_stack",
+      patientNavKey,
       JSON.stringify(state.navStack)
     );
   }
@@ -430,7 +454,7 @@ function back() {
     state.navStack.pop();
 
     sessionStorage.setItem(
-      "nav_stack",
+      patientNavKey,
       JSON.stringify(state.navStack)
     );
 
@@ -455,23 +479,13 @@ return;
   }
 
   if (state.navStack && state.navStack.length === 1) {
+    if(patientReviewAvailable){returnToPatientSummary();return;}
     renderHome();
     return;
   }
 }
 
-function safeBack(){
 
-  // Cas normal : navigation déclarative disponible
-  if (state.navStack && state.navStack.length > 1) {
-    back();
-    return;
-  }
-
-  // Garde-fou sécurisé :
-  // on NE touche PAS au DOM avant render()
-  final();
-}
 
 /*************************************************
  * UX — UTILITAIRES (NON CLINIQUES)
@@ -538,7 +552,7 @@ function gpaqConfirmDuration(key,n,next){
     if (field.value === "") delete state.gpaq[key+suffix];
     else state.gpaq[key+suffix] = field.value;
   }
-  next();
+  patientReviewAdvance(next);
 }
 function checkRequiredTimeOnly(btnId, hSel, mSel){
   const btn = document.getElementById(btnId);
@@ -569,11 +583,11 @@ function renderHome() {
 
   // 🔒 Sortie propre du parcours
   state.navStack = [];
-  sessionStorage.removeItem("nav_stack");
+  sessionStorage.removeItem(patientNavKey);
 
   render(`
-  <h1>Evaluation de votre activité physique</h1>
-<p>Questionnaire destiné à préparer votre consultation médicale.<br>
+  <h1>${patientShortFlow?"Évaluation simplifiée de votre activité physique":"Evaluation de votre activité physique"}</h1>
+<p>${patientShortFlow?"Questionnaire sur votre activité physique et votre motivation, destiné à préparer votre consultation médicale.":"Questionnaire destiné à préparer votre consultation médicale."}<br>
 Vos réponses restent sur votre appareil et ne sont pas transmises à un serveur par Guide PAP.</p>
 
     <div class="rgpd">
@@ -589,11 +603,12 @@ Vos réponses restent sur votre appareil et ne sont pas transmises à un serveur
 
 
 function start(tool){
+  patientReviewAvailable=false;patientDirectReview=false;patientReviewMessage="";
   state.tool = tool;
 
   // 🔒 DSR — reset navigation déclarative au démarrage d’un parcours
   state.navStack = [];
-  sessionStorage.removeItem("nav_stack");
+  sessionStorage.removeItem(patientNavKey);
 
   state.gpaq = {};
   state.marshall = {};
@@ -648,9 +663,9 @@ Exemples : jogging, port de charge lourde, aérobic ou cyclisme à allure rapide
 </span>
 </p>
 ${previousPatientAnswer(state.marshall.q1, {0:"Jamais",2:"1–2 fois / semaine",4:"≥ 3 fois / semaine"})}
-<button class="btn" onclick="state.marshall.q1=4; advanceProgress(1); marshallQ2()">≥ 3 fois / semaine</button>
-<button class="btn" onclick="state.marshall.q1=2; advanceProgress(1); marshallQ2()">1–2 fois / semaine</button>
-<button class="btn" onclick="state.marshall.q1=0; advanceProgress(1); marshallQ2()">Jamais</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.marshall.q1===4}" onclick="state.marshall.q1=4; advanceProgress(1); patientReviewAdvance(marshallQ2)">≥ 3 fois / semaine</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.marshall.q1===2}" onclick="state.marshall.q1=2; advanceProgress(1); patientReviewAdvance(marshallQ2)">1–2 fois / semaine</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.marshall.q1===0}" onclick="state.marshall.q1=0; advanceProgress(1); patientReviewAdvance(marshallQ2)">Jamais</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,15);
@@ -667,10 +682,10 @@ Exemples : tondre la pelouse, porter des charges légères, faire du vélo à al
 </span>
 </p>
 ${previousPatientAnswer(state.marshall.q2, {0:"Jamais",1:"1–2 fois / semaine",2:"3–4 fois / semaine",4:"≥ 5 fois / semaine"})}
-<button class="btn" onclick="advanceProgress(1); finishMarshall(4)">≥ 5 fois / semaine</button>
-<button class="btn" onclick="advanceProgress(1); finishMarshall(2)">3–4 fois / semaine</button>
-<button class="btn" onclick="advanceProgress(1); finishMarshall(1)">1–2 fois / semaine</button>
-<button class="btn" onclick="advanceProgress(1); finishMarshall(0)">Jamais</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.marshall.q2===4}" onclick="advanceProgress(1); finishMarshall(4)">≥ 5 fois / semaine</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.marshall.q2===2}" onclick="advanceProgress(1); finishMarshall(2)">3–4 fois / semaine</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.marshall.q2===1}" onclick="advanceProgress(1); finishMarshall(1)">1–2 fois / semaine</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.marshall.q2===0}" onclick="advanceProgress(1); finishMarshall(0)">Jamais</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,30);
@@ -685,7 +700,13 @@ function finishMarshall(q2){
   }
   state.result.niveau = result.niveau;
   state.result.marshall_score = result.marshall_score;
-  stepsQuestion();
+  afterActivityQuestionnaire();
+}
+function afterActivityQuestionnaire(){
+  patientReviewCheckActivityClass();
+  if(patientDirectReview){returnToPatientSummary();return;}
+  if(patientShortFlow)motivation();
+  else stepsQuestion();
 }
 function stepsQuestion(){
 
@@ -742,7 +763,7 @@ oninput="state.marshall.sed_m=this.value">
 
 ` : ""}
 
-<button class="btn" onclick="engagementActivities()">Continuer</button>
+<button class="btn" onclick="${patientDirectReview? "patientReviewAdvance(engagementActivities)" : "engagementActivities()"}">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 
 `,94);
@@ -763,8 +784,8 @@ function gpaqQ1(){
 <h2>Activité au travail – intensité élevée</h2>
 <p>Est-ce que votre travail implique des activités physiques de forte intensité qui nécessitent une augmentation conséquente de la respiration ou du rythme cardiaque, comme soulever des charges lourdes, travailler sur un chantier, effectuer du travail de maçonnerie, pendant au moins 10 minutes d’affilée ?</p>
 ${previousPatientAnswer(state.gpaq.wi, {0:"Non",1:"Oui"})}
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.wi===1}" onclick="state.gpaq.wi=1; gpaqQ2()">Oui</button>
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.wi===0}" onclick="gpaqAnswerNo('wi'); gpaqQ4()">Non</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.wi===1}" onclick="state.gpaq.wi=1; patientReviewAdvance(gpaqQ2)">Oui</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.wi===0}" onclick="gpaqAnswerNo('wi'); patientReviewAdvance(gpaqQ4)">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,10);
@@ -803,8 +824,8 @@ advanceProgress(1); // fin bloc "travail intense"
 <h2>Activité au travail – intensité modérée</h2>
 <p>Est-ce que votre travail implique des activités physiques d'intensité modérée, comme une marche rapide ou soulever une charge légère, durant au moins 10 minutes d’affilée ?</p>
 ${previousPatientAnswer(state.gpaq.wm, {0:"Non",1:"Oui"})}
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.wm===1}" onclick="state.gpaq.wm=1; gpaqQ5()">Oui</button>
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.wm===0}" onclick="gpaqAnswerNo('wm'); gpaqIntroTransport()">Non</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.wm===1}" onclick="state.gpaq.wm=1; patientReviewAdvance(gpaqQ5)">Oui</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.wm===0}" onclick="gpaqAnswerNo('wm'); patientReviewAdvance(gpaqIntroTransport)">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,30);
@@ -866,8 +887,8 @@ pushScreen("GPAQ-Q7");
 <h2>Déplacements</h2>
 <p>Effectuez-vous des trajets d’au moins 10 minutes à pied ou à vélo ?</p>
 ${previousPatientAnswer(state.gpaq.tr, {0:"Non",1:"Oui"})}
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.tr===1}" onclick="state.gpaq.tr=1; gpaqQ8()">Oui</button>
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.tr===0}" onclick="gpaqAnswerNo('tr'); gpaqQ10()">Non</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.tr===1}" onclick="state.gpaq.tr=1; patientReviewAdvance(gpaqQ8)">Oui</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.tr===0}" onclick="gpaqAnswerNo('tr'); patientReviewAdvance(gpaqQ10)">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,50);
@@ -906,8 +927,8 @@ advanceProgress(1); // fin bloc "déplacements"
 <h2>Loisirs – activité intense</h2>
 <p>Est-ce que vous pratiquez des sports, du fitness ou des activités de loisirs de forte intensité qui nécessitent une augmentation importante de la respiration ou du rythme cardiaque (comme courir ou jouer au football) pendant au moins dix minutes d'affilée ?</p>
 ${previousPatientAnswer(state.gpaq.li, {0:"Non",1:"Oui"})}
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.li===1}" onclick="state.gpaq.li=1; gpaqQ11()">Oui</button>
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.li===0}" onclick="gpaqAnswerNo('li'); gpaqQ13()">Non</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.li===1}" onclick="state.gpaq.li=1; patientReviewAdvance(gpaqQ11)">Oui</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.li===0}" onclick="gpaqAnswerNo('li'); patientReviewAdvance(gpaqQ13)">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,70);
@@ -946,8 +967,8 @@ function gpaqQ13(){
 <h2>Loisirs – activité modérée</h2>
 <p>Est-ce que vous pratiquez des sports, du fitness ou des activités de loisirs d'intensité modérée qui nécessitent une petite augmentation de la respiration ou du rythme cardiaque comme la marche rapide, faire du vélo, nager, jouer au volley, pendant au moins dix minutes d'affilée ?</p>
 ${previousPatientAnswer(state.gpaq.lm, {0:"Non",1:"Oui"})}
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.lm===1}" onclick="state.gpaq.lm=1; gpaqQ14()">Oui</button>
-<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.lm===0}" onclick="gpaqAnswerNo('lm'); gpaqIntroSedentaire()">Non</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.lm===1}" onclick="state.gpaq.lm=1; patientReviewAdvance(gpaqQ14)">Oui</button>
+<button class="btn pap-gpaq-yesno" aria-pressed="${state.gpaq.lm===0}" onclick="gpaqAnswerNo('lm'); patientReviewAdvance(gpaqIntroSedentaire)">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,80);
@@ -1044,6 +1065,7 @@ function finishGPAQ(){
   else state.gpaq.sed_h = h.value;
   if (m.value === "") delete state.gpaq.sed_m;
   else state.gpaq.sed_m = m.value;
+  if(patientDirectReview){returnToPatientSummary();return;}
   const result = PAPActivityQuestionnaires.calculateGpaq(state.gpaq);
   if (!result || PAPActivityQuestionnaires.durationMinutes(state.gpaq.sed_h,state.gpaq.sed_m) === null) {
     alert("Vérifiez les réponses du GPAQ : jours et durées d’activité, ainsi que le temps assis. Utilisez Retour si nécessaire.");
@@ -1053,7 +1075,7 @@ function finishGPAQ(){
   state.result.met = result.met;
   state.result.niveau = result.niveau;
 
-  stepsQuestion();
+  afterActivityQuestionnaire();
 }
   
 render(`
@@ -1098,7 +1120,7 @@ oninput="state.marshall.sed_m=this.value">
 
 ` : ""}
 
-<button class="btn" onclick="motivation()">Continuer</button>
+<button class="btn" onclick="patientReviewAdvance(motivation)">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 
 `, 94);
@@ -1766,7 +1788,7 @@ function engagementActivities() {
 
     <button
       class="btn"
-      onclick="engagementPreferences()"
+      onclick="patientReviewAdvance(engagementPreferences)"
     >
       Continuer
     </button>
@@ -2267,7 +2289,7 @@ function engagementPreferences() {
 
     <button
       class="btn"
-      onclick="motivation()"
+      onclick="patientReviewAdvance(motivation)"
     >
       Continuer
     </button>
@@ -2334,12 +2356,12 @@ function motivation(){
       ${previousPatientAnswer(state.result.augmentation_deja_engagee, {oui:"Oui",non:"Non"})}
       <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.augmentation_deja_engagee==='oui'}" onclick="
       state.result.augmentation_deja_engagee='oui';
-      motivation30Days();
+      if(patientDirectReview){returnToPatientSummary();}else if(patientShortFlow){completePatientMotivation();}else{motivation30Days();}
       ">Oui</button>
 
       <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.augmentation_deja_engagee==='non'}" onclick="
       state.result.augmentation_deja_engagee='non';
-      motivation30Days();
+      patientReviewAdvance(motivation30Days);
       ">Non</button>
 
       <button class="btn secondary" onclick="back()">Retour</button>
@@ -2360,15 +2382,13 @@ function motivation(){
    <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.actif_depuis==='oui'}" onclick="
    advanceProgress(2);
    state.result.actif_depuis='oui';
-   updatePatientStageOfChange();
-   evaImportance();
+   completePatientMotivation();
   ">Oui</button>
 
   <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.actif_depuis==='non'}" onclick="
   advanceProgress(2);
   state.result.actif_depuis='non';
-  updatePatientStageOfChange();
-  evaImportance();
+  completePatientMotivation();
   ">Non</button>
 
       <button class="btn secondary" onclick="back()">Retour</button>
@@ -2396,13 +2416,12 @@ function motivation30Days(){
     <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.ap_envisagee==='oui'}" onclick="
     advanceProgress(2);
     state.result.ap_envisagee='oui';
-    updatePatientStageOfChange();
-    evaImportance();
+    completePatientMotivation();
     ">Oui</button>
 
     <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.ap_envisagee==='non'}" onclick="
     state.result.ap_envisagee='non';
-    motivation2();
+    patientReviewAdvance(motivation2);
     ">Non</button>
 
     <button class="btn secondary" onclick="back()">Retour</button>
@@ -2429,13 +2448,12 @@ function motivation30Days(){
     <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.ap_envisagee==='oui'}" onclick="
     advanceProgress(2);
     state.result.ap_envisagee='oui';
-    updatePatientStageOfChange();
-    evaImportance();
+    completePatientMotivation();
     ">Oui</button>
 
     <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.ap_envisagee==='non'}" onclick="
     state.result.ap_envisagee='non';
-    motivation2();
+    patientReviewAdvance(motivation2);
     ">Non</button>
 
     <button class="btn secondary" onclick="back()">Retour</button>
@@ -2537,19 +2555,38 @@ ${previousPatientAnswer(state.result.ap_6_mois, {oui:"Oui",non:"Non"})}
 <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.ap_6_mois==='oui'}" onclick="
 advanceProgress(2);
 state.result.ap_6_mois='oui';
-updatePatientStageOfChange();
-evaImportance();
+completePatientMotivation();
 ">Oui</button>
 
 <button class="btn pap-gpaq-yesno" aria-pressed="${state.result.ap_6_mois==='non'}" onclick="
 advanceProgress(2);
 state.result.ap_6_mois='non';
-updatePatientStageOfChange();
-evaImportance();
+completePatientMotivation();
 ">Non</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,96);
+}
+
+function completePatientMotivation(){
+  if(patientDirectReview){returnToPatientSummary();return;}
+  if(patientShortFlow){
+    // Ne transmettre que les déterminants de la branche effectivement suivie.
+    if(state.result.niveau==="insuffisamment_actif"){
+      delete state.result.actif_depuis;
+      if(state.result.augmentation_deja_engagee==="oui"){
+        delete state.result.ap_envisagee;
+        delete state.result.ap_6_mois;
+      }else if(state.result.ap_envisagee==="oui")delete state.result.ap_6_mois;
+    }else{
+      delete state.result.augmentation_deja_engagee;
+      delete state.result.ap_envisagee;
+      delete state.result.ap_6_mois;
+    }
+  }
+  updatePatientStageOfChange();
+  if(patientShortFlow)final();
+  else evaImportance();
 }
 
 function evaImportance(){
@@ -2572,7 +2609,7 @@ oninput="state.result.importance=this.value; this.nextElementSibling.innerText=t
 <button class="btn" onclick="
 advanceProgress(1);
 state.result.importance=document.getElementById('eva_importance_range').value;
-evaImportanceComment();
+patientReviewAdvance(evaImportanceComment);
 ">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
@@ -2612,7 +2649,7 @@ Pouvez-vous indiquer en quelques mots pour quelles raisons vous avez choisi ce c
 id="eva_importance_comment"
 placeholder="Votre réponse (facultative)"
 oninput="state.result.importance_comment=this.value"></textarea>
-<button class="btn" onclick="advanceProgress(1); evaConfiance()">Continuer</button>
+<button class="btn" onclick="advanceProgress(1); patientReviewAdvance(evaConfiance)">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,98);
@@ -2649,7 +2686,7 @@ oninput="state.result.confiance=this.value; this.nextElementSibling.innerText=th
 <button class="btn" onclick="
 advanceProgress(1);
 state.result.confiance=document.getElementById('eva_confiance_range').value;
-evaConfianceComment();
+patientReviewAdvance(evaConfianceComment);
 ">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
@@ -2689,7 +2726,7 @@ Pouvez-vous indiquer en quelques mots ce qui vous rend confiant(e) en vous ou, a
 id="eva_confiance_comment"
 placeholder="Votre réponse (facultative)"
 oninput="state.result.confiance_comment=this.value"></textarea>
-<button class="btn" onclick="advanceProgress(1); engagementDifficultiesAndHelpers()">Continuer</button>
+<button class="btn" onclick="advanceProgress(1); patientReviewAdvance(engagementDifficultiesAndHelpers)">Continuer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,99);
@@ -2735,7 +2772,7 @@ oninput="state.engagement.patient_helpers=this.value"></textarea>
 <em>Si vous avez plusieurs idées, vous pouvez écrire une idée par ligne.</em>
 </p>
 
-<button class="btn" onclick="advanceProgress(1); endTransition()">Terminer</button>
+<button class="btn" onclick="advanceProgress(1); patientReviewAdvance(endTransition)">Terminer</button>
 <button class="btn secondary" onclick="back()">Retour</button>
 <div class="back-info">Les réponses déjà saisies sont conservées pour le calcul final.</div>
 `,99);
@@ -2918,111 +2955,128 @@ function freezeExportJSON() {
   state.exportJSON = frozen;
 
   sessionStorage.setItem(
-    "preconsultation_final",
+    patientFinalKey,
     JSON.stringify(frozen)
   );
 
   return frozen;
 }
 
+function patientPrintUrl(){return patientShortFlow?"print.html?parcours=simplifie":"print.html";}
 function openPrintable() {
-  freezeExportJSON();
-
-  window.open(
-    "print.html",
-    "_blank"
-  );
+  // Le bilan déjà validé est la source unique des sorties, pas un nouvel horodatage.
+  if(!state.exportJSON)freezeExportJSON();
+  location.replace(patientPrintUrl());
 }
 
- 
-function final(restoredExport = null){
-
-  // À la réouverture du bilan, ne pas réécrire le document déjà sauvegardé.
-  // Une nouvelle synthèse est produite uniquement après le parcours de modification.
-  state.exportJSON = restoredExport ?? buildExportJSON();
-  if (restoredExport === null) {
-    sessionStorage.setItem(
-      "preconsultation_final",
-      JSON.stringify(state.exportJSON)
-    );
+// P22 R4 : couche de navigation, aucune nouvelle règle de calcul.
+function patientReviewAdvance(next){
+  if(patientDirectReview)returnToPatientSummary();
+  else next();
+}
+function patientReviewJump(id){
+  if(!patientReviewAvailable)return false;
+  restorePatientCompletedRoute();
+  const i=state.navStack.indexOf(id);
+  if(i<0 || id.endsWith("-SUMMARY"))return false;
+  patientDirectReview=true;
+  patientReviewMessage="";
+  patientOpenReviewScreen(id);
+  return true;
+}
+function patientOpenReviewScreen(id){
+  restorePatientCompletedRoute();
+  const i=state.navStack.indexOf(id);
+  if(i<0)return false;
+  state.navStack=state.navStack.slice(0,i+1);
+  sessionStorage.setItem(patientNavKey,JSON.stringify(state.navStack));
+  state.navMode="back";
+  try{goToScreen(id);}finally{state.navMode="forward";}
+  return true;
+}
+function patientReviewCheckActivityClass(){
+  if(!patientReviewAvailable)return;
+  const active=state.result.niveau!=="insuffisamment_actif";
+  if(patientReviewActivityClass!==null&&active!==patientReviewActivityClass){
+    // L'autre question motivationnelle n'est pas la même question.
+    for(const key of ["actif_depuis","augmentation_deja_engagee","ap_envisagee","ap_6_mois"])delete state.result[key];
   }
-
-  console.log("EXPORT JSON", state.exportJSON);
-  
-pushScreen(
-   state.tool === "marshall"
-    ? "MAR-SUMMARY"
-    : state.tool === "gpaq"
-      ? "GPAQ-SUMMARY"
-      : null
-  );
-render(`
-<h2>Bilan résumé d'activité physique</h2>
-
-<p>
-  <strong>Niveau d’activité :</strong>
-  ${state.result.niveau ? state.result.niveau.replace("_"," ") : "non disponible"}
-  ${state.result.met != null ? ` (${state.result.met} MET-min/semaine)` : ""}
-</p>
-
-${state.result.pas_mois ? `
-<div class="section">
-  <strong>Nombre de pas moyen (1 mois)</strong>
-  <div class="answer">${state.result.pas_mois} pas / jour</div>
-</div>
-` : ""}
-${(() => {
-
-const sed = state.tool === "gpaq" ? state.gpaq : state.marshall;
-const hasH = sed?.sed_h != null && String(sed.sed_h).trim() !== "";
-const hasM = sed?.sed_m != null && String(sed.sed_m).trim() !== "";
-if(!hasH && !hasM) return "";
-
-return `
-<div class="section">
-<strong>Temps passé assis (hors sommeil)</strong>
-<div class="answer">
-${hasH ? sed.sed_h + " h " : ""}${hasM ? sed.sed_m + " min" : ""}
-</div>
-</div>
-`;
-
-})()}
-
-<div class="section">
-  <strong>Stade motivationnel</strong>
-  <div class="answer">${state.result.stade ?? "non renseigné"}</div>
-</div>
-
-<div class="section">
-  <strong>Importance de l'activité physique</strong>
-  <div class="answer">
-    ${state.result.importance != null ? state.result.importance + "/10" : "non renseignée"}
-  </div>
-</div>
-
-<div class="section">
-  <strong>Confiance pour augmenter ou maintenir son activité physique</strong>
-  <div class="answer">
-    ${state.result.confiance != null ? state.result.confiance + "/10" : "non renseignée"}
-  </div>
-</div>
-
-<button class="btn" onclick="openPrintable()">Voir mon bilan complet d'activité physique et de sédentarité</button>
-<button class="btn secondary" onclick="restart()">Recommencer</button>
-<button class="btn secondary" onclick="safeBack()">Retour</button>
-
-<p class="footer">
-  Document à apporter lors de votre consultation médicale.
-</p>
-`, 100);
+  patientReviewActivityClass=active;
+}
+function patientReviewMissing(){
+  const prefix=state.tool==="marshall"?"MAR":"GPAQ";
+  if(prefix==="MAR"){
+    if(![0,2,4].includes(state.marshall.q1))return "MAR-Q1";
+    if(![0,1,2,4].includes(state.marshall.q2))return "MAR-Q2";
+    Object.assign(state.result,PAPActivityQuestionnaires.calculateMarshall(state.marshall.q1,state.marshall.q2));
+  }else{
+    const numeric=(v,min,max)=>v==null||v===""||(/^\d+$/.test(String(v))&&Number(v)>=min&&Number(v)<=max);
+    for(const [key,q,detail] of [["wi","Q1","Q2"],["wm","Q4","Q5"],["tr","Q7","Q8"],["li","Q10","Q11"],["lm","Q13","Q14"]]){
+      if(![0,1].includes(state.gpaq[key]))return "GPAQ-"+q;
+      if(state.gpaq[key]===1&&(!numeric(state.gpaq[key+"_d"],1,7)||!numeric(state.gpaq[key+"_h"],0,23)||!numeric(state.gpaq[key+"_m"],0,59)||!PAPActivityQuestionnaires.validGpaqDuration(state.gpaq[key+"_d"],state.gpaq[key+"_h"],state.gpaq[key+"_m"])))return "GPAQ-"+detail;
+    }
+    if(!numeric(state.gpaq.sed_h,0,23)||!numeric(state.gpaq.sed_m,0,59)||PAPActivityQuestionnaires.durationMinutes(state.gpaq.sed_h,state.gpaq.sed_m)===null)return "GPAQ-Q16";
+    Object.assign(state.result,PAPActivityQuestionnaires.calculateGpaq(state.gpaq));
+  }
+  patientReviewCheckActivityClass();
+  const yesno=v=>v==="oui"||v==="non";
+  const r=state.result;
+  if(r.niveau!=="insuffisamment_actif"){
+    if(!yesno(r.actif_depuis))return prefix+"-STAGE1";
+  }else{
+    if(!yesno(r.augmentation_deja_engagee))return prefix+"-STAGE1";
+    if(!patientShortFlow||r.augmentation_deja_engagee!=="oui"){
+      if(!yesno(r.ap_envisagee))return prefix+"-STAGE1B";
+      if(r.ap_envisagee==="non"&&!yesno(r.ap_6_mois))return prefix+"-STAGE2";
+    }
+  }
+  if(!patientShortFlow){
+    if(r.importance==null||r.importance===""||!Number.isInteger(Number(r.importance))||Number(r.importance)<0||Number(r.importance)>10)return prefix+"-EVA-IMP";
+    if(r.confiance==null||r.confiance===""||!Number.isInteger(Number(r.confiance))||Number(r.confiance)<0||Number(r.confiance)>10)return prefix+"-EVA-CONF";
+  }
+  return null;
+}
+function patientPruneMotivation(){
+  const r=state.result;
+  if(r.niveau==="insuffisamment_actif"){
+    delete r.actif_depuis;
+    if(patientShortFlow&&r.augmentation_deja_engagee==="oui"){delete r.ap_envisagee;delete r.ap_6_mois;}
+    else if(r.ap_envisagee==="oui")delete r.ap_6_mois;
+  }else{
+    delete r.augmentation_deja_engagee;delete r.ap_envisagee;delete r.ap_6_mois;
+  }
+}
+function returnToPatientSummary(){
+  if(!patientReviewAvailable)return;
+  patientDirectReview=true;
+  const missing=patientReviewMissing();
+  if(missing){
+    patientReviewMessage="Cette réponse est nécessaire pour actualiser le bilan.";
+    patientOpenReviewScreen(missing);return;
+  }
+  updatePatientStageOfChange();
+  const comparable=j=>{const copy=JSON.parse(JSON.stringify(j));delete copy.meta.date;return JSON.stringify(copy);};
+  let revised=buildExportJSON();
+  if(!state.exportJSON||comparable(revised)!==comparable(state.exportJSON)){
+    patientPruneMotivation();updatePatientStageOfChange();
+    revised=freezeExportJSON();
+  }else revised=state.exportJSON;
+  patientDirectReview=false;patientReviewMessage="";
+  restorePatientCompletedRoute();
+  openPrintable();
 }
 
-function restart() {
-  if(!window.confirm("Recommencer la pré-consultation ? Toutes les réponses de cette pré-consultation seront effacées."))return;
-  sessionStorage.removeItem("nav_stack");
-  sessionStorage.removeItem("preconsultation_final");
-  location.reload();
+// P22 R4bis : conserver l'état final et le chemin, sans écran résumé intermédiaire.
+function preparePatientCompletedState(frozen){
+  state.exportJSON=frozen;
+  patientReviewAvailable=true;
+  patientReviewActivityClass=state.result.niveau!=="insuffisamment_actif";
+  restorePatientCompletedRoute();
+}
+function final(){
+  if(patientReviewAvailable){returnToPatientSummary();return;}
+  preparePatientCompletedState(freezeExportJSON());
+  openPrintable();
 }
 
 // Restaurer toutes les réponses du document déjà présent en session.
@@ -3076,21 +3130,24 @@ function restorePatientCompletedRoute() {
     if (state.gpaq.lm === 1) route.push("GPAQ-Q14");
     route.push("GPAQ-INTRO-SED", "GPAQ-Q16");
   }
-  route.push(prefix+"-STEPS", prefix+"-ACTIVITIES", prefix+"-PREFERENCES", prefix+"-STAGE1");
-  if (state.result.niveau === "insuffisamment_actif") {
+  if(!patientShortFlow)route.push(prefix+"-STEPS", prefix+"-ACTIVITIES", prefix+"-PREFERENCES");
+  route.push(prefix+"-STAGE1");
+  if (state.result.niveau === "insuffisamment_actif" &&
+      (!patientShortFlow || state.result.augmentation_deja_engagee !== "oui")) {
     route.push(prefix+"-STAGE1B");
     if (state.result.ap_envisagee === "non") route.push(prefix+"-STAGE2");
   }
-  route.push(prefix+"-EVA-IMP", prefix+"-EVA-IMP-REASONS", prefix+"-EVA-CONF",
-    prefix+"-EVA-CONF-REASONS", prefix+"-ENGAGEMENT-CONTEXT", prefix+"-THANKS", prefix+"-SUMMARY");
+  if(!patientShortFlow)route.push(prefix+"-EVA-IMP", prefix+"-EVA-IMP-REASONS", prefix+"-EVA-CONF",
+    prefix+"-EVA-CONF-REASONS", prefix+"-ENGAGEMENT-CONTEXT", prefix+"-THANKS");
+  route.push(prefix+"-SUMMARY");
   state.navStack = route;
-  sessionStorage.setItem("nav_stack", JSON.stringify(route));
+  sessionStorage.setItem(patientNavKey, JSON.stringify(route));
   state.progress.total = prefix === "MAR" ? 8 : 12;
   state.progress.current = state.progress.total;
 }
 
 window.addEventListener("load", () => {
-  const saved = sessionStorage.getItem("preconsultation_final");
+  const saved = sessionStorage.getItem(patientFinalKey);
 
   if (saved) {
     try {
@@ -3190,13 +3247,22 @@ state.engagement = {
   }
 };
 
-      restorePatientCompletedRoute();
-      final(parsed);
+      preparePatientCompletedState(parsed);
+      const hash=location.hash||"";
+      const review=hash.match(/^#revoir=([A-Z0-9-]+)$/);
+      if(review && patientReviewJump(review[1]))return;
+      if(hash==="#retour"){
+        // Retour général : dernière véritable question, puis navigation habituelle.
+        const last=state.navStack.filter(id=>!id.endsWith("-SUMMARY")&&!id.endsWith("-THANKS")).at(-1);
+        if(last && patientOpenReviewScreen(last))return;
+      }
+      // Accès direct ou cible devenue inapplicable : seul le bilan détaillé existe.
+      openPrintable();
       return; // ⛔️ empêche le render accueil
 
     } catch (e) {
       console.warn("Erreur restauration session :", e);
-      sessionStorage.removeItem("preconsultation_final");
+      sessionStorage.removeItem(patientFinalKey);
      
       renderHome();
       return;  

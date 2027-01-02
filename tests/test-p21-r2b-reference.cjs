@@ -16,7 +16,7 @@ assert.ok(patient.indexOf(commonTag)<patient.indexOf('<script>'),'module chargé
 const common=read('core/activity-assessment/questionnaire-rules.js');
 function between(t,a,b){const i=t.indexOf(a),j=t.indexOf(b,i);assert.ok(i>=0&&j>i,a);return t.slice(i,j)}
 const plain=x=>JSON.parse(JSON.stringify(x));
-function fixture(patientSource=patient,initialStorage=[]){
+function fixture(patientSource=patient,initialStorage=[],search="",hash=""){
  const cache=new Map(),storage=new Map(initialStorage),handlers={},app={};
  const el=id=>cache.get(id)||null;
  Object.defineProperty(app,'innerHTML',{get(){return this.html||''},set(v){this.html=v;cache.clear();
@@ -25,7 +25,7 @@ function fixture(patientSource=patient,initialStorage=[]){
   }
  }});
  const document={getElementById:id=>id==='app'?app:el(id),querySelector:s=>el(s.replace(/^#/,''))};
- const c=vm.createContext({document,PAPGpaqNumericMenu:{install:()=>({close(){},sync(){}})},sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},Event:class{constructor(type){this.type=type}},window:{confirm:()=>true,addEventListener:(k,f)=>handlers[k]=f},console,location:{reload(){}},setTimeout(){},alert(){}});
+ const c=vm.createContext({document,PAPGpaqNumericMenu:{install:()=>({close(){},sync(){}})},sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},Event:class{constructor(type){this.type=type}},window:{confirm:()=>true,addEventListener:(k,f)=>handlers[k]=f},console,location:{search,hash,href:"",replace(v){this.href=v},reload(){}},setTimeout(){},alert(){}});
  vm.runInContext(engagement,c);
  if(patientSource.includes(commonTag)) vm.runInContext(common,c);
  const main=patientSource.match(/<script>\s*const app\s*=([\s\S]*?)<\/script>/);
@@ -268,7 +268,7 @@ test("R2d : retour, unité visible conservée puis effacée explicitement",()=>{
 });
 test("R2c : bilan GPAQ affiche zéro MET explicitement",()=>{
  const x=gpaqFlow(0);x.run("final()");
- assert.match(x.app.innerHTML,/0 MET-min\/semaine/);
+ assert.equal(x.run("location.href"),"print.html");assert.equal(JSON.parse(x.storage.get("preconsultation_final")).resultats.met_minutes_semaine,0);
 });
 
 // R2d : contrôle de restauration au rendu, sans stockage ni mutation par la seule navigation.
@@ -398,7 +398,7 @@ test('R2d-bis : récupération d’un bilan ne crée pas de réponse manquante',
 });
 test('R2d-bis : retour réel rechargé puis modification du temps assis et des EVA',()=>{
  const x=gpaqFlow(18);finishForReload(x,0);
- const y=refreshed(x);y.run('renderPatientEngagementCompetition=()=>{};initPatientEngagementActivityAutocomplete=()=>{}');
+ const y=fixture(patient,[...x.storage],'','#retour');y.run('renderPatientEngagementCompetition=()=>{};initPatientEngagementActivityAutocomplete=()=>{}');y.handlers.load();
  for(let i=0;i<30 && y.state().navStack.at(-1)!=='GPAQ-Q16';i++)y.click('Retour');
  at(y,'GPAQ-Q16');assert.equal(y.el('h6').value,'7');assert.equal(y.el('m6').value,'30');
  assert.equal(y.el('c6').disabled,false);y.input('m6',45);y.click('Terminer');
@@ -468,8 +468,8 @@ test('R4quater : GPAQ patient saisie libre, Enter, réponses restaurées et libe
 });
 test('R4quater : reset patient confirmé seulement',()=>{
  const x=fixture();x.storage.set('preconsultation_final','{}');x.storage.set('nav_stack','[]');
- x.run('window.confirm=()=>false;restart()');assert.equal(x.storage.has('preconsultation_final'),true);assert.equal(x.storage.has('nav_stack'),true);
- x.run('window.confirm=()=>true;restart()');assert.equal(x.storage.has('preconsultation_final'),false);assert.equal(x.storage.has('nav_stack'),false);
+ assert.equal(resetFromPrint(x,false,false),undefined);assert.equal(x.storage.has('preconsultation_final'),true);assert.equal(x.storage.has('nav_stack'),true);
+ assert.equal(resetFromPrint(x,false,true),'index.html');assert.equal(x.storage.has('preconsultation_final'),false);assert.equal(x.storage.has('nav_stack'),false);
 });
 
 for(const tool of ['marshall','gpaq'])for(const [fn,key,active] of [
@@ -483,4 +483,222 @@ for(const tool of ['marshall','gpaq'])for(const [fn,key,active] of [
  assert.equal(buttons.length,2);
  for(const [,attrs,label] of buttons){assert.match(attrs,/pap-gpaq-yesno/);assert.match(attrs,new RegExp('aria-pressed="'+(label.toLowerCase()===answer)+'"'));}
  assert.match(x.app.innerHTML,/<button class="btn secondary" onclick="back\(\)">Retour<\/button>/);
+});
+
+// P22 R3 : le même moteur de questionnaire, parcours court sur URL explicite.
+function shortDoctorFixture(){
+ const x=doctorFixture(),doc=x.ctx.document,originalQuery=doc.querySelector;
+ doc.querySelector=q=>{
+  if(q.endsWith(':checked'))return doc.querySelectorAll(q.slice(0,-8)).find(e=>e.checked)||null;
+  return originalQuery(q);
+ };
+ vm.runInContext(between(medical,'function appliquerMotivation(','function updateNiveauButtons('),x.ctx);
+ return x;
+}
+function resetFromPrint(x,short,confirm){
+ const c=vm.createContext({patientShortPrint:short,patientPrintKey:short?'preconsultation_final_simplifie':'preconsultation_final',window:{confirm:()=>confirm},sessionStorage:{removeItem:k=>x.storage.delete(k)},location:{replace(v){this.href=v}}});
+ vm.runInContext(between(print,'function restart()','function patientReviewHref(id)')+'\nrestart()',c);
+ return c.location.href;
+}
+function shortFixture(initialStorage=[]){return fixture(patient,initialStorage,'?parcours=simplifie');}
+function shortMarshall(active,answers){
+ const x=shortFixture();x.handlers.load();assert.match(x.app.innerHTML,/Évaluation simplifiée/);
+ x.click('Questionnaire court (Marshall)');x.click(active?'≥ 3 fois / semaine':'Jamais');x.click('Jamais');
+ at(x,'MAR-STAGE1');
+ for(const a of answers)x.click(a);
+ at(x,'MAR-SUMMARY');
+ assert.doesNotMatch(x.app.innerHTML,/Importance de l'activité physique|Confiance pour augmenter/);
+ assert.ok(!x.state().navStack.some(id=>/STEPS|ACTIVITIES|PREFERENCES|EVA|ENGAGEMENT/.test(id)));
+ return x;
+}
+for(const [active,answers,stage] of [
+ [true,['Oui'],'consolidation'],[true,['Non'],'action'],
+ [false,['Oui'],'préparation'],[false,['Non','Oui'],'préparation'],
+ [false,['Non','Non','Oui'],'intention'],[false,['Non','Non','Non'],'indétermination']
+])test('P22 R3 simplifié Marshall : '+stage+' '+answers.join('/'),()=>{
+ const x=shortMarshall(active,answers),j=plain(x.run('buildExportJSON()')),q=payload(j);
+ assert.equal(j.motivation.stade,stage);assert.equal(j.motivation.importance_eva_0_10,null);assert.equal(j.motivation.confiance_eva_0_10,null);
+ assert.equal(j.resultats.pas_moyens_jour_1_mois,null);assert.equal(q.sd,null);assert.equal(q.i,null);assert.equal(q.c,null);
+ const d=shortDoctorFixture();d.ctx.initImportExport();d.node("importJSONFile").events.change({target:{files:[{text:JSON.stringify(j)}]}});d.flush();
+ assert.equal(d.selector('input[name="questionnaire"][value="Marshall"]').checked,true);
+ assert.equal(d.selector('input[name="niveau_actuel"][value="'+(active?'actif':'inactif')+'"]').checked,true);
+ const qr=shortDoctorFixture();qr.ctx.LZString.decompressFromBase64=()=>JSON.stringify(q);qr.ctx.importPatientJSON('QR-simulé');qr.flush();
+ assert.equal(qr.selector('input[name="niveau_actuel"][value="'+(active?'actif':'inactif')+'"]').checked,true);
+ if(active)assert.equal(qr.selector('input[name="actif_depuis"][value="'+(answers[0]==='Oui'?'plus_6_mois':'moins_6_mois')+'"]').checked,true);
+ else assert.equal(qr.selector('input[name="augmentation_deja_engagee"][value="'+answers[0].toLowerCase()+'"]').checked,true);
+});
+test('P22 R3 GPAQ simplifié : temps assis, calcul, motivation et transfert historique',()=>{
+ const x=shortFixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');
+ x.click('Non');x.click('Non');x.click('Continuer');x.click('Non');x.click('Non');x.click('Oui');
+ x.input('d5',5);x.input('m5',30);x.click('Continuer');x.click('Continuer');x.input('h6',12);x.input('m6',35);x.click('Terminer');
+ at(x,'GPAQ-STAGE1');x.click('Oui');at(x,'GPAQ-SUMMARY');
+ const j=plain(x.run('buildExportJSON()')),q=payload(j);
+ assert.equal(j.resultats.met_minutes_semaine,600);assert.equal(j.motivation.stade,'consolidation');assert.equal(q.sd,'12:35');
+ assert.equal(q.i,null);assert.equal(q.c,null);
+ const d=shortDoctorFixture();d.ctx.LZString.decompressFromBase64=()=>JSON.stringify(q);d.ctx.importPatientJSON('QR-simulé');d.flush();
+ assert.equal(d.selector('input[name="questionnaire"][value="GPAQ"]').checked,true);
+ assert.equal(d.selector('input[name="niveau_actuel"][value="moyennement_actif"]').checked,true);
+ assert.equal(d.selector('input[name="actif_depuis"][value="plus_6_mois"]').checked,true);
+});
+test('P22 R3 parcours court : reprise du bilan, retour et branche modifiée, reset isolé du complet',()=>{
+ const full=fixture();full.run("start('marshall')");full.click('Jamais');full.click('Jamais');full.run('freezeExportJSON()');
+ const x=shortMarshall(false,['Non','Non','Oui']);
+ const store=[...full.storage,...x.storage];
+ const y=fixture(patient,store,'?parcours=simplifie','#retour');y.handlers.load();at(y,'MAR-STAGE2');y.click('Retour');at(y,'MAR-STAGE1B');y.click('Retour');at(y,'MAR-STAGE1');y.click('Oui');
+ at(y,'MAR-SUMMARY');assert.equal(y.state().result.stade,'préparation');
+ assert.equal(y.state().result.ap_envisagee,undefined);assert.equal(y.state().result.ap_6_mois,undefined);
+ const z=fixture(patient,[...y.storage],'?parcours=simplifie','#retour');z.handlers.load();at(z,'MAR-STAGE1');
+ assert.equal(resetFromPrint(z,true,false),undefined);assert.ok(z.storage.has('preconsultation_final_simplifie'));
+ assert.equal(resetFromPrint(z,true,true),'index.html?parcours=simplifie');assert.ok(!z.storage.has('preconsultation_final_simplifie'));assert.ok(z.storage.has('preconsultation_final'));
+ assert.equal(z.storage.get('preconsultation_final'),full.storage.get('preconsultation_final'));
+});
+
+function review(x,target,short=false){
+ const y=fixture(patient,[...x.storage],short?'?parcours=simplifie':'','#revoir='+target);
+ y.run('renderPatientEngagementCompetition=()=>{};initPatientEngagementActivityAutocomplete=()=>{}');
+ y.handlers.load();at(y,target);assert.match(y.app.innerHTML,/Retour au bilan/);return y;
+}
+test('P22 R4 Marshall : zéro sélectionné, aller-retour sans modifier le bilan',()=>{
+ const x=shortMarshall(false,['Non','Non','Oui']);
+ for(const id of ['MAR-Q1','MAR-Q2']){
+  const y=review(x,id,true);
+  assert.match(y.app.innerHTML,/aria-pressed="true"[^>]*>Jamais/);
+  assert.equal((y.app.innerHTML.match(/aria-pressed="true"/g)||[]).length,1);
+  y.click('Retour au bilan');assert.equal(y.run('location.href'),'print.html?parcours=simplifie');
+  assert.equal(y.storage.get('preconsultation_final_simplifie'),x.storage.get('preconsultation_final_simplifie'));
+ }
+});
+test('P22 R4 Marshall : changement inactif → actif, seule nouvelle question requise',()=>{
+ const x=shortMarshall(false,['Non','Non','Oui']),y=review(x,'MAR-Q1',true);
+ y.click('≥ 3 fois / semaine');at(y,'MAR-STAGE1');
+ assert.match(y.app.innerHTML,/depuis plus de 6 mois/);
+ assert.equal(y.storage.get('preconsultation_final_simplifie'),x.storage.get('preconsultation_final_simplifie'));
+ y.click('Oui');assert.equal(y.run('location.href'),'print.html?parcours=simplifie');
+ const j=JSON.parse(y.storage.get('preconsultation_final_simplifie'));
+ assert.equal(j.questionnaires.marshall.q2,0);assert.equal(j.motivation.stade,'consolidation');assert.equal(j.motivation.augmentation_deja_engagee,null);
+ assert.equal(payload(j).q,'Marshall');
+});
+test('P22 R4 Marshall : actif → inactif en complet, préserve EVA et commentaires',()=>{
+ const x=marshallFlow(fixture,2,0);finishForReload(x);
+ const y=review(x,'MAR-Q1');y.click('Jamais');at(y,'MAR-STAGE1');
+ y.click('Non');at(y,'MAR-STAGE1B');y.click('Non');at(y,'MAR-STAGE2');y.click('Oui');
+ const j=JSON.parse(y.storage.get('preconsultation_final')),old=JSON.parse(x.storage.get('preconsultation_final'));
+ assert.equal(y.run('location.href'),'print.html');assert.equal(j.motivation.stade,'intention');
+ assert.equal(j.motivation.importance_eva_0_10,old.motivation.importance_eva_0_10);
+ assert.equal(j.motivation.confiance_commentaire,old.motivation.confiance_commentaire);
+ assert.deepEqual(j.engagement,old.engagement);
+});
+test('P22 R4 GPAQ : Non → Oui, durée obligatoire, niveau puis motivation revalidés',()=>{
+ const x=gpaqFlow(0);finishForReload(x);const y=review(x,'GPAQ-Q1');
+ y.click('Oui');at(y,'GPAQ-Q2');y.click('Retour au bilan');at(y,'GPAQ-Q2');
+ y.input('d1',3);y.input('m1','1e1');y.click('Retour au bilan');at(y,'GPAQ-Q2');
+ assert.equal(y.storage.get('preconsultation_final'),x.storage.get('preconsultation_final'));
+ y.input('m1',30);y.click('Continuer');at(y,'GPAQ-STAGE1');y.click('Non');
+ const j=JSON.parse(y.storage.get('preconsultation_final')),old=JSON.parse(x.storage.get('preconsultation_final'));
+ assert.equal(j.resultats.met_minutes_semaine,720);assert.equal(j.motivation.stade,'action');
+ assert.deepEqual(j.questionnaires.gpaq.sedentarite,old.questionnaires.gpaq.sedentarite);
+ assert.equal(j.questionnaires.gpaq.travail.moderee.oui_non,0);assert.equal(payload(j).m,720);
+});
+test('P22 R4 GPAQ : correction durée sans reposer motivation, temps assis zéro',()=>{
+ const x=gpaqFlow(31);finishForReload(x);const y=review(x,'GPAQ-Q2');
+ y.input('m1',35);y.click('Retour au bilan');assert.equal(y.run('location.href'),'print.html');
+ const j=JSON.parse(y.storage.get('preconsultation_final'));assert.equal(j.questionnaires.gpaq.travail.intense.minutes_par_jour,'35');
+ assert.equal(j.motivation.stade,JSON.parse(x.storage.get('preconsultation_final')).motivation.stade);
+ const z=review(y,'GPAQ-Q16');z.input('h6',0);z.input('m6',0);z.click('Retour au bilan');
+ assert.equal(payload(JSON.parse(z.storage.get('preconsultation_final'))).sd,'0:0');
+});
+test('P22 R4 tous écrans complets accessibles depuis le bilan, retour sans ressaisie',()=>{
+ const x=gpaqFlow(31);finishForReload(x);
+ for(const id of x.state().navStack.filter(id=>!id.endsWith('-SUMMARY'))){
+  const y=review(x,id);y.click('Retour au bilan');assert.equal(y.run('location.href'),'print.html',id);
+  assert.equal(y.storage.get('preconsultation_final'),x.storage.get('preconsultation_final'),id);
+ }
+});
+test('P22 R4 lien hors parcours simplifié ignoré, bilan intact',()=>{
+ const x=shortMarshall(true,['Oui']);
+ const y=fixture(patient,[...x.storage],'?parcours=simplifie','#revoir=MAR-EVA-IMP');
+ y.handlers.load();at(y,'MAR-SUMMARY');assert.equal(y.storage.get('preconsultation_final_simplifie'),x.storage.get('preconsultation_final_simplifie'));
+});
+test('P22 R4 bilan détaillé : cibles cliquables selon Oui/Non, deux parcours et aucun résultat dans URL',()=>{
+ const make=(dataset={})=>({dataset,children:[],classList:{add(){}},get firstChild(){return this.children[0]??null},appendChild(n){if(n.parent)n.parent.children.splice(n.parent.children.indexOf(n),1);this.children.push(n);n.parent=this;return n},append(n){this.appendChild(n)},prepend(n){this.children.unshift(n)},insertBefore(n){this.children.push(n)},addEventListener(k,f){this[k]=f}});
+ const rows=parts.map(p=>Object.assign(make({reviewDomain:p.key}),{cells:[make(),make(),make()]}));
+ const labels=['AP','STEPS','SED','STAGE1','EVA-IMP','EVA-CONF'].map(key=>make({review:key}));
+ const content=make(),mar=make();
+ content.querySelectorAll=s=>s==='[data-review]'?labels:rows;content.querySelector=()=>null;
+ const document={createElement:()=>make(),getElementById:id=>id==='content'?content:mar};
+ const x=gpaqFlow(1);finishForReload(x);
+ const j=JSON.parse(x.storage.get('preconsultation_final'));
+ for(const short of [false,true]){
+  const context={document,patientShortPrint:short,location:{replace(v){this.href=v}}};
+  vm.runInNewContext(between(print,'function patientReviewHref(id)','function safePrint()')+between(print,'function bindPatientReviewLinks(data)','bindPatientReviewLinks(data);'),context);
+  context.patientSedDurationText=()=>null;context.bindPatientReviewLinks(j);
+  const url=short?'index.html?parcours=simplifie#revoir=':'index.html#revoir=';
+  assert.equal(rows[0].cells[0].firstChild.href,url+'GPAQ-Q1');
+  assert.equal(rows[0].cells[1].firstChild.href,url+'GPAQ-Q2');
+  assert.equal(rows[1].cells[1].firstChild.href,url+'GPAQ-Q4');
+  assert.equal(labels[2].firstChild.href,url+'GPAQ-Q16');
+  rows[0].cells[1].firstChild.click({preventDefault(){}});
+  assert.equal(context.location.href,url+'GPAQ-Q2');
+ }
+});
+test('P22 R4 GPAQ : Oui → Non efface la durée, sans toucher les autres domaines',()=>{
+ const x=gpaqFlow(31);finishForReload(x);const y=review(x,'GPAQ-Q1');
+ y.click('Non');assert.equal(y.run('location.href'),'print.html');
+ const j=JSON.parse(y.storage.get('preconsultation_final')),old=JSON.parse(x.storage.get('preconsultation_final'));
+ assert.equal(j.questionnaires.gpaq.travail.intense.oui_non,0);assert.equal(j.questionnaires.gpaq.travail.intense.jours_par_semaine,null);
+ assert.equal(j.resultats.met_minutes_semaine,old.resultats.met_minutes_semaine-480);
+ assert.deepEqual(j.questionnaires.gpaq.loisirs,old.questionnaires.gpaq.loisirs);
+});
+test('P22 R4 parcours complet : modifier EVA ou motif directement, sans perdre les autres valeurs',()=>{
+ const x=marshallFlow(fixture,2,0);finishForReload(x);
+ const y=review(x,'MAR-EVA-IMP');y.input('eva_importance_range',7);y.click('Continuer');
+ assert.equal(y.run('location.href'),'print.html');
+ const z=review(y,'MAR-EVA-CONF-REASONS');z.input('eva_confiance_comment','Nouvelle raison');z.click('Retour au bilan');
+ const j=JSON.parse(z.storage.get('preconsultation_final')),old=JSON.parse(x.storage.get('preconsultation_final'));
+ assert.equal(j.motivation.importance_eva_0_10,'7');assert.equal(j.motivation.confiance_commentaire,'Nouvelle raison');
+ assert.equal(j.motivation.importance_commentaire,old.motivation.importance_commentaire);
+ assert.deepEqual(j.questionnaires,old.questionnaires);assert.deepEqual(j.engagement,old.engagement);
+});
+
+// P22 R4bis — le bilan détaillé est la seule destination finale, dans les deux parcours.
+function shortGpaqR4bis(){
+ const x=shortFixture();x.run("start('gpaq')");x.click('Commencer le questionnaire');
+ x.click('Non');x.click('Non');x.click('Continuer');x.click('Non');x.click('Non');x.click('Non');
+ x.click('Continuer');x.input('h6',10);x.input('m6',0);x.click('Terminer');
+ x.click('Non');x.click('Non');x.click('Oui');return x;
+}
+function completeR4bis(tool,short){
+ if(short)return tool==='Marshall'?shortMarshall(false,['Non','Non','Oui']):shortGpaqR4bis();
+ const x=tool==='Marshall'?marshallFlow(fixture,2,0):gpaqFlow(31);finishForReload(x);return x;
+}
+for(const short of [false,true])for(const tool of ['Marshall','GPAQ']){
+ test('P22 R4bis '+tool+' '+(short?'simplifié':'complet')+' : bilan unique, retour depuis toutes les étapes, rechargement',()=>{
+  const x=completeR4bis(tool,short);
+  const search=short?'?parcours=simplifie':'',url='print.html'+search,key='preconsultation_final'+(short?'_simplifie':'');
+  assert.equal(x.run('location.href'),url);
+  const snapshot=x.storage.get(key);assert.ok(snapshot);
+  const fresh=fixture(patient,[...x.storage],search);fresh.handlers.load();assert.equal(fresh.run('location.href'),url);
+  assert.equal(fresh.storage.get(key),snapshot);
+  const route=plain(x.state().navStack).filter(id=>!id.endsWith('-SUMMARY')&&!id.endsWith('-THANKS'));
+  for(let n=0;n<route.length;n++){
+   const y=fixture(patient,[...x.storage],search,'#retour');
+   y.run('renderPatientEngagementCompetition=()=>{};initPatientEngagementActivityAutocomplete=()=>{}');
+   y.handlers.load();
+   for(let i=0;i<n;i++)y.click('Retour');
+   at(y,route.at(-1-n));
+   y.click('Retour au bilan');
+   assert.equal(y.run('location.href'),url,route.at(-1-n));
+   assert.equal(y.storage.get(key),snapshot);
+  }
+ });
+}
+test('P22 R4bis reset du complet : annulation intacte, confirmation préserve le simplifié',()=>{
+ const full=completeR4bis('GPAQ',false),short=completeR4bis('Marshall',true);
+ const x=fixture(patient,[...full.storage,...short.storage]);
+ const snapshot=[...x.storage];
+ assert.equal(resetFromPrint(x,false,false),undefined);assert.deepEqual([...x.storage],snapshot);
+ assert.equal(resetFromPrint(x,false,true),'index.html');
+ assert.ok(!x.storage.has('preconsultation_final'));assert.ok(!x.storage.has('nav_stack'));
+ assert.equal(x.storage.get('preconsultation_final_simplifie'),short.storage.get('preconsultation_final_simplifie'));
+ assert.equal(x.storage.get('nav_stack_simplifie'),short.storage.get('nav_stack_simplifie'));
 });

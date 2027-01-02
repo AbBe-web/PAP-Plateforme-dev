@@ -10,7 +10,7 @@ function make(){
   nodes[id]={value:'',dataset:{},classList:{toggle:(k,v)=>v?classes.add(k):classes.delete(k),contains:k=>classes.has(k)},getAttribute:k=>attrs.get(k),setAttribute:(k,v)=>attrs.set(k,v),addEventListener(k,f){(events[k]??=[]).push(f)},fire(k){for(const f of events[k]||[])f()}};
  }
  nodes.papQuickPastPracticeToggle.setAttribute('aria-expanded','false');
- const c=vm.createContext({document:{getElementById:id=>nodes[id]||null}});vm.runInContext(html.slice(a,b),c);
+ const c=vm.createContext({document:{body:{classList:{contains:()=>false}},getElementById:id=>nodes[id]||null}});vm.runInContext(html.slice(a,b),c);
  c.initPapQuickPastPractice();c.initPapQuickPastPractice();c.setPapQuickPastPracticeOpen(false);
  return {n:nodes,c};
 }
@@ -33,10 +33,10 @@ test('Résumé factuel incluant la réponse importée si aucun champ médecin re
  n.patient_activity_experience_imported.value='';c.updatePapQuickPastPracticeSummary();
  assert.equal(n.papQuickPastPracticeSummary.classList.contains('hidden'),true);
 });
-test('CSS strictement rapide, contrôle local indépendant du bouton global et données existantes conservées',()=>{
- assert.match(html,/body\.pap-quick-mode #papQuickPastPracticeDetail:not\(\.pap-past-practice-open\)\s*\{display:none!important\}/);
+test('CSS en consultation rapide et complète, contrôle local indépendant du bouton global et données existantes conservées',()=>{
+ assert.match(html,/body:is\(\.pap-quick-mode,\.pap-p22-full-mode\) #papQuickPastPracticeDetail:not\(\.pap-past-practice-open\)\s*\{display:none!important\}/);
  assert.match(html,/id="papQuickPastPracticeToggle"\s+class="pap-quick-optional-toggle pap-quick-inline-toggle"\s+aria-expanded="false" aria-controls="papQuickPastPracticeDetail"/);
- assert.match(html,/if \(isQuickMode\) setPapQuickPastPracticeOpen\(false\)/);
+ assert.match(html,/if \(isQuickMode \|\| isFullMode\) setPapQuickPastPracticeOpen\(isFullMode\)/);
  const detail=html.slice(html.indexOf('id="papQuickPastPracticeDetail"'),html.indexOf('pap-ap-current-subtitle">'));
  for(const id of ['activities_past','activities_past_competition','activity_experience_comment','patient_activity_experience_imported'])assert.ok(detail.includes('id="'+id+'"'));
  assert.doesNotMatch(detail,/class="[^"]*pap-quick-ap-detail|id="niveau-container"/);

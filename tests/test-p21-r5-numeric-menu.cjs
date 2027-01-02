@@ -73,3 +73,11 @@ test('R6 : liste verticale des heures avec témoin déplaçable, accès à 23 sa
  x.choose('23');assert.equal(x.h.value,'23');
  x.m.focus();assert.equal(x.rail.hidden,true);
 });
+
+test('Composant numérique partagé : mode EVA historique indépendant de l’interface R5',()=>{
+ const x=fixture();assert.deepEqual(plain(x.api.values('eva')),Array.from({length:11},(_,i)=>String(i)));
+ x.m.dataset.papGpaqKind='eva';x.m.focus();x.choose('0');assert.equal(x.m.value,'0');
+ x.m.focus();x.choose('10');assert.equal(x.m.value,'10');x.m.focus();x.choose('');assert.equal(x.m.value,'');
+ x.m.focus();x.m.value='7';x.m.dispatchEvent(new x.win.Event('input'));assert.equal(x.m.value,'7');
+ const unique=x.api.install(x.root,x.host,'papP22EvaNumericMenu');assert.equal(x.host.children[1].id,'papP22EvaNumericMenu');unique.close();
+});

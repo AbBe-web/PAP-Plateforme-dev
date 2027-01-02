@@ -11,7 +11,7 @@ try {
   await page.goto(url,{waitUntil:'load'});
   const L=s=>page.locator(s);
   async function dimensions(s){const r=await L(s).boundingBox();assert.ok(r,s);assert.ok(Math.abs(r.width-80)<1&&Math.abs(r.height-26)<1,JSON.stringify({s,r}));}
-  for(const s of ['#age_input','#taille_input','#poids_input','input[name=importance_ap]','input[name=confiance_ap]'])await dimensions(s);
+  for(const s of ['#age_input','#taille_input','#poids_input'])await dimensions(s);
   await L('#papQuickModeBtn').click();
   for(const s of ['#age_input','#taille_input','#poids_input'])await dimensions(s);
   if(width>=768){
@@ -20,15 +20,15 @@ try {
    for(let c=0;c<3;c++)assert.ok(Math.max(...positions.map(g=>g[c]))-Math.min(...positions.map(g=>g[c]))<2,JSON.stringify(positions));
   }
   await L('#papQuickMotivationToggle').click();
-  for(const s of ['input[name=importance_ap]','input[name=confiance_ap]'])await dimensions(s);
-  await L('input[name=importance_ap]').fill('6');await L('input[name=confiance_ap]').fill('7');await L('textarea[name=leviers]').fill('Marcher avec des amis');
+  for(const n of ['importance_ap','confiance_ap'])assert.equal(await L('[data-pap-p22-eva='+n+'] button[data-pap-p22-eva-value]:visible').count(),11);
+  await L('[data-pap-p22-eva=importance_ap] [data-pap-p22-eva-value="6"]').click();await L('[data-pap-p22-eva=confiance_ap] [data-pap-p22-eva-value="7"]').click();await L('textarea[name=leviers]').fill('Marcher avec des amis');
   await L('#papQuickMotivationToggle').click();
   assert.ok(await L('#papQuickMotivationSummary').isVisible());
   await L('#papQuickMotivationToggle').click();
   assert.equal(await L('input[name=importance_ap]').inputValue(),'6');assert.equal(await L('input[name=confiance_ap]').inputValue(),'7');assert.equal(await L('textarea[name=leviers]').inputValue(),'Marcher avec des amis');
   await L('#papFullModeBtn').click();
   assert.equal(await L('input[name=importance_ap]').inputValue(),'6');
-  for(const s of ['input[name=importance_ap]','input[name=confiance_ap]'])await dimensions(s);
+  for(const n of ['importance_ap','confiance_ap'])assert.equal(await L('[data-pap-p22-eva='+n+'] button[data-pap-p22-eva-value]:visible').count(),11);
   assert.deepEqual(errors,[]);
   console.log('P20 R3 : '+width+'px OK');
   await page.close();

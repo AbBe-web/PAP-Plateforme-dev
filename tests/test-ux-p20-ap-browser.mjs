@@ -10,9 +10,9 @@ try {
   await page.route('**/*',r=>r.request().url().startsWith(new URL(url).origin)?r.continue():r.abort());
   await page.goto(url,{waitUntil:'load'});
   const L=s=>page.locator(s),specific=L('#papP20Rowspecific'),chronic=L('#papP20Rowchronic'),treatment=L('#papP20Rowtreatment'),bio=L('input[name=bio_ok]');
-  assert.equal(await specific.count(),0);
+  assert.equal(await specific.count(),1);assert.equal(await specific.locator(".pap-p20-toggle").getAttribute("aria-expanded"),"true");
   assert.ok(await L('#papMedicationClassesPanel').isVisible());assert.ok(await bio.isVisible());
-  assert.equal(await L('#papBiologySection').evaluate(e=>e.previousElementSibling.id),'papMedicationClassesPanel');
+  assert.equal(await L('#papBiologySection').evaluate(e=>e.previousElementSibling.previousElementSibling.id),'papMedicationClassesPanel');
   await L('#papQuickModeBtn').click();
   assert.ok(await specific.isVisible());assert.ok(await chronic.isVisible());assert.ok(await treatment.isVisible());assert.ok(await bio.isVisible());
   assert.ok(await L('#precautionSearchBlock').isHidden());assert.ok(await L('.pathologies-grid').isHidden());
@@ -88,7 +88,7 @@ try {
   await L('#infoModalBody').click();assert.ok(await L('#infoModal').isHidden());
   assert.ok(await L('#precautionSearchBlock').isVisible());assert.equal(await L('.pap-p20-guide').count(),0);
   const specificBottom=L('#papMedicalContextSection .pap-p20-return');
-  await specificBottom.locator('[data-p20-action=return]').click();assert.ok(await confirm.isVisible());
+  await specific.locator('.pap-p20-toggle').click();assert.ok(await confirm.isVisible());
   await specific.locator('[data-p20-action=verify]').click();
   assert.match(await specificBottom.locator('[data-p20-action=validate]').innerText(),/Absence de situations spécifiques/);
   await specificBottom.locator('[data-p20-action=validate]').click();assert.ok(await confirm.isHidden());
@@ -96,7 +96,7 @@ try {
   await specific.locator('[role=checkbox]').click();await specific.locator('[role=checkbox]').click();
   await specific.locator('[data-p20-action=verify]').click();await L('#symptomes_checkbox').check();
   assert.equal(await specificBottom.locator('[data-p20-action=validate]').innerText(),'Valider');
-  await specificBottom.locator('[data-p20-action=return]').click();assert.ok(await confirm.isHidden());
+  await specific.locator('.pap-p20-toggle').click();assert.ok(await confirm.isHidden());
   assert.ok(await L('#symptomes_alert').isVisible());assert.ok(await L('#symptomes_checkbox').isChecked());
   await chronic.locator('.pap-p20-toggle').click();
   assert.equal(await L('.pathologies-grid').evaluate(e=>getComputedStyle(e).paddingInlineStart),'9px');
@@ -108,7 +108,7 @@ try {
   assert.ok(await L('#papMedicationClassesPanel').isHidden());assert.match(await treatment.locator('.pap-p20-summary').innerText(),/Ramipril/);
   await bio.check();
   const contextBefore=await page.evaluate(()=>({symptom:document.querySelector('#symptomes_checkbox').checked,hta:document.querySelector('.patho[value=hta]').checked,bio:document.querySelector('[name=bio_ok]').checked,treatment:document.querySelector('#traitementsActuels').value}));
-  await L('#papFullModeBtn').click();assert.equal(await specific.count(),0);assert.ok(await L('#precautionSearchBlock').isVisible());assert.ok(await L('.pathologies-grid').isVisible());assert.ok(await L('#papMedicationClassesPanel').isVisible());
+  await L('#papFullModeBtn').click();assert.equal(await specific.count(),1);assert.equal(await specific.locator(".pap-p20-toggle").getAttribute("aria-expanded"),"true");assert.ok(await L('#precautionSearchBlock').isVisible());assert.ok(await L('.pathologies-grid').isVisible());assert.ok(await L('#papMedicationClassesPanel').isVisible());
   await L('#papQuickModeBtn').click();assert.ok(await chronic.isVisible());
   assert.deepEqual(await page.evaluate(()=>({symptom:document.querySelector('#symptomes_checkbox').checked,hta:document.querySelector('.patho[value=hta]').checked,bio:document.querySelector('[name=bio_ok]').checked,treatment:document.querySelector('#traitementsActuels').value})),contextBefore);
   assert.equal(await specific.count(),1);assert.equal(await chronic.count(),1);assert.equal(await treatment.count(),1);

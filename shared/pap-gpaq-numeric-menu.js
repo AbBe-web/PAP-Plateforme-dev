@@ -3,14 +3,14 @@
 // GPAQ : même principe que le portail de suggestions de prescription, sans dépendance
 // aux modules de prescription. Une seule valeur par champ ; aucun calcul clinique ici.
 const PAPGpaqNumericMenu = (() => {
-  const values = kind => kind === "days" ? Array.from({length:7},(_,i)=>String(i+1)) :
+  const values = kind => kind === "eva" ? Array.from({length:11},(_,i)=>String(i)) : kind === "days" ? Array.from({length:7},(_,i)=>String(i+1)) :
     kind === "hours" ? Array.from({length:24},(_,i)=>String(i)) :
     kind === "minutes" ? Array.from({length:12},(_,i)=>String(5*i)) : [];
-  function install(root, host) {
+  function install(root, host, menuId = "papGpaqNumericMenu") {
     const doc = root.ownerDocument, win = doc.defaultView;
     const touch = win.matchMedia("(max-width:767px) and (pointer:coarse)");
     const menu = doc.createElement("div");
-    menu.id = "papGpaqNumericMenu";
+    menu.id = menuId;
     menu.className = "pap-gpaq-numeric-menu";
     menu.hidden = true;
     menu.setAttribute("role","group");

@@ -4,10 +4,11 @@ const script=html.match(/<script id="papP20ContextView">([\s\S]*?)<\/script>/)[1
 const style=html.match(/<style id="papP20ContextStyles">([\s\S]*?)<\/style>/)[1];
 function setup(){
  const values=new Map(),selectors=new Map(),window={};
- const document={getElementById:id=>values.get(id),querySelector:s=>selectors.get(s),addEventListener(){}};
+ const body={classList:{contains:()=>false}};
+ const document={body,getElementById:id=>values.get(id),querySelector:s=>selectors.get(s),addEventListener(){}};
  const context=vm.createContext({document,window});
  vm.runInContext(script.replace(/\}\)\(\);\s*$/,'window.unit={imcConflict,data,update,checkedItems,specificFields,openGroup,closeGroup,treatmentItems};})();'),context);
- return {values,selectors,api:window.unit};
+ return {values,selectors,body,api:window.unit};
 }
 function group(key,choices=[]){
  const marker={textContent:''},attrs={},classList={toggle(){}};
@@ -20,7 +21,7 @@ test('P20 : présentation seule, biologie canonique après traitements, actions 
  assert.doesNotMatch(script,/\.checked\s*=|\.value\s*=|dispatchEvent\(|buildClinicalModel\(|runHAS\(|updateHAS\(|markPrescriptionDirty\(/);
  assert.doesNotMatch(script,/navigateGuide|startGuide|Précédent|Suivant/);
  assert.match(script,/parts\.filter\(el=>el\.id!=="symptomes_alert"\)/);
- assert.match(style,/body\.pap-quick-mode :is\(\.pap-p20-row,#papBiologySection\)\s*\{\s*display:grid;grid-template-columns:/);
+ assert.match(style,/body:is\(\.pap-quick-mode,\.pap-p22-full-mode\) :is\(\.pap-p20-row,#papBiologySection\)\s*\{\s*display:grid;grid-template-columns:/);
  assert.match(style,/\.pap-p20-actions \{display:flex;gap:6px;align-items:center;flex-wrap:wrap\}/);
  assert.match(style,/\.pap-p20-bio-end \{white-space:nowrap\}/);
  assert.equal((html.match(/<input type="checkbox" name="bio_ok">/g)||[]).length,1);
@@ -148,4 +149,31 @@ test('P20 R1D : format compact non persistant, clic texte ferme sauf sélection,
  selection=false;click(event(false));click(event(true,false,true));assert.equal(closed,0);
  click(event());assert.equal(closed,1);
  ctx.openInfoModal('Autre aide','Autre texte');assert.ok(!classes.has('pap-compact-consultation-info'));assert.equal(nodes.infoModalLink.style.display,'none');
+});
+
+test('P22 : Masquer/Afficher en mode complet, sans modifier la saisie ni confirmer une absence',()=>{
+ const {api,selectors,body}=setup(),g=group('specific'),positive={checked:true};selectors.set('#symptomes_checkbox',positive);
+ body.classList.contains=k=>k==='pap-p22-full-mode';
+ api.openGroup(g);assert.equal(g.toggle.textContent,'▾ Masquer');assert.equal(g.open,true);
+ api.closeGroup(g,'return',false);assert.equal(g.toggle.textContent,'▸ Afficher');assert.equal(g.confirmed,false);
+ assert.equal(positive.checked,true);assert.equal(g.summary.textContent,'Symptômes signalés');
+ api.openGroup(g);assert.equal(g.toggle.textContent,'▾ Masquer');
+ positive.checked=false;api.closeGroup(g,'return',false);assert.equal(g.confirmed,false);
+ assert.equal(g.summary.textContent,'Non renseigné');
+ body.classList.contains=()=>false;api.update(g);assert.equal(g.toggle.textContent,'▸ Compléter');
+});
+
+test('P22 R2bis : titres uniques, synthèses seulement repliées et absence sans changement de logique',()=>{
+ const {api,values}=setup();
+ for(const key of ['specific','chronic','treatment']){
+  const g=group(key);api.update(g);assert.equal(g.summary.hidden,false);
+  api.openGroup(g);assert.equal(g.summary.hidden,true);assert.equal(g.attrs['aria-checked'],'false');
+  api.closeGroup(g,'return',false);assert.equal(g.summary.hidden,false);assert.equal(g.confirmed,false);
+  api.openGroup(g);api.closeGroup(g,'validate',false);assert.equal(g.summary.hidden,false);assert.equal(g.attrs['aria-checked'],'true');
+ }
+ assert.equal((html.match(/class="pap-p20-duplicate-heading"/g)||[]).length,3);
+ assert.match(style,/\.pap-p20-duplicate-heading \{display:none!important\}/);
+ assert.doesNotMatch(script,/data-p20-action="return"/);
+ assert.match(style,/\.pap-p20-toggle \{grid-column:4;grid-row:1;/);
+ assert.match(style,/\.pap-p20-toggle \{grid-column:3;width:94px\}/);
 });
